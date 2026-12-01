@@ -1,5 +1,12 @@
 /* ——— Shared CRPG chrome (BG3-inspired) ——— */
 
+:root {
+	--motion-fast: 180ms;
+	--motion-reveal: 640ms;
+	--motion-stagger: 90ms;
+	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .sylvenarr-page-shell {
 	width: min(100%, var(--page-max, 88rem));
 	margin-inline: auto;
@@ -113,7 +120,7 @@
 }
 
 /* AC-3: страховка, если autoContrast не сработал на filled brand */
-.sylvenarr-plate-btn.mantine-Button-root[data-variant='filled'] {
+.sylvenarr-plate-btn.mantine-Button-root[data-variant="filled"] {
 	color: var(--parchment-ink, #2b2219);
 }
 

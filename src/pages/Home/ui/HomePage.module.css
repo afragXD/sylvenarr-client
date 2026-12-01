@@ -42,7 +42,7 @@
 	transform-origin: right center;
 	mask-image: radial-gradient(ellipse 58% 62% at 55% 50%, #000 35%, transparent 75%);
 	-webkit-mask-image: radial-gradient(ellipse 58% 62% at 55% 50%, #000 35%, transparent 75%);
-	animation: heroReveal 1.4s ease-out both;
+	animation: heroReveal 1.4s var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .heroShot img {
@@ -86,6 +86,9 @@
 	line-height: 1.08;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
+	animation: heroCopyReveal var(--motion-reveal, 640ms)
+		var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+	animation-delay: calc(var(--motion-stagger, 90ms) * 1);
 }
 
 .heroLead {
@@ -94,12 +97,18 @@
 	font-size: clamp(1.05rem, 1.6vw, 1.25rem);
 	line-height: 1.5;
 	color: var(--app-text-muted);
+	animation: heroCopyReveal var(--motion-reveal, 640ms)
+		var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+	animation-delay: calc(var(--motion-stagger, 90ms) * 3);
 }
 
 .heroMeta {
 	margin: 0;
 	font-size: 0.9rem;
 	color: var(--app-text-muted);
+	animation: heroCopyReveal var(--motion-reveal, 640ms)
+		var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+	animation-delay: calc(var(--motion-stagger, 90ms) * 6);
 }
 
 .heroInlineLink {
@@ -119,6 +128,9 @@
 	gap: 0.85rem;
 	align-items: center;
 	margin-top: 0.35rem;
+	animation: heroCopyReveal var(--motion-reveal, 640ms)
+		var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)) both;
+	animation-delay: calc(var(--motion-stagger, 90ms) * 5);
 }
 
 .showcase {
@@ -391,8 +403,23 @@
 	}
 }
 
+@keyframes heroCopyReveal {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.heroShot {
+	.heroShot,
+	.heroTitle,
+	.heroLead,
+	.heroCta,
+	.heroMeta {
 		animation: none;
 	}
 }

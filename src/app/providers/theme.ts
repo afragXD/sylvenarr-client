@@ -129,6 +129,11 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
 		/* Общий горизонтальный край хедера, страниц и подвала. */
 		'--page-inline': 'clamp(1rem, 3.5vw, 3rem)',
 		'--page-max': '88rem',
+		/* Motion tokens (лендинг / reveal). */
+		'--motion-fast': '180ms',
+		'--motion-reveal': '640ms',
+		'--motion-stagger': '90ms',
+		'--ease-out-soft': 'cubic-bezier(0.22, 1, 0.36, 1)',
 	},
 	light: {
 		'--mantine-color-body': theme.other.appBg,

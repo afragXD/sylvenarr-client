@@ -36,8 +36,7 @@ export const HeroBanner = ({ heroCount = null }: HeroBannerProps) => {
 					Переиграй соперника.
 				</h1>
 				<p className={classes.heroLead}>
-					Пошаговые дуэли в тёмном технофэнтези: {classesPhrase}, два ряда и ни одного честного
-					боя.
+					Пошаговые дуэли в тёмном технофэнтези: {classesPhrase}, два ряда и ни одного честного боя.
 				</p>
 				{!sessionChecked ? (
 					<div className={classes.heroCta}>

@@ -1,0 +1,39 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: inherit;
+	width: 100%;
+	min-width: 0;
+}
+
+.item {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity var(--motion-reveal, 640ms) var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)),
+		transform var(--motion-reveal, 640ms) var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1));
+	transition-delay: var(--reveal-delay, 0ms);
+	will-change: opacity, transform;
+	min-width: 0;
+}
+
+.item[data-pending="true"] {
+	opacity: 0;
+	transform: translateY(12px);
+}
+
+.item[data-visible="true"] {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.item,
+	.item[data-pending="true"],
+	.item[data-visible="true"] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+		will-change: auto;
+	}
+}

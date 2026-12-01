@@ -11,6 +11,7 @@ import { formatHeroClassCount } from '@/shared/lib/ruPlural';
 import { OrnateLink } from '@/shared/ui/OrnateButton';
 import { OrnateFrame } from '@/shared/ui/OrnateFrame';
 import { PortraitRail } from '@/shared/ui/PortraitRail';
+import { Reveal, RevealItem } from '@/shared/ui/Reveal';
 import { SectionHeading } from '@/shared/ui/SectionHeading';
 
 import { FEATURED_HERO_CODES } from '../../model/featuredHeroes';
@@ -54,56 +55,64 @@ export const HeroesShowcase = ({ heroCount = null }: HeroesShowcaseProps) => {
 
 	return (
 		<section className={classes.section} aria-labelledby="heroes-heading">
-			<SectionHeading title="Герои арены" id="heroes-heading" align="center" />
-			{current ? (
-				<div className={classes.showcase}>
-					<div className={classes.showcaseCopy}>
-						<span className={classes.role}>Класс арены</span>
-						<h3 className={classes.name}>{current.displayName}</h3>
-						<p className={classes.lore}>
-							{current.roleSummary ||
-								current.description ||
-								'Откройте карточку класса перед набором отряда.'}
-						</p>
-						<OrnateFrame variant="panel" className={classes.stats}>
-							<div>
-								<span className={classes.statLabel}>Слоты в отряде</span>
-								<span className={classes.statValue}>{current.size}</span>
+			<Reveal>
+				<RevealItem index={0}>
+					<SectionHeading title="Герои арены" id="heroes-heading" align="center" />
+				</RevealItem>
+				{current ? (
+					<RevealItem index={1}>
+						<div className={classes.showcase}>
+							<div className={classes.showcaseCopy}>
+								<span className={classes.role}>Класс арены</span>
+								<h3 className={classes.name}>{current.displayName}</h3>
+								<p className={classes.lore}>
+									{current.roleSummary ||
+										current.description ||
+										'Откройте карточку класса перед набором отряда.'}
+								</p>
+								<OrnateFrame variant="panel" className={classes.stats}>
+									<div>
+										<span className={classes.statLabel}>Слоты в отряде</span>
+										<span className={classes.statValue}>{current.size}</span>
+									</div>
+									<div>
+										<span className={classes.statLabel}>Атака</span>
+										<span className={classes.statValue}>
+											{displayAttack(current.damage, current.power)}
+										</span>
+									</div>
+									<div>
+										<span className={classes.statLabel}>Инициатива</span>
+										<span className={classes.statValue}>{current.initiative}</span>
+									</div>
+									<div>
+										<span className={classes.statLabel}>Здоровье</span>
+										<span className={classes.statValue}>{current.health}</span>
+									</div>
+								</OrnateFrame>
 							</div>
-							<div>
-								<span className={classes.statLabel}>Атака</span>
-								<span className={classes.statValue}>
-									{displayAttack(current.damage, current.power)}
-								</span>
+							<div className={classes.artWrap}>
+								<img
+									key={current.code}
+									src={getHeroCharacterUrl(current.code)}
+									alt={current.displayName}
+									draggable={false}
+								/>
 							</div>
-							<div>
-								<span className={classes.statLabel}>Инициатива</span>
-								<span className={classes.statValue}>{current.initiative}</span>
-							</div>
-							<div>
-								<span className={classes.statLabel}>Здоровье</span>
-								<span className={classes.statValue}>{current.health}</span>
-							</div>
-						</OrnateFrame>
+							<PortraitRail items={railItems} selectedId={current.code} onSelect={setSelected} />
+						</div>
+					</RevealItem>
+				) : null}
+				<RevealItem index={2}>
+					<div className={classes.moreHeroes}>
+						<OrnateLink to="/heroes">
+							{heroCount !== null && heroCount > 0
+								? `Все ${formatHeroClassCount(heroCount)}`
+								: 'Все классы'}
+						</OrnateLink>
 					</div>
-					<div className={classes.artWrap}>
-						<img
-							key={current.code}
-							src={getHeroCharacterUrl(current.code)}
-							alt={current.displayName}
-							draggable={false}
-						/>
-					</div>
-					<PortraitRail items={railItems} selectedId={current.code} onSelect={setSelected} />
-				</div>
-			) : null}
-			<div className={classes.moreHeroes}>
-				<OrnateLink to="/heroes">
-					{heroCount !== null && heroCount > 0
-						? `Все ${formatHeroClassCount(heroCount)}`
-						: 'Все классы'}
-				</OrnateLink>
-			</div>
+				</RevealItem>
+			</Reveal>
 		</section>
 	);
 };
