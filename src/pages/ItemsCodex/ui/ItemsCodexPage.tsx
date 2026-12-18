@@ -1,5 +1,6 @@
 import { Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { Coins, LayoutGrid, Search, TableProperties } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -39,6 +40,7 @@ function formatRomanRank(tier: number): string {
 
 export const ItemsCodexPage = () => {
 	const [items, setItems] = useState<ItemBrief[]>([]);
+	const reduced = useReducedMotion();
 	const [pending, setPending] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [query, setQuery] = useState('');
@@ -275,57 +277,65 @@ export const ItemsCodexPage = () => {
 										{(() => {
 											const rarity = tierRarity(selectedItem.tier);
 											return (
-												<FiligreePlaque
-													borderColor={rarity.color}
-													contentClassName={styles.inspectorBody}
-												>
-													<div className={styles.inspectorTop}>
-														<ItemGlyph
-															code={selectedItem.code}
-															category={selectedItem.category}
-															tier={selectedItem.tier}
-															size={72}
-															title={selectedItem.name}
-														/>
-														<div className={styles.inspectorHeading}>
-															<span
-																className={styles.inspectorRarity}
-																style={rarity.color ? { color: rarity.color } : undefined}
-															>
-																{rarity.name} · {formatRomanRank(selectedItem.tier)} ранг
-															</span>
-															<h2
-																className={styles.inspectorTitle}
-																style={rarity.color ? { color: rarity.color } : undefined}
-															>
-																{selectedItem.name}
-															</h2>
-															<span className={styles.inspectorCategory}>
-																{categoryLabel(selectedItem.category)}
-															</span>
-														</div>
-													</div>
+												<FiligreePlaque borderColor={rarity.color}>
+													<AnimatePresence mode="wait">
+														<motion.div
+															key={selectedItem.code}
+															className={styles.inspectorBody}
+															initial={reduced ? false : { opacity: 0, y: 8 }}
+															animate={{ opacity: 1, y: 0 }}
+															exit={reduced ? undefined : { opacity: 0, y: -6 }}
+															transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+														>
+															<div className={styles.inspectorTop}>
+																<ItemGlyph
+																	code={selectedItem.code}
+																	category={selectedItem.category}
+																	tier={selectedItem.tier}
+																	size={72}
+																	title={selectedItem.name}
+																/>
+																<div className={styles.inspectorHeading}>
+																	<span
+																		className={styles.inspectorRarity}
+																		style={rarity.color ? { color: rarity.color } : undefined}
+																	>
+																		{rarity.name} · {formatRomanRank(selectedItem.tier)} ранг
+																	</span>
+																	<h2
+																		className={styles.inspectorTitle}
+																		style={rarity.color ? { color: rarity.color } : undefined}
+																	>
+																		{selectedItem.name}
+																	</h2>
+																	<span className={styles.inspectorCategory}>
+																		{categoryLabel(selectedItem.category)}
+																	</span>
+																</div>
+															</div>
 
-													<GoldRule align="start" />
+															<GoldRule align="start" />
 
-													<p className={styles.inspectorDesc}>{selectedItem.description}</p>
+															<p className={styles.inspectorDesc}>{selectedItem.description}</p>
 
-													<dl className={styles.inspectorMeta}>
-														<div>
-															<dt>Цена в лавке</dt>
-															<dd className={styles.goldPrice}>
-																<Coins size={15} aria-hidden="true" />
-																<span>{selectedItem.cost} золота</span>
-															</dd>
-														</div>
-														<div>
-															<dt>Применение</dt>
-															<dd>
-																{ITEM_TARGET_LABEL[selectedItem.target] ?? selectedItem.target}
-																{selectedItem.sellOnly ? ' (трофей на продажу)' : ''}
-															</dd>
-														</div>
-													</dl>
+															<dl className={styles.inspectorMeta}>
+																<div>
+																	<dt>Цена в лавке</dt>
+																	<dd className={styles.goldPrice}>
+																		<Coins size={15} aria-hidden="true" />
+																		<span>{selectedItem.cost} золота</span>
+																	</dd>
+																</div>
+																<div>
+																	<dt>Применение</dt>
+																	<dd>
+																		{ITEM_TARGET_LABEL[selectedItem.target] ?? selectedItem.target}
+																		{selectedItem.sellOnly ? ' (трофей на продажу)' : ''}
+																	</dd>
+																</div>
+															</dl>
+														</motion.div>
+													</AnimatePresence>
 												</FiligreePlaque>
 											);
 										})()}

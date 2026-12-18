@@ -1,1 +1,1 @@
-export { Reveal, RevealItem } from './Reveal';
+export { Reveal, StaggerGroup, StaggerItem } from './Reveal';

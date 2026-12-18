@@ -52,6 +52,8 @@
 
 .stepItem {
 	position: relative;
+	width: 100%;
+	box-sizing: border-box;
 	display: grid;
 	grid-template-columns: 2.35rem minmax(0, 1fr);
 	gap: 0.9rem;

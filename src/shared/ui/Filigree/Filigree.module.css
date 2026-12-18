@@ -1,3 +1,5 @@
+/* ——— FiligreeDivider (Ювелирный разделитель глав с анимацией раскрытия из центра) ——— */
+
 .divider {
 	display: flex;
 	align-items: center;
@@ -19,6 +21,15 @@
 	flex: 1;
 	height: 3px;
 	position: relative;
+	overflow: hidden;
+}
+
+.wingLeft {
+	transform-origin: right center;
+}
+
+.wingRight {
+	transform-origin: left center;
 }
 
 .wing::before,
@@ -32,27 +43,51 @@
 .wingLeft::before {
 	top: 0;
 	height: 1px;
-	background: linear-gradient(90deg, transparent 0%, rgba(107, 78, 36, 0.35) 36%, #d9ad5b 100%);
+	background: linear-gradient(90deg, transparent 0%, rgba(107, 78, 36, 0.38) 36%, #d9ad5b 100%);
 }
 
 .wingLeft::after {
 	bottom: 0;
 	left: 24%;
 	height: 1px;
-	background: linear-gradient(90deg, transparent 0%, rgba(200, 155, 75, 0.38) 100%);
+	background: linear-gradient(90deg, transparent 0%, rgba(200, 155, 75, 0.42) 100%);
 }
 
 .wingRight::before {
 	top: 0;
 	height: 1px;
-	background: linear-gradient(270deg, transparent 0%, rgba(107, 78, 36, 0.35) 36%, #d9ad5b 100%);
+	background: linear-gradient(270deg, transparent 0%, rgba(107, 78, 36, 0.38) 36%, #d9ad5b 100%);
 }
 
 .wingRight::after {
 	bottom: 0;
 	right: 24%;
 	height: 1px;
-	background: linear-gradient(270deg, transparent 0%, rgba(200, 155, 75, 0.38) 100%);
+	background: linear-gradient(270deg, transparent 0%, rgba(200, 155, 75, 0.42) 100%);
+}
+
+.wingSheenLeft,
+.wingSheenRight {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 34%;
+	opacity: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(255, 238, 192, 0.92) 50%,
+		transparent 100%
+	);
+}
+
+.wingSheenLeft {
+	right: 0;
+}
+
+.wingSheenRight {
+	left: 0;
 }
 
 .crestSvg {
@@ -61,6 +96,73 @@
 	height: 26px;
 	overflow: visible;
 	filter: drop-shadow(0 2px 10px rgba(200, 155, 75, 0.25));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wing {
+		transform: scaleX(0);
+		opacity: 0;
+		transition:
+			transform 820ms cubic-bezier(0.16, 1, 0.3, 1) 180ms,
+			opacity 360ms ease 160ms;
+	}
+
+	.divider[data-opened="true"] .wing {
+		transform: scaleX(1);
+		opacity: 1;
+	}
+
+	.divider[data-opened="true"] .wingSheenLeft {
+		animation: sweepLeft 960ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+	}
+
+	.divider[data-opened="true"] .wingSheenRight {
+		animation: sweepRight 960ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+	}
+
+	.divider[data-opened="true"] .crestSvg {
+		animation: crestFlare 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	}
+}
+
+@keyframes sweepLeft {
+	0% {
+		opacity: 0;
+		transform: translateX(30%);
+	}
+	25% {
+		opacity: 0.95;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(-290%);
+	}
+}
+
+@keyframes sweepRight {
+	0% {
+		opacity: 0;
+		transform: translateX(-30%);
+	}
+	25% {
+		opacity: 0.95;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(290%);
+	}
+}
+
+@keyframes crestFlare {
+	0% {
+		filter: drop-shadow(0 0 2px rgba(200, 155, 75, 0.1));
+	}
+	45% {
+		filter: drop-shadow(0 0 18px rgba(240, 210, 138, 0.65));
+	}
+	100% {
+		filter: drop-shadow(0 2px 10px rgba(200, 155, 75, 0.28));
+	}
 }
 
 /* ——— FiligreePlaque (RPG-лист и тултип в духе Baldur's Gate 3) ——— */
@@ -97,6 +199,24 @@
 	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+.plaqueRimGleam {
+	position: absolute;
+	top: -1px;
+	left: 12%;
+	right: 12%;
+	height: 1px;
+	pointer-events: none;
+	z-index: 2;
+	opacity: 0;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(255, 240, 198, 0.9) 50%,
+		transparent 100%
+	);
+	transform: scaleX(0.15);
+}
+
 .plaqueContent {
 	position: relative;
 	z-index: 1;
@@ -120,19 +240,96 @@
 .cornerTr {
 	top: -1px;
 	right: -1px;
-	transform: scaleX(-1);
+	scale: -1 1;
 }
 
 .cornerBl {
 	bottom: -1px;
 	left: -1px;
-	transform: scaleY(-1);
+	scale: 1 -1;
 }
 
 .cornerBr {
 	bottom: -1px;
 	right: -1px;
-	transform: scale(-1, -1);
+	scale: -1 -1;
+}
+
+.cornerStroke {
+	stroke-dasharray: 64;
+	stroke-dashoffset: 0;
+}
+
+.cornerInnerStroke {
+	stroke-dasharray: 40;
+	stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.plaque[data-opened="false"] .corner {
+		opacity: 0;
+	}
+
+	.plaque[data-opened="false"] .cornerTl {
+		translate: 6px 6px;
+	}
+
+	.plaque[data-opened="false"] .cornerTr {
+		translate: -6px 6px;
+	}
+
+	.plaque[data-opened="false"] .cornerBl {
+		translate: 6px -6px;
+	}
+
+	.plaque[data-opened="false"] .cornerBr {
+		translate: -6px -6px;
+	}
+
+	.plaque[data-opened="false"] .cornerStroke {
+		stroke-dashoffset: 64;
+	}
+
+	.plaque[data-opened="false"] .cornerInnerStroke {
+		stroke-dashoffset: 40;
+	}
+
+	.plaque[data-opened="true"] .corner {
+		opacity: 1;
+		translate: 0 0;
+		transition:
+			translate 580ms cubic-bezier(0.16, 1, 0.3, 1) 90ms,
+			opacity 360ms ease 70ms,
+			color 220ms ease;
+	}
+
+	.plaque[data-opened="true"] .cornerStroke {
+		stroke-dashoffset: 0;
+		transition: stroke-dashoffset 680ms cubic-bezier(0.16, 1, 0.3, 1) 110ms;
+	}
+
+	.plaque[data-opened="true"] .cornerInnerStroke {
+		stroke-dashoffset: 0;
+		transition: stroke-dashoffset 620ms cubic-bezier(0.16, 1, 0.3, 1) 190ms;
+	}
+
+	.plaque[data-opened="true"] .plaqueRimGleam {
+		animation: plaqueGleam 980ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards;
+	}
+}
+
+@keyframes plaqueGleam {
+	0% {
+		opacity: 0;
+		transform: scaleX(0.12);
+	}
+	35% {
+		opacity: 0.9;
+	}
+	100% {
+		opacity: 0;
+		transform: scaleX(1);
+	}
 }
 
 /* ——— HeraldicBanner (Геральдическое знамя чемпиона) ——— */
@@ -183,6 +380,7 @@
 
 .cloth {
 	position: relative;
+	overflow: hidden;
 	width: calc(100% - 14px);
 	padding: 1.75rem 1.35rem 3.1rem;
 	box-sizing: border-box;
@@ -191,8 +389,32 @@
 	transition: transform 280ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
-.bannerWrap:hover .cloth {
-	transform: translateY(-3px);
+.clothSheen {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 0;
+	background: linear-gradient(
+		118deg,
+		transparent 28%,
+		rgba(255, 232, 178, 0.14) 48%,
+		transparent 68%
+	);
+	transform: translateX(-120%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.bannerWrap:hover .cloth {
+		transform: translateY(-4px);
+	}
+
+	.clothSheen {
+		transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.bannerWrap:hover .clothSheen {
+		transform: translateX(120%);
+	}
 }
 
 .clothGold {

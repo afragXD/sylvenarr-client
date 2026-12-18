@@ -29,6 +29,8 @@
 
 .filterBtn,
 .viewBtn {
+	position: relative;
+	isolation: isolate;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.38rem;
@@ -57,6 +59,19 @@
 	background: linear-gradient(180deg, #5d1418 0%, #340b0e 100%);
 	border-color: rgba(240, 210, 138, 0.52);
 	color: #fff6e0;
+}
+
+.activeBtnSeal {
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	background: linear-gradient(180deg, #74191e 0%, #3b0b0f 100%);
+	border: 1px solid rgba(240, 210, 138, 0.65);
+}
+
+.btnLabel {
+	position: relative;
+	z-index: 1;
 }
 
 .rightControls {
@@ -131,6 +146,26 @@
 	border: 1px solid rgba(240, 210, 138, 0.16);
 	background: radial-gradient(circle, rgba(200, 155, 75, 0.18) 0%, transparent 72%);
 	pointer-events: none;
+	transition:
+		transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+		border-color 260ms ease,
+		box-shadow 260ms ease;
+}
+
+.artAura::before {
+	content: "";
+	position: absolute;
+	inset: 14px;
+	border-radius: 999px;
+	border: 1px dashed rgba(240, 210, 138, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.cardLink:hover .artAura {
+		transform: translate(-50%, -50%) scale(1.06) rotate(24deg);
+		border-color: rgba(240, 210, 138, 0.42);
+		box-shadow: 0 0 24px rgba(200, 155, 75, 0.2);
+	}
 }
 
 .stageBadges {

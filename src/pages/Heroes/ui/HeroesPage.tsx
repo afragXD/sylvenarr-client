@@ -2,6 +2,7 @@ import { Box, Group, Loader, Text, TextInput } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
 import { LayoutGrid, Search, TableProperties } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -36,6 +37,7 @@ export const HeroesPage = () => {
 	const [query, setQuery] = useState('');
 	const [viewMode, setViewMode] = useState<ViewMode>('gallery');
 	const [scope, setScope] = useState<RosterScope>('all');
+	const reduced = useReducedMotion();
 
 	useEffect(() => {
 		heroesPageMounted();
@@ -112,7 +114,15 @@ export const HeroesPage = () => {
 									.join(' ')}
 								onClick={() => setScope(id)}
 							>
-								{label}
+								{scope === id && !reduced ? (
+									<motion.span
+										layoutId="heroes-scope-seal"
+										className={styles.activeBtnSeal}
+										transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+										aria-hidden
+									/>
+								) : null}
+								<span className={styles.btnLabel}>{label}</span>
 							</button>
 						))}
 					</div>
@@ -178,97 +188,118 @@ export const HeroesPage = () => {
 			) : null}
 
 			{showContent && filtered.length > 0 ? (
-				viewMode === 'gallery' ? (
-					<ul className={styles.galleryGrid}>
-						{filtered.map((hero) => {
-							const kindLabel = hero.isPlayable
-								? 'Основной герой'
-								: isTransformForm(hero.code)
-									? 'Боевой облик'
-									: 'Призыв';
-							return (
-								<li key={hero.code} className={styles.galleryItem}>
-									<Link to="/heroes/$code" params={{ code: hero.code }} className={styles.cardLink}>
-										<FiligreePlaque
-											tone={hero.isPlayable ? 'brass' : 'crimson'}
-											className={styles.heroCard}
-											contentClassName={styles.cardInner}
+				<AnimatePresence mode="wait">
+					{viewMode === 'gallery' ? (
+						<motion.ul
+							key={`gallery-${scope}`}
+							className={styles.galleryGrid}
+							initial={reduced ? false : { opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={reduced ? undefined : { opacity: 0, y: -6 }}
+							transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+						>
+							{filtered.map((hero) => {
+								const kindLabel = hero.isPlayable
+									? 'Основной герой'
+									: isTransformForm(hero.code)
+										? 'Боевой облик'
+										: 'Призыв';
+								return (
+									<li key={hero.code} className={styles.galleryItem}>
+										<Link
+											to="/heroes/$code"
+											params={{ code: hero.code }}
+											className={styles.cardLink}
 										>
-											<div className={styles.artStage}>
-												<div className={styles.artAura} aria-hidden="true" />
-												<div className={styles.stageBadges}>
-													<span
-														className={[
-															styles.cardKind,
-															hero.isPlayable ? styles.cardKindPlayable : styles.cardKindSummon,
-														].join(' ')}
+											<FiligreePlaque
+												tone={hero.isPlayable ? 'brass' : 'crimson'}
+												className={styles.heroCard}
+												contentClassName={styles.cardInner}
+											>
+												<div className={styles.artStage}>
+													<div className={styles.artAura} aria-hidden="true" />
+													<div className={styles.stageBadges}>
+														<span
+															className={[
+																styles.cardKind,
+																hero.isPlayable ? styles.cardKindPlayable : styles.cardKindSummon,
+															].join(' ')}
+														>
+															{kindLabel}
+														</span>
+														<span className={styles.cardSlot}>
+															{hero.size > 1 ? 'II клетки' : 'I клетка'}
+														</span>
+													</div>
+													<div
+														className={styles.figureBox}
+														style={{ viewTransitionName: `hero-portrait-${hero.code}` }}
 													>
-														{kindLabel}
-													</span>
-													<span className={styles.cardSlot}>
-														{hero.size > 1 ? 'II клетки' : 'I клетка'}
-													</span>
+														<HeroImage
+															code={hero.code}
+															alt={hero.displayName}
+															variant="character"
+															w="100%"
+															h="100%"
+															radius={0}
+															bg="transparent"
+															fit="contain"
+														/>
+													</div>
 												</div>
-												<div
-													className={styles.figureBox}
-													style={{ viewTransitionName: `hero-portrait-${hero.code}` }}
-												>
-													<HeroImage
-														code={hero.code}
-														alt={hero.displayName}
-														variant="character"
-														w="100%"
-														h="100%"
-														radius={0}
-														bg="transparent"
-														fit="contain"
-													/>
+
+												<div className={styles.cardBody}>
+													<h2 className={styles.cardName}>{hero.displayName}</h2>
+
+													{hero.tags && hero.tags.length > 0 ? (
+														<HeroRoleTags tags={hero.tags.slice(0, 3)} />
+													) : null}
+
+													{hero.roleSummary || hero.description ? (
+														<p className={styles.cardSummary}>
+															{hero.roleSummary || hero.description}
+														</p>
+													) : null}
+
+													<dl className={styles.cardTeleGrid}>
+														<div>
+															<dt>Здоровье</dt>
+															<dd>{hero.health}</dd>
+														</div>
+														<div>
+															<dt>Удар</dt>
+															<dd>{displayAttack(hero.damage, hero.power)}</dd>
+														</div>
+														<div>
+															<dt>Броня</dt>
+															<dd>{hero.armor}</dd>
+														</div>
+														<div>
+															<dt>Скорость</dt>
+															<dd>{hero.initiative}</dd>
+														</div>
+													</dl>
 												</div>
-											</div>
-
-											<div className={styles.cardBody}>
-												<h2 className={styles.cardName}>{hero.displayName}</h2>
-
-												{hero.tags && hero.tags.length > 0 ? (
-													<HeroRoleTags tags={hero.tags.slice(0, 3)} />
-												) : null}
-
-												{hero.roleSummary || hero.description ? (
-													<p className={styles.cardSummary}>
-														{hero.roleSummary || hero.description}
-													</p>
-												) : null}
-
-												<dl className={styles.cardTeleGrid}>
-													<div>
-														<dt>Здоровье</dt>
-														<dd>{hero.health}</dd>
-													</div>
-													<div>
-														<dt>Удар</dt>
-														<dd>{displayAttack(hero.damage, hero.power)}</dd>
-													</div>
-													<div>
-														<dt>Броня</dt>
-														<dd>{hero.armor}</dd>
-													</div>
-													<div>
-														<dt>Скорость</dt>
-														<dd>{hero.initiative}</dd>
-													</div>
-												</dl>
-											</div>
-										</FiligreePlaque>
-									</Link>
-								</li>
-							);
-						})}
-					</ul>
-				) : (
-					<Box style={{ overflowX: 'auto' }}>
-						<HeroesTable data={filtered} />
-					</Box>
-				)
+											</FiligreePlaque>
+										</Link>
+									</li>
+								);
+							})}
+						</motion.ul>
+					) : (
+						<motion.div
+							key={`table-${scope}`}
+							initial={reduced ? false : { opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={reduced ? undefined : { opacity: 0, y: -6 }}
+							transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+						>
+							<Box style={{ overflowX: 'auto' }}>
+								<HeroesTable data={filtered} />
+							</Box>
+						</motion.div>
+					)}
+				</AnimatePresence>
 			) : null}
 		</PageFrame>
 	);

@@ -235,11 +235,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 	:root {
-		--motion-fast: 1ms;
-		--motion-reveal: 1ms;
+		--motion-reveal: 0ms;
 		--motion-stagger: 0ms;
-		--duration-exit: 1ms;
-		--duration-enter: 1ms;
-		--duration-move: 1ms;
+		--duration-move: 0ms;
 	}
 }

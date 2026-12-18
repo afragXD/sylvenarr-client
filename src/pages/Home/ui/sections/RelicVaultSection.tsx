@@ -1,4 +1,5 @@
-import { ArrowUpRight, Coins } from 'lucide-react';
+import { ArrowUpRight, Coins, Pause, Play } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -12,6 +13,7 @@ import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { FiligreeDivider, FiligreePlaque } from '@/shared/ui/Filigree';
 import { ItemGlyph } from '@/shared/ui/ItemGlyph';
 import { OrnateLink } from '@/shared/ui/OrnateButton';
+import { Reveal } from '@/shared/ui/Reveal';
 
 import styles from './RelicVaultSection.module.css';
 
@@ -38,6 +40,8 @@ export const RelicVaultSection = () => {
 	const [items, setItems] = useState<ItemBrief[]>([]);
 	const [filterId, setFilterId] = useState<(typeof VAULT_FILTERS)[number]['id']>('featured');
 	const [activeCode, setActiveCode] = useState<number | null>(null);
+	const [ribbonPaused, setRibbonPaused] = useState(false);
+	const reduced = useReducedMotion();
 
 	useEffect(() => {
 		void fetchItems()
@@ -100,7 +104,7 @@ export const RelicVaultSection = () => {
 			<div className={styles.shell}>
 				<FiligreeDivider />
 
-				<div className={styles.headerRow}>
+				<Reveal className={styles.headerRow} y={16}>
 					<div className={styles.headerCopy}>
 						<span className="sylvenarr-eyebrow">Снаряжение и золото между раундами</span>
 						<h2 id="relic-vault-heading" className={styles.title}>
@@ -114,33 +118,50 @@ export const RelicVaultSection = () => {
 					<OrnateLink to="/heroes/items" variant="outline" size="md">
 						Открыть всю лавку ({items.length})
 					</OrnateLink>
-				</div>
+				</Reveal>
 			</div>
 
 			{ribbonItems.length > 0 ? (
-				<div className={styles.ribbonViewport}>
-					<div className={styles.ribbonTrack}>
-						{(['first', 'second'] as const).flatMap((pass) =>
-							ribbonItems.map((item) => (
-								<button
-									key={`${pass}-${item.code}`}
-									type="button"
-									className={styles.ribbonItem}
-									onClick={() => setActiveCode(item.code)}
-									title={item.name}
-								>
-									<ItemGlyph
-										category={item.category}
-										tier={item.tier}
-										code={item.code}
-										size={44}
+				<div className={styles.ribbonBar}>
+					<div className={styles.ribbonViewport} data-paused={ribbonPaused ? 'true' : 'false'}>
+						<div className={styles.ribbonTrack}>
+							{(['first', 'second'] as const).flatMap((pass) =>
+								ribbonItems.map((item) => (
+									<button
+										key={`${pass}-${item.code}`}
+										type="button"
+										className={styles.ribbonItem}
+										onClick={() => setActiveCode(item.code)}
 										title={item.name}
-									/>
-									<span>{item.name}</span>
-								</button>
-							)),
-						)}
+									>
+										<ItemGlyph
+											category={item.category}
+											tier={item.tier}
+											code={item.code}
+											size={44}
+											title={item.name}
+										/>
+										<span>{item.name}</span>
+									</button>
+								)),
+							)}
+						</div>
 					</div>
+					{!reduced ? (
+						<button
+							type="button"
+							className={styles.ribbonToggleBtn}
+							onClick={() => setRibbonPaused((prev) => !prev)}
+							aria-label={
+								ribbonPaused
+									? 'Запустить движение ленты артефактов'
+									: 'Остановить движение ленты артефактов'
+							}
+							title={ribbonPaused ? 'Запустить ленту' : 'Остановить ленту'}
+						>
+							{ribbonPaused ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
+						</button>
+					) : null}
 				</div>
 			) : null}
 
@@ -159,7 +180,15 @@ export const RelicVaultSection = () => {
 									.filter(Boolean)
 									.join(' ')}
 							>
-								{entry.label}
+								{active && !reduced ? (
+									<motion.span
+										layoutId="vault-filter-seal"
+										className={styles.filterTabSeal}
+										transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+										aria-hidden
+									/>
+								) : null}
+								<span className={styles.filterTabLabel}>{entry.label}</span>
 							</button>
 						);
 					})}
@@ -167,38 +196,49 @@ export const RelicVaultSection = () => {
 
 				<div className={styles.tableLayout}>
 					<div className={styles.socketsWrap}>
-						<div className={styles.socketsGrid} role="listbox" aria-label="Ячейки предметов">
-							{visibleItems.map((item) => {
-								const selected = inspected?.code === item.code;
-								const itemRarity = tierRarity(item.tier);
-								return (
-									<button
-										key={item.code}
-										type="button"
-										role="option"
-										aria-selected={selected}
-										style={{
-											['--socket-color' as string]: itemRarity.color ?? '#C89B4B',
-										}}
-										className={[styles.socketCell, selected ? styles.socketCellActive : null]
-											.filter(Boolean)
-											.join(' ')}
-										onClick={() => setActiveCode(item.code)}
-									>
-										<ItemGlyph
-											category={item.category}
-											tier={item.tier}
-											code={item.code}
-											size={50}
-											title={item.name}
-										/>
-										<span className={styles.socketRank}>
-											{ROMAN_RANK[Math.round(item.tier)] ?? item.tier}
-										</span>
-									</button>
-								);
-							})}
-						</div>
+						<AnimatePresence mode="wait">
+							<motion.div
+								key={filterId}
+								className={styles.socketsGrid}
+								role="listbox"
+								aria-label="Ячейки предметов"
+								initial={reduced ? false : { opacity: 0, y: 10 }}
+								animate={{ opacity: 1, y: 0 }}
+								exit={reduced ? undefined : { opacity: 0, y: -6 }}
+								transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+							>
+								{visibleItems.map((item) => {
+									const selected = inspected?.code === item.code;
+									const itemRarity = tierRarity(item.tier);
+									return (
+										<button
+											key={item.code}
+											type="button"
+											role="option"
+											aria-selected={selected}
+											style={{
+												['--socket-color' as string]: itemRarity.color ?? '#C89B4B',
+											}}
+											className={[styles.socketCell, selected ? styles.socketCellActive : null]
+												.filter(Boolean)
+												.join(' ')}
+											onClick={() => setActiveCode(item.code)}
+										>
+											<ItemGlyph
+												category={item.category}
+												tier={item.tier}
+												code={item.code}
+												size={50}
+												title={item.name}
+											/>
+											<span className={styles.socketRank}>
+												{ROMAN_RANK[Math.round(item.tier)] ?? item.tier}
+											</span>
+										</button>
+									);
+								})}
+							</motion.div>
+						</AnimatePresence>
 
 						<div className={styles.economyFooter}>
 							<span>
@@ -219,59 +259,69 @@ export const RelicVaultSection = () => {
 							glowColor={`${rarityColor}33`}
 							className={styles.tooltipPlaque}
 						>
-							<div
-								className={styles.tooltipBanner}
-								style={{ borderBottomColor: `${rarityColor}55` }}
-							>
-								<div className={styles.tooltipSocket} style={{ borderColor: rarityColor }}>
-									<ItemGlyph
-										category={inspected.category}
-										tier={inspected.tier}
-										code={inspected.code}
-										size={64}
-										title={inspected.name}
-									/>
-								</div>
-								<div className={styles.tooltipHeadCopy}>
-									<span className={styles.tooltipRarity} style={{ color: rarityColor }}>
-										{rarity?.name ?? 'Обычный'} предмет · {rankRoman} ранг
-									</span>
-									<h3 className={styles.tooltipName}>{inspected.name}</h3>
-									<span className={styles.tooltipCategory}>
-										{categoryLabel(inspected.category)} ·{' '}
-										{ITEM_TARGET_LABEL[inspected.target] ?? inspected.target}
-									</span>
-								</div>
-							</div>
-
-							<div className={styles.tooltipBody}>
-								<p className={styles.tooltipDescription}>{inspected.description}</p>
-
-								<div className={styles.tooltipMetaGrid}>
-									<div className={styles.tooltipMetaCell}>
-										<span>Стоимость в лавке</span>
-										<strong>
-											<Coins size={15} aria-hidden />
-											{inspected.cost > 0 ? `${inspected.cost} золота` : 'Трофей боя'}
-										</strong>
-									</div>
-									<div className={styles.tooltipMetaCell}>
-										<span>Применение</span>
-										<strong>{ITEM_TARGET_LABEL[inspected.target] ?? 'В бою'}</strong>
-									</div>
-								</div>
-
-								<OrnateLink
-									to="/heroes/items"
-									variant="outline"
-									size="sm"
-									withDiamonds={false}
-									className={styles.tooltipLinkBtn}
+							<AnimatePresence mode="wait">
+								<motion.div
+									key={inspected.code}
+									initial={reduced ? false : { opacity: 0, y: 8 }}
+									animate={{ opacity: 1, y: 0 }}
+									exit={reduced ? undefined : { opacity: 0, y: -6 }}
+									transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
 								>
-									<span>Смотреть все предметы и особые навыки</span>
-									<ArrowUpRight size={15} aria-hidden />
-								</OrnateLink>
-							</div>
+									<div
+										className={styles.tooltipBanner}
+										style={{ borderBottomColor: `${rarityColor}55` }}
+									>
+										<div className={styles.tooltipSocket} style={{ borderColor: rarityColor }}>
+											<ItemGlyph
+												category={inspected.category}
+												tier={inspected.tier}
+												code={inspected.code}
+												size={64}
+												title={inspected.name}
+											/>
+										</div>
+										<div className={styles.tooltipHeadCopy}>
+											<span className={styles.tooltipRarity} style={{ color: rarityColor }}>
+												{rarity?.name ?? 'Обычный'} предмет · {rankRoman} ранг
+											</span>
+											<h3 className={styles.tooltipName}>{inspected.name}</h3>
+											<span className={styles.tooltipCategory}>
+												{categoryLabel(inspected.category)} ·{' '}
+												{ITEM_TARGET_LABEL[inspected.target] ?? inspected.target}
+											</span>
+										</div>
+									</div>
+
+									<div className={styles.tooltipBody}>
+										<p className={styles.tooltipDescription}>{inspected.description}</p>
+
+										<div className={styles.tooltipMetaGrid}>
+											<div className={styles.tooltipMetaCell}>
+												<span>Стоимость в лавке</span>
+												<strong>
+													<Coins size={15} aria-hidden />
+													{inspected.cost > 0 ? `${inspected.cost} золота` : 'Трофей боя'}
+												</strong>
+											</div>
+											<div className={styles.tooltipMetaCell}>
+												<span>Применение</span>
+												<strong>{ITEM_TARGET_LABEL[inspected.target] ?? 'В бою'}</strong>
+											</div>
+										</div>
+
+										<OrnateLink
+											to="/heroes/items"
+											variant="outline"
+											size="sm"
+											withDiamonds={false}
+											className={styles.tooltipLinkBtn}
+										>
+											<span>Смотреть все предметы и особые навыки</span>
+											<ArrowUpRight size={15} aria-hidden />
+										</OrnateLink>
+									</div>
+								</motion.div>
+							</AnimatePresence>
 						</FiligreePlaque>
 					) : null}
 				</div>

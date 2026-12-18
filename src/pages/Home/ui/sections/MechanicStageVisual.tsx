@@ -1,5 +1,5 @@
 import { BowArrow, Clock, Shield, Sparkles, Swords } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 
 import { getHeroPortraitUrl } from '@/entities/hero';
@@ -147,7 +147,18 @@ const SquadStage = () => {
 						</button>
 					))}
 				</div>
-				<p className={styles.answerNote}>{active.answer}</p>
+				<AnimatePresence mode="wait">
+					<motion.p
+						key={active.code}
+						initial={{ opacity: 0, y: 5 }}
+						animate={{ opacity: 1, y: 0 }}
+						exit={{ opacity: 0, y: -4 }}
+						transition={{ duration: 0.18 }}
+						className={styles.answerNote}
+					>
+						{active.answer}
+					</motion.p>
+				</AnimatePresence>
 			</div>
 		</figure>
 	);
@@ -208,11 +219,19 @@ const RowsStage = () => {
 				</div>
 
 				<div className={styles.shieldLine}>
-					<span>
-						{attackType === 'melee'
-							? 'Щиты переднего ряда преграждают путь мечникам'
-							: 'Заклинания и стрелы перелетают через строй защитников'}
-					</span>
+					<AnimatePresence mode="wait">
+						<motion.span
+							key={attackType}
+							initial={{ opacity: 0, y: 4 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={{ duration: 0.18 }}
+						>
+							{attackType === 'melee'
+								? 'Щиты переднего ряда преграждают путь мечникам'
+								: 'Заклинания и стрелы перелетают через строй защитников'}
+						</motion.span>
+					</AnimatePresence>
 				</div>
 
 				<div className={styles.rowBox}>
@@ -349,10 +368,19 @@ const TurnStage = () => {
 							</button>
 						))}
 					</div>
-					<div className={styles.relicDesc}>
-						<strong>{relic.name}</strong>
-						<span>{relic.bonus}</span>
-					</div>
+					<AnimatePresence mode="wait">
+						<motion.div
+							key={relic.code}
+							initial={{ opacity: 0, x: 6 }}
+							animate={{ opacity: 1, x: 0 }}
+							exit={{ opacity: 0, x: -6 }}
+							transition={{ duration: 0.18 }}
+							className={styles.relicDesc}
+						>
+							<strong>{relic.name}</strong>
+							<span>{relic.bonus}</span>
+						</motion.div>
+					</AnimatePresence>
 				</div>
 			</div>
 		</figure>

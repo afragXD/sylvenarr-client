@@ -203,9 +203,9 @@
 }
 
 .barFill {
+	width: 100%;
 	height: 100%;
 	background: linear-gradient(90deg, #9e1f24 0%, #c89b4b 60%, #f0d28a 100%);
-	transition: width 320ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .ctaRow {
@@ -302,6 +302,10 @@
 }
 
 .portraitMedal {
+	position: relative;
+	isolation: isolate;
+	width: 100%;
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -316,6 +320,15 @@
 		border-color 180ms ease,
 		background-color 180ms ease,
 		color 180ms ease;
+}
+
+.portraitActiveHalo {
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	background: linear-gradient(180deg, rgba(158, 31, 36, 0.44) 0%, rgba(26, 20, 15, 0.96) 100%);
+	border: 1px solid var(--gold-bright, #f0d28a);
+	box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
 }
 
 .portraitMedal:hover {

@@ -1,119 +1,146 @@
-import {
-	type CSSProperties,
-	createContext,
-	type HTMLAttributes,
-	type ReactNode,
-	useContext,
-	useEffect,
-	useRef,
-	useState,
-} from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import type { CSSProperties, ReactNode } from 'react';
 
-import classes from './Reveal.module.css';
-
-type RevealContextValue = {
-	visible: boolean;
-	/** Motion armed after mount; until then items stay visible (no FOUC / SSR blank). */
-	pending: boolean;
-};
-
-const RevealContext = createContext<RevealContextValue>({
-	visible: true,
-	pending: false,
-});
+const EASE_CEREMONIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 type RevealProps = {
 	children: ReactNode;
-	className?: string;
-	/** IntersectionObserver threshold (0–1). */
+	delay?: number;
+	duration?: number;
+	y?: number;
+	x?: number;
+	scale?: number;
 	amount?: number;
-	rootMargin?: string;
-} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'>;
+	className?: string;
+	style?: CSSProperties;
+};
 
 /**
- * Scroll-triggered reveal group. Children use RevealItem for staggered appearance.
- * Below-the-fold only — hero uses CSS load animations instead.
+ * Плавное композиторное появление элемента при входе во вьюпорт (`transform` + `opacity`)
+ * с полным уважением `prefers-reduced-motion`.
  */
 export const Reveal = ({
 	children,
-	className,
+	delay = 0,
+	duration = 0.68,
+	y = 18,
+	x = 0,
+	scale = 1,
 	amount = 0.18,
-	rootMargin = '0px 0px -6% 0px',
-	...rest
+	className,
+	style,
 }: RevealProps) => {
-	const ref = useRef<HTMLDivElement | null>(null);
-	const [visible, setVisible] = useState(false);
-	const [pending, setPending] = useState(false);
+	const reduced = useReducedMotion();
 
-	useEffect(() => {
-		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reduce) {
-			setVisible(true);
-			setPending(false);
-			return;
-		}
-
-		const node = ref.current;
-		if (!node || typeof IntersectionObserver === 'undefined') {
-			setVisible(true);
-			setPending(false);
-			return;
-		}
-
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					setVisible(true);
-					setPending(false);
-					observer.disconnect();
-					return;
-				}
-				/* Off-screen: arm hide only after first IO tick — no flash for in-view blocks. */
-				setPending(true);
-			},
-			{ threshold: amount, rootMargin },
-		);
-
-		observer.observe(node);
-		return () => observer.disconnect();
-	}, [amount, rootMargin]);
-
-	const rootClass = [classes.root, className].filter(Boolean).join(' ');
-
-	return (
-		<RevealContext.Provider value={{ visible, pending }}>
-			<div ref={ref} className={rootClass} {...rest}>
+	if (reduced) {
+		return (
+			<div className={className} style={style}>
 				{children}
 			</div>
-		</RevealContext.Provider>
+		);
+	}
+
+	return (
+		<motion.div
+			className={className}
+			style={style}
+			initial={{ opacity: 0, y, x, scale }}
+			whileInView={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+			viewport={{ once: true, amount, margin: '0px 0px -48px 0px' }}
+			transition={{ duration, delay, ease: EASE_CEREMONIAL }}
+		>
+			{children}
+		</motion.div>
 	);
 };
 
-type RevealItemProps = {
+type StaggerGroupProps = {
 	children: ReactNode;
+	stagger?: number;
+	delayChildren?: number;
+	amount?: number;
 	className?: string;
-	/** Stagger index; delay = index * --motion-stagger. */
-	index?: number;
-	style?: CSSProperties;
-} & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'style'>;
+	as?: 'div' | 'ul' | 'ol';
+};
 
-export const RevealItem = ({ children, className, index = 0, style, ...rest }: RevealItemProps) => {
-	const { visible, pending } = useContext(RevealContext);
-	const itemClass = [classes.item, className].filter(Boolean).join(' ');
-	const delayStyle: CSSProperties = {
-		...style,
-		['--reveal-delay' as string]: `calc(var(--motion-stagger, 90ms) * ${index})`,
-	};
+/**
+ * Контейнер каскадного раскрытия дочерних элементов (`StaggerItem`).
+ */
+export const StaggerGroup = ({
+	children,
+	stagger = 0.075,
+	delayChildren = 0.04,
+	amount = 0.12,
+	className,
+	as = 'div',
+}: StaggerGroupProps) => {
+	const reduced = useReducedMotion();
+
+	if (reduced) {
+		const StaticTag = as;
+		return <StaticTag className={className}>{children}</StaticTag>;
+	}
+
+	const MotionTag = as === 'ul' ? motion.ul : as === 'ol' ? motion.ol : motion.div;
 
 	return (
-		<div
-			className={itemClass}
-			style={delayStyle}
-			data-pending={pending && !visible ? 'true' : undefined}
-			data-visible={visible ? 'true' : undefined}
-			{...rest}
+		<MotionTag
+			className={className}
+			initial="hidden"
+			whileInView="visible"
+			viewport={{ once: true, amount, margin: '0px 0px -36px 0px' }}
+			variants={{
+				hidden: {},
+				visible: {
+					transition: {
+						staggerChildren: stagger,
+						delayChildren,
+					},
+				},
+			}}
 		>
 			{children}
-		</div>
+		</MotionTag>
+	);
+};
+
+type StaggerItemProps = {
+	children: ReactNode;
+	y?: number;
+	duration?: number;
+	className?: string;
+	as?: 'div' | 'li';
+};
+
+export const StaggerItem = ({
+	children,
+	y = 16,
+	duration = 0.58,
+	className,
+	as = 'div',
+}: StaggerItemProps) => {
+	const reduced = useReducedMotion();
+
+	if (reduced) {
+		const StaticTag = as;
+		return <StaticTag className={className}>{children}</StaticTag>;
+	}
+
+	const MotionTag = as === 'li' ? motion.li : motion.div;
+
+	return (
+		<MotionTag
+			className={className}
+			variants={{
+				hidden: { opacity: 0, y },
+				visible: {
+					opacity: 1,
+					y: 0,
+					transition: { duration, ease: EASE_CEREMONIAL },
+				},
+			}}
+		>
+			{children}
+		</MotionTag>
 	);
 };

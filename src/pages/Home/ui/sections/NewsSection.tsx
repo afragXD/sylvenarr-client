@@ -9,6 +9,7 @@ import { getSceneUrl, resolveStaticUrl } from '@/shared/lib/staticUrl';
 import { FiligreeDivider, FiligreePlaque, HeraldicBanner } from '@/shared/ui/Filigree';
 import { OrnateLink } from '@/shared/ui/OrnateButton';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
+import { Reveal, StaggerGroup, StaggerItem } from '@/shared/ui/Reveal';
 
 import styles from './NewsSection.module.css';
 
@@ -86,7 +87,7 @@ export const NewsSection = () => {
 					<div className={styles.shell}>
 						<FiligreeDivider />
 
-						<div className={styles.headerRow}>
+						<Reveal className={styles.headerRow} y={16}>
 							<div>
 								<span className="sylvenarr-eyebrow">Соревновательный сезон</span>
 								<h2 id="hall-of-fame-heading" className={styles.title}>
@@ -96,7 +97,7 @@ export const NewsSection = () => {
 							<OrnateLink to="/rating" variant="outline" size="md">
 								Полная таблица игроков
 							</OrnateLink>
-						</div>
+						</Reveal>
 
 						{podiumOrder.length > 0 ? (
 							<div className={styles.bannersGrid}>
@@ -137,7 +138,7 @@ export const NewsSection = () => {
 
 						<div className={styles.lowerHallGrid}>
 							{chasers.length > 0 ? (
-								<div className={styles.ledgerBox}>
+								<Reveal className={styles.ledgerBox} delay={0.08} y={16}>
 									<div className={styles.subHead}>
 										<span>Ближайшие претенденты</span>
 										<Link to="/rating" className={styles.inlineLink}>
@@ -145,9 +146,9 @@ export const NewsSection = () => {
 											<ArrowUpRight size={14} aria-hidden />
 										</Link>
 									</div>
-									<ol className={styles.chasersList}>
+									<StaggerGroup as="ol" className={styles.chasersList} stagger={0.06}>
 										{chasers.map((row, idx) => (
-											<li key={row.playerId} className={styles.chaserRow}>
+											<StaggerItem as="li" key={row.playerId} className={styles.chaserRow} y={10}>
 												<span className={styles.chaserRank}>{idx + 4}-е</span>
 												<div className={styles.chaserPlayer}>
 													<PlayerIdentity
@@ -162,14 +163,14 @@ export const NewsSection = () => {
 														{row.wins} побед / {row.losses} пораж.
 													</span>
 												</div>
-											</li>
+											</StaggerItem>
 										))}
-									</ol>
-								</div>
+									</StaggerGroup>
+								</Reveal>
 							) : null}
 
 							{popularHeroes.length > 0 ? (
-								<div className={styles.ledgerBox}>
+								<Reveal className={styles.ledgerBox} delay={0.14} y={16}>
 									<div className={styles.subHead}>
 										<span>
 											<Sparkles size={14} aria-hidden /> Любимцы игроков в боях
@@ -179,23 +180,24 @@ export const NewsSection = () => {
 											<ArrowUpRight size={14} aria-hidden />
 										</Link>
 									</div>
-									<div className={styles.favoritesGrid}>
+									<StaggerGroup className={styles.favoritesGrid} stagger={0.07}>
 										{popularHeroes.map((hero) => (
-											<Link
-												key={hero.code}
-												to="/heroes/$code"
-												params={{ code: hero.code }}
-												className={styles.favoriteMedal}
-											>
-												<img src={getHeroPortraitUrl(hero.code)} alt="" draggable={false} />
-												<div>
-													<strong>{hero.displayName}</strong>
-													<span>Взят в отряд: {hero.pickCount} раз</span>
-												</div>
-											</Link>
+											<StaggerItem key={hero.code} y={10}>
+												<Link
+													to="/heroes/$code"
+													params={{ code: hero.code }}
+													className={styles.favoriteMedal}
+												>
+													<img src={getHeroPortraitUrl(hero.code)} alt="" draggable={false} />
+													<div>
+														<strong>{hero.displayName}</strong>
+														<span>Взят в отряд: {hero.pickCount} раз</span>
+													</div>
+												</Link>
+											</StaggerItem>
 										))}
-									</div>
-								</div>
+									</StaggerGroup>
+								</Reveal>
 							) : null}
 						</div>
 					</div>
@@ -207,7 +209,7 @@ export const NewsSection = () => {
 					<div className={styles.shell}>
 						<FiligreeDivider />
 
-						<div className={styles.headerRow}>
+						<Reveal className={styles.headerRow} y={16}>
 							<div>
 								<span className="sylvenarr-eyebrow">Вестник Сильвенарра</span>
 								<h2 id="gazette-heading" className={styles.title}>
@@ -217,7 +219,7 @@ export const NewsSection = () => {
 							<OrnateLink to="/news" variant="outline" size="md">
 								Все выпуски новостей
 							</OrnateLink>
-						</div>
+						</Reveal>
 
 						<div className={styles.gazetteGrid}>
 							{feature ? (
@@ -253,23 +255,24 @@ export const NewsSection = () => {
 							) : null}
 
 							{dispatches.length > 0 ? (
-								<div className={styles.dispatchColumn}>
+								<StaggerGroup className={styles.dispatchColumn} stagger={0.08}>
 									{dispatches.map((item) => (
-										<Link
-											key={item.id}
-											to="/news/$slug"
-											params={{ slug: item.slug }}
-											className={styles.dispatchCard}
-										>
-											<span className={styles.articleDate}>
-												{NEWS_CATEGORY_LABEL[item.category]}
-												{item.publishedAt ? ` · ${formatDate(item.publishedAt)}` : ''}
-											</span>
-											<h4 className={styles.dispatchTitle}>{item.title}</h4>
-											<p className={styles.dispatchSummary}>{item.summary}</p>
-										</Link>
+										<StaggerItem key={item.id} className={styles.dispatchItem} y={14}>
+											<Link
+												to="/news/$slug"
+												params={{ slug: item.slug }}
+												className={styles.dispatchCard}
+											>
+												<span className={styles.articleDate}>
+													{NEWS_CATEGORY_LABEL[item.category]}
+													{item.publishedAt ? ` · ${formatDate(item.publishedAt)}` : ''}
+												</span>
+												<h4 className={styles.dispatchTitle}>{item.title}</h4>
+												<p className={styles.dispatchSummary}>{item.summary}</p>
+											</Link>
+										</StaggerItem>
 									))}
-								</div>
+								</StaggerGroup>
 							) : null}
 						</div>
 					</div>

@@ -1,5 +1,6 @@
 import { Stack, Text, TextInput } from '@mantine/core';
 import { Search } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
 
 import { type EffectMeta, listBuffs, listDebuffs } from '@/features/battle';
@@ -14,6 +15,7 @@ import styles from './EffectsCodexPage.module.css';
 export const EffectsCodexPage = () => {
 	const [query, setQuery] = useState('');
 	const [selectedId, setSelectedId] = useState<string | null>(null);
+	const reduced = useReducedMotion();
 
 	const { filteredBuffs, filteredDebuffs, all, total, shown } = useMemo(() => {
 		const buffs = listBuffs();
@@ -101,31 +103,43 @@ export const EffectsCodexPage = () => {
 							tone={selected.kind === 'buff' ? 'brass' : 'crimson'}
 							className={styles.detailPanel}
 						>
-							<Stack gap="sm" className={styles.detailBody}>
-								<div className={styles.detailIconBadge} data-kind={selected.kind}>
-									{(() => {
-										const Icon = selected.Icon;
-										return <Icon size={26} strokeWidth={1.7} />;
-									})()}
-								</div>
-								<span className={styles.kind} data-kind={selected.kind}>
-									{selected.kind === 'buff' ? 'Благословение и усиление' : 'Проклятие и ослабление'}
-								</span>
-								<h2 className={styles.detailTitle}>{selected.label}</h2>
-								<GoldRule align="start" />
-								<Text c="var(--text-vellum)" style={{ lineHeight: 1.6 }}>
-									{selected.description}
-								</Text>
-								<div className={styles.mechanicsBox}>
-									<span className={styles.mechanicsLabel}>Как работает в бою</span>
-									<p className={styles.mechanics}>{selected.mechanics}</p>
-								</div>
-								{selected.exampleAtL ? (
-									<Text size="xs" c="var(--text-ash)" className="sylvenarr-tabular">
-										{selected.exampleAtL}
-									</Text>
-								) : null}
-							</Stack>
+							<AnimatePresence mode="wait">
+								<motion.div
+									key={selected.id}
+									initial={reduced ? false : { opacity: 0, y: 8 }}
+									animate={{ opacity: 1, y: 0 }}
+									exit={reduced ? undefined : { opacity: 0, y: -6 }}
+									transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+								>
+									<Stack gap="sm" className={styles.detailBody}>
+										<div className={styles.detailIconBadge} data-kind={selected.kind}>
+											{(() => {
+												const Icon = selected.Icon;
+												return <Icon size={26} strokeWidth={1.7} />;
+											})()}
+										</div>
+										<span className={styles.kind} data-kind={selected.kind}>
+											{selected.kind === 'buff'
+												? 'Благословение и усиление'
+												: 'Проклятие и ослабление'}
+										</span>
+										<h2 className={styles.detailTitle}>{selected.label}</h2>
+										<GoldRule align="start" />
+										<Text c="var(--text-vellum)" style={{ lineHeight: 1.6 }}>
+											{selected.description}
+										</Text>
+										<div className={styles.mechanicsBox}>
+											<span className={styles.mechanicsLabel}>Как работает в бою</span>
+											<p className={styles.mechanics}>{selected.mechanics}</p>
+										</div>
+										{selected.exampleAtL ? (
+											<Text size="xs" c="var(--text-ash)" className="sylvenarr-tabular">
+												{selected.exampleAtL}
+											</Text>
+										) : null}
+									</Stack>
+								</motion.div>
+							</AnimatePresence>
 						</FiligreePlaque>
 					) : null}
 				</div>

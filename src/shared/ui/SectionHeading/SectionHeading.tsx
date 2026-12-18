@@ -1,3 +1,6 @@
+import { useInView, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
+
 import { GoldRule } from '../GoldRule';
 import classes from './SectionHeading.module.css';
 
@@ -13,7 +16,7 @@ type SectionHeadingProps = {
 };
 
 /**
- * Заголовок: надзаголовок + H1/H2/H3 + ромб/линия (AC-10).
+ * Заголовок: надзаголовок с печатью + H1/H2/H3 + раскрывающаяся латунная линия (AC-10).
  */
 export const SectionHeading = ({
 	title,
@@ -24,13 +27,18 @@ export const SectionHeading = ({
 	className,
 	id,
 }: SectionHeadingProps) => {
+	const rootRef = useRef<HTMLDivElement | null>(null);
+	const reduced = useReducedMotion();
+	const inView = useInView(rootRef, { once: true, amount: 'some', margin: '0px 0px -24px 0px' });
+	const opened = Boolean(reduced || inView);
+
 	const Tag = order === 1 ? 'h1' : order === 3 ? 'h3' : 'h2';
 	const sizeClass = order === 1 ? classes.h1 : order === 3 ? classes.h3 : classes.h2;
 	const rootClass = [classes.root, classes[align], className].filter(Boolean).join(' ');
 	const titleClass = [classes.title, sizeClass].join(' ');
 
 	return (
-		<div className={rootClass}>
+		<div ref={rootRef} data-opened={opened ? 'true' : 'false'} className={rootClass}>
 			{eyebrow ? <span className={classes.eyebrow}>{eyebrow}</span> : null}
 			<Tag className={titleClass} id={id}>
 				{title}

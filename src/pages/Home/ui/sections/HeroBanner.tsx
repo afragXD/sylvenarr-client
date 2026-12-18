@@ -5,6 +5,7 @@ import {
 	AnimatePresence,
 	motion,
 	useMotionValue,
+	useReducedMotion,
 	useScroll,
 	useSpring,
 	useTransform,
@@ -57,6 +58,9 @@ const STAGE_HEROES: readonly StageHeroSlot[] = [
 	},
 ];
 
+const HEADLINE_LINES = ['Собери отряд.', 'Прочитай врага.', 'Владей ареной.'] as const;
+const EASE_HERO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 type HeroBannerProps = {
 	heroes?: readonly HeroClass[];
 	heroCount?: number | null;
@@ -65,6 +69,7 @@ type HeroBannerProps = {
 export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) => {
 	const player = useUnit($player);
 	const sessionChecked = useUnit($sessionChecked);
+	const reduced = useReducedMotion();
 	const [activeCode, setActiveCode] = useState<StageHeroSlot['code']>('Archlich');
 	const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -83,6 +88,9 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 	const stageParallaxX = useTransform(springX, (v) => v * -0.45);
 
 	const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+		if (reduced) {
+			return;
+		}
 		const rect = event.currentTarget.getBoundingClientRect();
 		const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
 		const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
@@ -127,7 +135,10 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 			onPointerMove={handlePointerMove}
 		>
 			<div className={styles.backdrop} aria-hidden>
-				<motion.div className={styles.bgCanvas} style={{ y: bgY, scale: bgScale, x: springX }}>
+				<motion.div
+					className={styles.bgCanvas}
+					style={reduced ? undefined : { y: bgY, scale: bgScale, x: springX }}
+				>
 					<img
 						src={getSceneUrl('larian-colosseum.webp')}
 						alt=""
@@ -140,32 +151,65 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 			</div>
 
 			<div className={styles.stage}>
-				<motion.div
-					className={styles.copyCol}
-					initial={{ opacity: 0, y: 22 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
-				>
-					<div className={styles.eyebrowRow}>
-						<span className={styles.eyebrowDiamond} aria-hidden />
+				<div className={styles.copyCol}>
+					<motion.div
+						className={styles.eyebrowRow}
+						initial={reduced ? false : { opacity: 0, y: 10 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.55, ease: EASE_HERO }}
+					>
+						<motion.span
+							className={styles.eyebrowDiamond}
+							aria-hidden
+							initial={reduced ? false : { scale: 0.2, rotate: 0 }}
+							animate={{ scale: 1, rotate: 45 }}
+							transition={{ duration: 0.52, ease: EASE_HERO }}
+						/>
 						<span className={styles.eyebrowText}>Пошаговая тактическая игра в браузере</span>
-						<span className={styles.eyebrowLine} aria-hidden />
-					</div>
+						<motion.span
+							className={styles.eyebrowLine}
+							aria-hidden
+							style={{ transformOrigin: 'left center' }}
+							initial={reduced ? false : { scaleX: 0, opacity: 0 }}
+							animate={{ scaleX: 1, opacity: 1 }}
+							transition={{ duration: 0.72, delay: 0.16, ease: EASE_HERO }}
+						/>
+					</motion.div>
 
 					<h1 className={styles.headline}>
-						Собери отряд.
-						<br />
-						Прочитай врага.
-						<br />
-						Владей ареной.
+						{HEADLINE_LINES.map((line, index) => (
+							<motion.span
+								key={line}
+								className={styles.headlineLine}
+								initial={reduced ? false : { opacity: 0, y: 20 }}
+								animate={{ opacity: 1, y: 0 }}
+								transition={{
+									duration: 0.72,
+									delay: 0.08 + index * 0.09,
+									ease: EASE_HERO,
+								}}
+							>
+								{line}
+							</motion.span>
+						))}
 					</h1>
 
-					<p className={styles.lead}>
+					<motion.p
+						className={styles.lead}
+						initial={reduced ? false : { opacity: 0, y: 14 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.68, delay: 0.34, ease: EASE_HERO }}
+					>
 						Живые дуэли один на один в мире тёмного фэнтези: двадцать семь самобытных героев,
 						построение в два ряда и честная битва умов, где исход решает только ваш расчёт.
-					</p>
+					</motion.p>
 
-					<div className={styles.actions}>
+					<motion.div
+						className={styles.actions}
+						initial={reduced ? false : { opacity: 0, y: 14 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.66, delay: 0.44, ease: EASE_HERO }}
+					>
 						{!sessionChecked ? (
 							<OrnateLink to="/heroes" variant="crimson" size="lg">
 								Смотреть всех героев
@@ -191,47 +235,60 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 								</OrnateLink>
 							</>
 						)}
-					</div>
+					</motion.div>
 
-					{sessionChecked && player ? (
-						<p className={styles.playerWhisper}>
-							Вы вошли как <strong>{player.displayName}</strong> ·{' '}
-							<Link to="/profile/dossier" className="sylvenarr-inline-link">
-								открыть профиль
-							</Link>
-						</p>
-					) : (
-						<div className={styles.factsBar}>
-							<span>
-								<strong>{totalClasses}</strong> героев и существ
-							</span>
-							<i aria-hidden />
-							<span>
-								<strong>115</strong> артефактов в лавке
-							</span>
-							<i aria-hidden />
-							<span>Без скачивания и платных усилителей</span>
-						</div>
-					)}
-				</motion.div>
+					<motion.div
+						initial={reduced ? false : { opacity: 0, y: 10 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.62, delay: 0.54, ease: EASE_HERO }}
+					>
+						{sessionChecked && player ? (
+							<p className={styles.playerWhisper}>
+								Вы вошли как <strong>{player.displayName}</strong> ·{' '}
+								<Link to="/profile/dossier" className="sylvenarr-inline-link">
+									открыть профиль
+								</Link>
+							</p>
+						) : (
+							<div className={styles.factsBar}>
+								<span>
+									<strong>{totalClasses}</strong> героев и существ
+								</span>
+								<i aria-hidden />
+								<span>
+									<strong>115</strong> артефактов в лавке
+								</span>
+								<i aria-hidden />
+								<span>Без скачивания и платных усилителей</span>
+							</div>
+						)}
+					</motion.div>
+				</div>
 
 				<motion.aside
 					className={styles.triptychCol}
 					aria-label="Избранные герои арены"
-					style={{ y: figuresY }}
-					initial={{ opacity: 0, scale: 0.96 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ duration: 0.9, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+					style={reduced ? undefined : { y: figuresY }}
+					initial={reduced ? false : { opacity: 0, scale: 0.95, y: 16 }}
+					animate={{ opacity: 1, scale: 1, y: 0 }}
+					transition={{ duration: 0.88, delay: 0.14, ease: EASE_HERO }}
 				>
-					<div
+					<motion.div
+						key={`aura-${activeSlot.code}`}
 						className={styles.stageAura}
+						initial={reduced ? false : { opacity: 0.45, scale: 0.92 }}
+						animate={{ opacity: 1, scale: 1 }}
+						transition={{ duration: 0.52, ease: EASE_HERO }}
 						style={{
 							['--hero-aura' as string]: brief?.auraColor ?? 'rgba(200, 155, 75, 0.24)',
 						}}
 						aria-hidden
 					/>
 
-					<motion.div className={styles.figuresStage} style={{ x: stageParallaxX, y: springY }}>
+					<motion.div
+						className={styles.figuresStage}
+						style={reduced ? undefined : { x: stageParallaxX, y: springY }}
+					>
 						{STAGE_HEROES.map((slot, index) => {
 							const isSelected = slot.code === activeCode;
 							return (
@@ -273,8 +330,16 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 											.filter(Boolean)
 											.join(' ')}
 									>
+										{selected && !reduced ? (
+											<motion.span
+												layoutId="prologue-medallion-pill"
+												className={styles.medallionHighlight}
+												transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+												aria-hidden
+											/>
+										) : null}
 										<img src={getHeroPortraitUrl(slot.code)} alt="" draggable={false} />
-										<span>{slot.defaultName}</span>
+										<span className={styles.medallionName}>{slot.defaultName}</span>
 									</button>
 								);
 							})}
@@ -284,9 +349,9 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 							<motion.div
 								key={activeSlot.code}
 								className={styles.whisperBody}
-								initial={{ opacity: 0, y: 6 }}
+								initial={reduced ? false : { opacity: 0, y: 6 }}
 								animate={{ opacity: 1, y: 0 }}
-								exit={{ opacity: 0, y: -6 }}
+								exit={reduced ? undefined : { opacity: 0, y: -6 }}
 								transition={{ duration: 0.22 }}
 							>
 								<div className={styles.whisperHead}>
@@ -322,12 +387,29 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 
 			<div className={styles.scrollCueRow}>
 				<button type="button" onClick={scrollToLaws} className={styles.scrollCue}>
-					<span className={styles.scrollCueWing} aria-hidden />
-					<span className={styles.scrollCueLabel}>
+					<motion.span
+						className={`${styles.scrollCueWing} ${styles.scrollCueWingLeft}`}
+						aria-hidden
+						initial={reduced ? false : { scaleX: 0, opacity: 0 }}
+						animate={{ scaleX: 1, opacity: 1 }}
+						transition={{ duration: 0.78, delay: 0.62, ease: EASE_HERO }}
+					/>
+					<motion.span
+						className={styles.scrollCueLabel}
+						initial={reduced ? false : { opacity: 0, y: 6 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.55, delay: 0.52, ease: EASE_HERO }}
+					>
 						<span>Как устроен поединок</span>
-						<ChevronDown size={15} aria-hidden />
-					</span>
-					<span className={styles.scrollCueWing} aria-hidden />
+						<ChevronDown size={15} aria-hidden className={styles.scrollCueChevron} />
+					</motion.span>
+					<motion.span
+						className={`${styles.scrollCueWing} ${styles.scrollCueWingRight}`}
+						aria-hidden
+						initial={reduced ? false : { scaleX: 0, opacity: 0 }}
+						animate={{ scaleX: 1, opacity: 1 }}
+						transition={{ duration: 0.78, delay: 0.62, ease: EASE_HERO }}
+					/>
 				</button>
 			</div>
 		</section>

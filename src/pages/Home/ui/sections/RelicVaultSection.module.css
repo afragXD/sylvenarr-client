@@ -72,14 +72,19 @@
 
 /* ——— Дрейфующая бархатная лента артефактов ——— */
 
-.ribbonViewport {
+.ribbonBar {
 	position: relative;
 	z-index: 2;
 	width: 100%;
-	overflow: hidden;
-	padding-block: 0.75rem;
 	background: rgba(16, 13, 10, 0.76);
 	border-block: 1px solid rgba(200, 155, 75, 0.22);
+}
+
+.ribbonViewport {
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	padding-block: 0.75rem;
 	mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 
@@ -87,11 +92,44 @@
 	display: flex;
 	width: max-content;
 	gap: 0.85rem;
-	animation: scrollRelics 58s linear infinite;
 }
 
-.ribbonViewport:hover .ribbonTrack {
+@media (prefers-reduced-motion: no-preference) {
+	.ribbonTrack {
+		animation: scrollRelics 58s linear infinite;
+	}
+}
+
+.ribbonViewport:hover .ribbonTrack,
+.ribbonViewport:focus-within .ribbonTrack,
+.ribbonViewport[data-paused="true"] .ribbonTrack {
 	animation-play-state: paused;
+}
+
+.ribbonToggleBtn {
+	position: absolute;
+	right: clamp(0.65rem, 2vw, 1.5rem);
+	top: 50%;
+	translate: 0 -50%;
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	background: rgba(20, 15, 12, 0.92);
+	border: 1px solid rgba(200, 155, 75, 0.42);
+	color: var(--gold-bright, #f0d28a);
+	cursor: pointer;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+	transition:
+		border-color 160ms ease,
+		background-color 160ms ease;
+}
+
+.ribbonToggleBtn:hover {
+	border-color: var(--gold-bright, #f0d28a);
+	background: rgba(42, 30, 22, 0.96);
 }
 
 @keyframes scrollRelics {
@@ -137,6 +175,8 @@
 }
 
 .filterTab {
+	position: relative;
+	isolation: isolate;
 	padding: 0.52rem 1.05rem;
 	background: rgba(20, 16, 13, 0.84);
 	border: 1px solid rgba(200, 155, 75, 0.24);
@@ -149,7 +189,21 @@
 	transition:
 		border-color 160ms ease,
 		background-color 160ms ease,
-		color 160ms ease;
+		color 180ms ease;
+}
+
+.filterTabSeal {
+	position: absolute;
+	inset: -1px;
+	z-index: -1;
+	background: linear-gradient(180deg, #9e1f24 0%, #5e0f12 100%);
+	border: 1px solid var(--gold-bright, #f0d28a);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.filterTabLabel {
+	position: relative;
+	z-index: 1;
 }
 
 .filterTab:hover {

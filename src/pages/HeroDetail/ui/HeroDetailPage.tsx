@@ -2,6 +2,7 @@ import { Group, Loader, Stack, Text } from '@mantine/core';
 import { Link, useLoaderData, useNavigate, useParams } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
 import { ArrowLeft, Swords } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -61,6 +62,7 @@ export const HeroDetailPage = () => {
 	const hero =
 		storeHero?.code === code ? storeHero : loaderHero?.code === code ? loaderHero : storeHero;
 	const [level, setLevel] = useState(1);
+	const reduced = useReducedMotion();
 
 	useEffect(() => {
 		heroesPageMounted();
@@ -200,14 +202,28 @@ export const HeroDetailPage = () => {
 							</div>
 
 							<div className={classes.figureStage}>
-								<div className={classes.astrolabeRing} aria-hidden="true" />
-								<img
-									src={getHeroCharacterUrl(hero.code)}
-									alt={hero.displayName}
-									className={classes.characterArt}
-									draggable={false}
-									style={{ viewTransitionName: `hero-art-${hero.code}` }}
+								<motion.div
+									key={`ring-${hero.code}`}
+									className={classes.astrolabeRing}
+									aria-hidden="true"
+									initial={reduced ? false : { scale: 0.82, rotate: -28, opacity: 0 }}
+									animate={{ scale: 1, rotate: 0, opacity: 1 }}
+									transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
 								/>
+								<AnimatePresence mode="wait">
+									<motion.img
+										key={hero.code}
+										src={getHeroCharacterUrl(hero.code)}
+										alt={hero.displayName}
+										className={classes.characterArt}
+										draggable={false}
+										style={{ viewTransitionName: `hero-art-${hero.code}` }}
+										initial={reduced ? false : { opacity: 0, scale: 0.94, y: 14 }}
+										animate={{ opacity: 1, scale: 1, y: 0 }}
+										exit={reduced ? undefined : { opacity: 0, scale: 0.97, y: -10 }}
+										transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+									/>
+								</AnimatePresence>
 								<div className={classes.pedestalMetrics}>
 									<div className={classes.pedestalMetric}>
 										<span>Запас маны</span>
