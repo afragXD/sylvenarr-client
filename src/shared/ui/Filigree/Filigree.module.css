@@ -1,0 +1,235 @@
+.divider {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.85rem;
+	width: min(100%, 74rem);
+	margin-inline: auto;
+	padding-inline: var(--page-inline, 1.5rem);
+	user-select: none;
+	pointer-events: none;
+}
+
+.dividerCompact {
+	width: min(100%, 36rem);
+	padding-inline: 0;
+}
+
+.wing {
+	flex: 1;
+	height: 3px;
+	position: relative;
+}
+
+.wing::before,
+.wing::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+.wingLeft::before {
+	top: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent 0%, rgba(107, 78, 36, 0.35) 36%, #d9ad5b 100%);
+}
+
+.wingLeft::after {
+	bottom: 0;
+	left: 24%;
+	height: 1px;
+	background: linear-gradient(90deg, transparent 0%, rgba(200, 155, 75, 0.38) 100%);
+}
+
+.wingRight::before {
+	top: 0;
+	height: 1px;
+	background: linear-gradient(270deg, transparent 0%, rgba(107, 78, 36, 0.35) 36%, #d9ad5b 100%);
+}
+
+.wingRight::after {
+	bottom: 0;
+	right: 24%;
+	height: 1px;
+	background: linear-gradient(270deg, transparent 0%, rgba(200, 155, 75, 0.38) 100%);
+}
+
+.crestSvg {
+	flex-shrink: 0;
+	width: 148px;
+	height: 26px;
+	overflow: visible;
+	filter: drop-shadow(0 2px 10px rgba(200, 155, 75, 0.25));
+}
+
+/* ——— FiligreePlaque (RPG-лист и тултип в духе Baldur's Gate 3) ——— */
+
+.plaque {
+	position: relative;
+	isolation: isolate;
+	background:
+		radial-gradient(
+			ellipse 85% 55% at 50% 0%,
+			var(--plaque-glow, rgba(200, 155, 75, 0.1)),
+			transparent 72%
+		),
+		linear-gradient(180deg, #211a15 0%, #15110e 58%, #0f0c0a 100%);
+	border: 1px solid var(--plaque-border, rgba(200, 155, 75, 0.44));
+	box-shadow:
+		inset 0 0 0 3px rgba(10, 8, 7, 0.9),
+		inset 0 0 0 4px rgba(200, 155, 75, 0.18),
+		inset 0 18px 44px rgba(0, 0, 0, 0.52),
+		0 26px 64px rgba(0, 0, 0, 0.76);
+}
+
+.plaqueCrimson {
+	--plaque-glow: rgba(158, 31, 36, 0.22);
+	--plaque-border: rgba(218, 168, 86, 0.55);
+}
+
+.plaqueTexture {
+	position: absolute;
+	inset: 4px;
+	pointer-events: none;
+	z-index: 0;
+	opacity: 0.055;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.plaqueContent {
+	position: relative;
+	z-index: 1;
+}
+
+.corner {
+	position: absolute;
+	width: 30px;
+	height: 30px;
+	pointer-events: none;
+	z-index: 2;
+	color: var(--plaque-corner, #dfba70);
+	filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+}
+
+.cornerTl {
+	top: -1px;
+	left: -1px;
+}
+
+.cornerTr {
+	top: -1px;
+	right: -1px;
+	transform: scaleX(-1);
+}
+
+.cornerBl {
+	bottom: -1px;
+	left: -1px;
+	transform: scaleY(-1);
+}
+
+.cornerBr {
+	bottom: -1px;
+	right: -1px;
+	transform: scale(-1, -1);
+}
+
+/* ——— HeraldicBanner (Геральдическое знамя чемпиона) ——— */
+
+.bannerWrap {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.rod {
+	position: relative;
+	width: 100%;
+	height: 6px;
+	background: linear-gradient(
+		90deg,
+		#5c411c 0%,
+		#dfc07b 22%,
+		#9e7535 50%,
+		#dfc07b 78%,
+		#5c411c 100%
+	);
+	border-radius: 2px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+	z-index: 2;
+}
+
+.rod::before,
+.rod::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 10px;
+	height: 10px;
+	background: linear-gradient(135deg, #f5dca0 0%, #a57933 100%);
+	border: 1px solid #473112;
+	transform: translateY(-50%) rotate(45deg);
+}
+
+.rod::before {
+	left: -4px;
+}
+
+.rod::after {
+	right: -4px;
+}
+
+.cloth {
+	position: relative;
+	width: calc(100% - 14px);
+	padding: 1.75rem 1.35rem 3.1rem;
+	box-sizing: border-box;
+	clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 50% 100%, 0 calc(100% - 26px));
+	box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78);
+	transition: transform 280ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.bannerWrap:hover .cloth {
+	transform: translateY(-3px);
+}
+
+.clothGold {
+	background:
+		radial-gradient(ellipse 80% 48% at 50% 8%, rgba(240, 210, 138, 0.24), transparent 68%),
+		linear-gradient(180deg, #6e151a 0%, #440c10 56%, #240709 100%);
+	border-inline: 1px solid rgba(240, 210, 138, 0.52);
+}
+
+.clothSilver {
+	background:
+		radial-gradient(ellipse 80% 45% at 50% 8%, rgba(214, 206, 194, 0.14), transparent 68%),
+		linear-gradient(180deg, #272220 0%, #181514 58%, #0f0d0c 100%);
+	border-inline: 1px solid rgba(198, 188, 174, 0.34);
+}
+
+.clothBronze {
+	background:
+		radial-gradient(ellipse 80% 45% at 50% 8%, rgba(205, 136, 78, 0.16), transparent 68%),
+		linear-gradient(180deg, #2c1e16 0%, #1b130e 58%, #100b09 100%);
+	border-inline: 1px solid rgba(196, 132, 78, 0.36);
+}
+
+.clothInner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 0.7rem;
+}
+
+.clothTrim {
+	position: absolute;
+	inset: 8px 8px 18px;
+	pointer-events: none;
+	border-inline: 1px solid rgba(240, 210, 138, 0.2);
+	border-top: 1px solid rgba(240, 210, 138, 0.2);
+}

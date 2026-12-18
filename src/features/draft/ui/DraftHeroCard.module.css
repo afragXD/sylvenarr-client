@@ -1,12 +1,11 @@
-/* Ячейка поднимает z-index на hover, чтобы свечение не пряталось под соседями. */
 .cell {
 	position: relative;
 	width: 100%;
 	min-inline-size: 0;
 }
 
-.cell:hover:not(:has(.card[data-disabled='true'])),
-.cell:focus-within:not(:has(.card[data-disabled='true'])) {
+.cell:hover:not(:has(.card[data-disabled="true"])),
+.cell:focus-within:not(:has(.card[data-disabled="true"])) {
 	z-index: 8;
 }
 
@@ -18,50 +17,47 @@
 	min-inline-size: 0;
 	padding: 0;
 	text-align: left;
-	color: var(--app-text);
-	background: var(--app-surface);
-	border: 1px solid var(--app-border);
-	border-radius: 0;
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mantine-color-brand-6) 22%, transparent);
-	overflow: visible;
-	/* AC-3.15b: без translateY вверх — overflow:auto каталога больше не срезает рамку/арт. */
+	color: var(--text-vellum, #f2e6ce);
+	background: linear-gradient(180deg, #1b1612 0%, #110d0b 100%);
+	border: 1px solid rgba(200, 155, 75, 0.28);
+	overflow: hidden;
 	transform-origin: top center;
 	transition:
-		box-shadow 120ms ease,
-		opacity 120ms ease,
-		border-color 120ms ease;
+		box-shadow 150ms ease,
+		opacity 150ms ease,
+		border-color 150ms ease;
 }
 
-.card:hover:not([data-disabled='true']),
-.card[data-focused='true']:not([data-disabled='true']),
-.card:focus-within:not([data-disabled='true']) {
+.card:hover:not([data-disabled="true"]),
+.card[data-focused="true"]:not([data-disabled="true"]),
+.card:focus-within:not([data-disabled="true"]) {
 	position: relative;
 	z-index: 8;
-	border-color: var(--copper, #e9c08f);
+	border-color: var(--gold-bright, #f0d28a);
 	box-shadow:
-		inset 0 0 0 1px color-mix(in srgb, var(--copper, #e9c08f) 45%, transparent),
-		0 0 0 1px color-mix(in srgb, var(--copper, #e9c08f) 28%, transparent),
-		0 8px 20px color-mix(in srgb, #000 35%, transparent);
+		0 0 0 1px rgba(240, 210, 138, 0.38),
+		0 14px 32px rgba(0, 0, 0, 0.68);
 }
 
 .card:focus-visible {
-	outline: 2px solid var(--copper, #e9c08f);
+	outline: 2px solid var(--gold-bright, #f0d28a);
 	outline-offset: 2px;
 }
 
-.card[data-selected='true'] {
-	border-color: var(--copper, #e9c08f);
+.card[data-selected="true"] {
+	border-color: var(--gold-bright, #f0d28a);
+	box-shadow: 0 0 18px rgba(200, 155, 75, 0.28);
 }
 
-.card[data-disabled='true'] {
-	opacity: 0.42;
-	filter: grayscale(0.2);
+.card[data-disabled="true"] {
+	opacity: 0.38;
+	filter: grayscale(0.35);
 }
 
 .media {
 	position: relative;
 	overflow: hidden;
-	border-bottom: 1px solid var(--app-border);
+	border-bottom: 1px solid rgba(200, 155, 75, 0.2);
 }
 
 .dragSurface {
@@ -74,7 +70,7 @@
 	cursor: grabbing;
 }
 
-.card[data-disabled='true'] .dragSurface {
+.card[data-disabled="true"] .dragSurface {
 	cursor: default;
 }
 
@@ -83,7 +79,7 @@
 	aspect-ratio: 3 / 4;
 	width: 100%;
 	overflow: hidden;
-	background: color-mix(in srgb, var(--app-surface-muted) 80%, #000);
+	background: #0b0907;
 }
 
 .portrait :global(.mantine-Image-root),
@@ -95,57 +91,49 @@
 
 .slots {
 	position: absolute;
-	top: 0.3rem;
-	right: 0.3rem;
+	top: 0.35rem;
+	right: 0.35rem;
 	z-index: 3;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 1.75rem;
-	min-height: 1.75rem;
-	height: 1.75rem;
+	min-width: 1.7rem;
+	height: 1.7rem;
 	margin: 0;
 	padding: 0 0.35rem;
-	font-family: var(--mantine-font-family-headings);
-	font-size: 1rem;
+	font-family: var(--font-display, serif);
+	font-size: 0.8rem;
 	font-weight: 700;
 	line-height: 1;
-	letter-spacing: 0.04em;
-	/* Медь на тёмном дыме ≥4,5:1 */
-	color: var(--copper, #e9c08f);
-	background: #17110c;
-	border: 1px solid color-mix(in srgb, var(--copper, #e9c08f) 70%, var(--app-border));
-	border-radius: 0;
-	box-shadow:
-		inset 0 0 0 1px color-mix(in srgb, var(--copper, #e9c08f) 22%, transparent),
-		0 2px 6px color-mix(in srgb, #000 35%, transparent);
+	color: var(--gold-bright, #f0d28a);
+	background: rgba(14, 11, 9, 0.92);
+	border: 1px solid rgba(240, 210, 138, 0.48);
 	cursor: help;
 	pointer-events: auto;
 }
 
 .slots:focus-visible {
-	outline: 2px solid var(--copper, #e9c08f);
+	outline: 2px solid var(--gold-bright, #f0d28a);
 	outline-offset: 1px;
 }
 
 .name {
-	padding: 0.35rem 0.4rem 0.4rem;
-	font-family: var(--mantine-font-family-headings);
-	font-size: 0.8rem;
-	font-weight: 600;
-	line-height: 1.25;
-	color: var(--app-text);
-	border-top: 1px solid var(--app-border);
-	background: color-mix(in srgb, var(--app-surface-muted) 55%, var(--app-surface));
+	padding: 0.45rem 0.55rem;
+	font-family: var(--font-display, serif);
+	font-size: 0.94rem;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--text-vellum, #f2e6ce);
+	background: #17120e;
 }
 
 .actions {
 	display: flex;
 	flex-direction: column;
 	gap: 0.35rem;
-	padding: 0.4rem;
-	border-top: 1px solid var(--app-border);
-	background: color-mix(in srgb, var(--app-surface) 92%, #000);
+	padding: 0.45rem;
+	border-top: 1px solid rgba(200, 155, 75, 0.18);
+	background: #110d0a;
 }
 
 .rowBtn,
@@ -153,42 +141,43 @@
 	width: 100%;
 	margin: 0;
 	box-sizing: border-box;
-	font-family: var(--mantine-font-family-headings);
-	font-size: 0.72rem;
-	font-weight: 700;
-	letter-spacing: 0.03em;
-	text-transform: uppercase;
+	font-family: var(--font-sans, sans-serif);
+	font-size: 0.73rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
 	line-height: 1.2;
-	border-radius: 0;
 	cursor: pointer;
+	transition:
+		background-color 140ms ease,
+		filter 140ms ease;
 }
 
 .rowBtn {
-	min-height: 44px;
+	min-height: 40px;
 	min-width: 44px;
-	padding: 0.55rem 0.5rem;
-	color: #17110c;
-	background: var(--copper, #e9c08f);
-	border: 1px solid color-mix(in srgb, var(--copper, #e9c08f) 70%, #000);
+	padding: 0.5rem;
+	color: #fff6e0;
+	background: linear-gradient(180deg, #7e191e 0%, #4d0e12 100%);
+	border: 1px solid rgba(240, 210, 138, 0.55);
 }
 
 .rowBtn:hover:not(:disabled) {
-	background: color-mix(in srgb, var(--copper, #e9c08f) 88%, #fff);
+	filter: brightness(1.1);
 }
 
 .rowBtn:disabled {
-	opacity: 0.45;
+	opacity: 0.42;
 	cursor: default;
 }
 
 .infoBtn {
-	min-height: 36px;
-	padding: 0.4rem 0.5rem;
-	color: var(--copper, #e9c08f);
-	background: transparent;
-	border: 1px solid color-mix(in srgb, var(--copper, #e9c08f) 45%, transparent);
+	min-height: 34px;
+	padding: 0.38rem 0.5rem;
+	color: var(--gold-bright, #f0d28a);
+	background: #1b1612;
+	border: 1px solid rgba(200, 155, 75, 0.32);
 }
 
 .infoBtn:hover {
-	background: color-mix(in srgb, var(--copper, #e9c08f) 12%, transparent);
+	background: rgba(200, 155, 75, 0.14);
 }

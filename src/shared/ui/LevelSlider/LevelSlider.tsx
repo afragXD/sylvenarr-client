@@ -15,11 +15,7 @@ export type LevelMark = { value: number; label: string };
  * Метки: min, max и промежутки с шагом `interval` (по умолчанию 5).
  * Для 1–30 → 1 · 5 · 10 · 15 · 20 · 25 · 30.
  */
-export function buildLevelMarks(
-	min: number,
-	max: number,
-	interval = 5,
-): LevelMark[] {
+export function buildLevelMarks(min: number, max: number, interval = 5): LevelMark[] {
 	const values = new Set<number>([min, max]);
 	const start = Math.ceil(min / interval) * interval;
 	for (let value = start; value < max; value += interval) {
@@ -27,9 +23,7 @@ export function buildLevelMarks(
 			values.add(value);
 		}
 	}
-	return [...values]
-		.sort((a, b) => a - b)
-		.map((value) => ({ value, label: String(value) }));
+	return [...values].sort((a, b) => a - b).map((value) => ({ value, label: String(value) }));
 }
 
 export type LevelSliderProps = {

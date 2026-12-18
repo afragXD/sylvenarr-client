@@ -1,4 +1,4 @@
-import { Avatar, Group, Text, type AvatarProps } from '@mantine/core';
+import { Avatar, type AvatarProps, Group, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import { resolveStaticUrl } from '@/shared/lib/staticUrl';

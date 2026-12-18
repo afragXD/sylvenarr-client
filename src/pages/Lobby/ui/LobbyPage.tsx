@@ -1,5 +1,7 @@
-import { Anchor, Box, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Anchor, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { useUnit } from 'effector-react';
+import { KeyRound, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -10,10 +12,13 @@ import {
 	saveLobbyRulesPrefs,
 	validateMatchRules,
 } from '@/entities/match';
-import { fetchCurrentPlayer, type Player, playerUpdated } from '@/entities/player';
+import { $player, $sessionChecked } from '@/entities/player';
 import { fetchPresets, type SquadPreset } from '@/entities/presets';
 import { ApiError } from '@/shared/api/http';
 import { setPendingLobbyDraftPresetId } from '@/shared/lib/lobbyDraftPreset';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
+import { OrnateButton } from '@/shared/ui/OrnateButton';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
@@ -32,8 +37,8 @@ const sanitizeInviteCode = (raw: string): string =>
 export const LobbyPage = () => {
 	const navigate = useNavigate();
 	const search = Route.useSearch();
-	const [player, setPlayer] = useState<Player | null>(null);
-	const [sessionChecked, setSessionChecked] = useState(false);
+	const player = useUnit($player);
+	const sessionChecked = useUnit($sessionChecked);
 	const [inviteInput, setInviteInput] = useState(() => search.code ?? '');
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<BusyAction>(null);
@@ -42,33 +47,6 @@ export const LobbyPage = () => {
 	const [presetsLoading, setPresetsLoading] = useState(false);
 	const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
 	const autoJoinTried = useRef(false);
-
-	useEffect(() => {
-		let isMounted = true;
-		void fetchCurrentPlayer()
-			.then((current) => {
-				if (!isMounted) {
-					return;
-				}
-				setPlayer(current);
-				if (current) {
-					playerUpdated(current);
-				}
-			})
-			.catch(() => {
-				if (isMounted) {
-					setPlayer(null);
-				}
-			})
-			.finally(() => {
-				if (isMounted) {
-					setSessionChecked(true);
-				}
-			});
-		return () => {
-			isMounted = false;
-		};
-	}, []);
 
 	useEffect(() => {
 		if (!player) {
@@ -151,7 +129,8 @@ export const LobbyPage = () => {
 			setError(null);
 			try {
 				const joined = await joinMatch(code);
-				await stashPresetAndNavigate(joined.id);
+				await setPendingLobbyDraftPresetId(selectedPresetId);
+				await navigate({ to: '/lobby/$matchId', params: { matchId: joined.id } });
 			} catch (err) {
 				setError(err instanceof ApiError ? err.message : 'Ошибка входа в матч');
 			} finally {
@@ -161,7 +140,6 @@ export const LobbyPage = () => {
 		[busy, inviteInput, player, selectedPresetId, navigate],
 	);
 
-	/** AC-7: ссылка /lobby?code=… у второго аккаунта → join → драфт. */
 	useEffect(() => {
 		if (!sessionChecked || !player || autoJoinTried.current || !search.code) {
 			return;
@@ -176,19 +154,31 @@ export const LobbyPage = () => {
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Арена"
-			title="Лобби"
-			lead="Создайте матч и передайте ссылку другу. После входа начнётся набор отряда."
+			eyebrow="Зал поединков"
+			title="Создать комнату или войти по коду"
+			lead="Настройте правила предстоящего боя и передайте шестизначный код приглашения сопернику — сразу после его подключения начнётся сбор отрядов."
+			scene={getSceneUrl('larian-warhall.webp')}
 		>
-			{sessionChecked && !player && (
-				<Box className="sylvenarr-panel" maw={480}>
-					<Stack gap="md">
-						<Text c="var(--app-text-muted)">
-							Войдите, чтобы создавать матчи и заходить по коду.
+			{sessionChecked && !player ? (
+				<FiligreePlaque tone="crimson" className={styles.guestPlaque}>
+					<Stack gap="md" p="xl">
+						<Text
+							size="xs"
+							c="var(--gold-brass)"
+							tt="uppercase"
+							fw={700}
+							style={{ fontFamily: 'var(--font-display, serif)', letterSpacing: '0.12em' }}
+						>
+							Нужен вход в профиль
+						</Text>
+						<Text c="var(--text-vellum)" style={{ lineHeight: 1.55 }}>
+							Войдите под своим именем, чтобы создавать комнаты для поединков, использовать
+							сохранённые отряды и принимать вызовы по коду приглашения.
 						</Text>
 						<Button
 							className="sylvenarr-plate-btn"
 							color="brand"
+							size="md"
 							component={Link}
 							to="/sign-in"
 							search={
@@ -199,108 +189,131 @@ export const LobbyPage = () => {
 								} as never
 							}
 						>
-							Войти и играть
+							Войти и начать бой
 						</Button>
 					</Stack>
-				</Box>
-			)}
+				</FiligreePlaque>
+			) : null}
 
-			{player && (
+			{player ? (
 				<div className={styles.layout}>
 					<LobbyRulesForm rules={rules} onChange={setRules} />
 
-					<div className={`sylvenarr-panel ${styles.actions}`}>
-						<Group gap="xs" align="center">
-							<Text size="sm" c="var(--app-text-muted)">
-								Вы:
-							</Text>
-							<PlayerIdentity name={player.displayName} avatarUrl={player.avatarUrl} size={28} />
-						</Group>
+					<FiligreePlaque tone="crimson" className={styles.actionsCard}>
+						<div className={styles.actions}>
+							<div className={styles.commanderBar}>
+								<Text
+									size="xs"
+									c="var(--gold-brass)"
+									tt="uppercase"
+									fw={700}
+									style={{ fontFamily: 'var(--font-display, serif)', letterSpacing: '0.1em' }}
+								>
+									Игрок
+								</Text>
+								<PlayerIdentity name={player.displayName} avatarUrl={player.avatarUrl} size={32} />
+							</div>
 
-						{presetsLoading ? (
-							<Text size="sm" c="var(--app-text-muted)">
-								Загрузка пресетов…
-							</Text>
-						) : presets.length === 0 ? (
-							<Text size="sm" c="var(--app-text-muted)" className={styles.presetEmpty}>
-								Пресетов пока нет
-							</Text>
-						) : (
-							<Select
-								label="Пресет отряда"
-								description="Применится в драфте, если отряд ещё пуст"
-								placeholder="Без пресета"
-								clearable
-								data={presetOptions}
-								value={selectedPresetId}
-								onChange={setSelectedPresetId}
-								disabled={busy !== null}
-							/>
-						)}
-
-						<Button
-							className="sylvenarr-plate-btn"
-							color="brand"
-							loading={busy === 'create'}
-							disabled={!canCreate || busy === 'join'}
-							onClick={() => void handleCreate()}
-						>
-							Создать матч
-						</Button>
-
-						<Stack gap="sm">
-							<Text size="sm" fw={600}>
-								Уже есть код?
-							</Text>
-							<Group align="flex-end" gap="sm" wrap="nowrap">
-								<TextInput
-									label="Код приглашения"
-									description="6 символов, латиница"
-									value={inviteInput}
-									maxLength={6}
-									onChange={(event) => {
-										setInviteInput(sanitizeInviteCode(event.currentTarget.value));
-										if (error === 'Введите код') {
-											setError(null);
-										}
-									}}
-									placeholder="ABC123"
-									style={{ flex: 1, minWidth: 0 }}
-									styles={{
-										input: {
-											fontFamily: 'var(--mantine-font-family-monospace)',
-											letterSpacing: '0.08em',
-										},
-									}}
+							{presetsLoading ? (
+								<Text size="sm" c="var(--app-text-muted)">
+									Проверяем сохранённые отряды…
+								</Text>
+							) : presets.length === 0 ? (
+								<div className={styles.presetEmpty}>
+									<Text size="sm" c="var(--text-sand)">
+										На {rules.initialTeamSize} бойцов пока нет сохранённых составов.{' '}
+										<Anchor component={Link} to="/profile/presets" c="brand" size="sm" fw={600}>
+											Собрать готовый отряд
+										</Anchor>
+									</Text>
+								</div>
+							) : (
+								<Select
+									label="Готовый состав отряда"
+									description="Автоматически выставит ваших героев перед началом боя"
+									placeholder="Выбирать героев вручную по очереди"
+									clearable
+									data={presetOptions}
+									value={selectedPresetId}
+									onChange={setSelectedPresetId}
 									disabled={busy !== null}
 								/>
-								<Button
-									variant="light"
-									color="accent"
-									loading={busy === 'join'}
-									disabled={busy === 'create'}
-									onClick={() => void handleJoin()}
-								>
-									Войти
-								</Button>
-							</Group>
-						</Stack>
+							)}
 
-						{error && (
-							<Text c="red" role="alert">
-								{error}
+							<OrnateButton
+								variant="crimson"
+								fullWidth
+								leftSection={<Swords size={16} aria-hidden="true" />}
+								disabled={!canCreate || busy !== null}
+								onClick={() => void handleCreate()}
+							>
+								{busy === 'create' ? 'Открываем комнату…' : 'Создать комнату для боя'}
+							</OrnateButton>
+
+							<div className={styles.joinDivider} />
+
+							<Stack gap="xs">
+								<Group gap={6} align="center">
+									<KeyRound size={15} color="var(--gold-bright)" />
+									<Text
+										size="sm"
+										fw={700}
+										style={{ fontFamily: 'var(--font-display, serif)', letterSpacing: '0.04em' }}
+									>
+										Войти по коду приглашения
+									</Text>
+								</Group>
+								<Group align="flex-end" gap="sm" wrap="nowrap">
+									<TextInput
+										label="Код приглашения"
+										description="6 букв и цифр от соперника"
+										value={inviteInput}
+										maxLength={6}
+										onChange={(event) => {
+											setInviteInput(sanitizeInviteCode(event.currentTarget.value));
+											if (error === 'Введите код') {
+												setError(null);
+											}
+										}}
+										placeholder="ABC123"
+										style={{ flex: 1, minWidth: 0 }}
+										styles={{
+											input: {
+												fontFamily: 'var(--font-display, serif)',
+												letterSpacing: '0.16em',
+												fontWeight: 700,
+											},
+										}}
+										disabled={busy !== null}
+									/>
+									<Button
+										className="sylvenarr-plate-btn"
+										color="brand"
+										loading={busy === 'join'}
+										disabled={busy === 'create'}
+										onClick={() => void handleJoin()}
+									>
+										Войти
+									</Button>
+								</Group>
+							</Stack>
+
+							{error ? (
+								<Text c="red" size="sm" role="alert">
+									{error}
+								</Text>
+							) : null}
+
+							<Text size="xs" c="var(--text-ash)">
+								Нужен другой аккаунт?{' '}
+								<Anchor component={Link} to="/sign-in" c="brand" fw={500}>
+									Сменить профиль
+								</Anchor>
 							</Text>
-						)}
-
-						<Text size="sm" c="var(--app-text-muted)">
-							Не тот аккаунт?{' '}
-							<Anchor component={Link} to="/sign-in" c="brand" fw={600}>
-								Сменить вход
-							</Anchor>
-						</Text>
-					</div>
+						</div>
+					</FiligreePlaque>
 				</div>
-			)}
+			) : null}
 		</PageFrame>
 	);
 };

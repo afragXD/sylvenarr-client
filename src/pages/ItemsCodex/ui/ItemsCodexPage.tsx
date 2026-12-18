@@ -1,5 +1,5 @@
-import { Anchor, Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Coins, LayoutGrid, Search, TableProperties } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -10,14 +10,33 @@ import {
 	type ItemBrief,
 	tierRarity,
 } from '@/entities/item';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { CodexSubnav } from '@/shared/ui/CodexSubnav';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
+import { GoldRule } from '@/shared/ui/GoldRule';
 import { ItemGlyph } from '@/shared/ui/ItemGlyph';
 import { PageFrame } from '@/shared/ui/PageFrame';
 
 import styles from './ItemsCodexPage.module.css';
 
-/**
- * Кодекс предметов — публичный каталог ярмарки.
- */
+type ItemsViewMode = 'vault' | 'list';
+
+const ROMAN_RANK: Readonly<Record<number, string>> = {
+	1: 'I',
+	2: 'II',
+	3: 'III',
+	4: 'IV',
+	5: 'V',
+	6: 'VI',
+	7: 'VII',
+	8: 'VIII',
+	9: 'IX',
+};
+
+function formatRomanRank(tier: number): string {
+	return ROMAN_RANK[Math.round(tier)] ?? String(tier);
+}
+
 export const ItemsCodexPage = () => {
 	const [items, setItems] = useState<ItemBrief[]>([]);
 	const [pending, setPending] = useState(true);
@@ -26,6 +45,8 @@ export const ItemsCodexPage = () => {
 	const [category, setCategory] = useState<string | null>(null);
 	const [tier, setTier] = useState<string | null>(null);
 	const [target, setTarget] = useState<string | null>(null);
+	const [viewMode, setViewMode] = useState<ItemsViewMode>('vault');
+	const [selectedCode, setSelectedCode] = useState<number | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -39,7 +60,7 @@ export const ItemsCodexPage = () => {
 			})
 			.catch((err: unknown) => {
 				if (!cancelled) {
-					setError(err instanceof Error ? err.message : 'Не удалось загрузить предметы');
+					setError(err instanceof Error ? err.message : 'Не удалось загрузить артефакты');
 				}
 			})
 			.finally(() => {
@@ -56,7 +77,13 @@ export const ItemsCodexPage = () => {
 		const set = new Set(items.map((item) => item.tier));
 		return [...set]
 			.sort((a, b) => a - b)
-			.map((value) => ({ value: String(value), label: `Тир ${value}` }));
+			.map((value) => {
+				const rarity = tierRarity(value);
+				return {
+					value: String(value),
+					label: `${formatRomanRank(value)} ранг · ${rarity.name}`,
+				};
+			});
 	}, [items]);
 
 	const categoryOptions = useMemo(
@@ -99,17 +126,20 @@ export const ItemsCodexPage = () => {
 		});
 	}, [items, query, category, tier, target]);
 
+	const selectedItem = useMemo(
+		() => filteredItems.find((item) => item.code === selectedCode) ?? filteredItems[0] ?? null,
+		[filteredItems, selectedCode],
+	);
+
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Справочник"
-			title="Кодекс предметов"
-			lead="Каталог ярмарки: категории, тиры и на кого действует предмет."
+			eyebrow="Книга мира"
+			title="Артефакты и снаряжение"
+			lead="Сокровищница из ста пятнадцати реликвий, эликсиров, свитков и сфер, которые можно приобрести за золото между раундами боя."
+			scene={getSceneUrl('larian-grimoire.webp')}
+			actions={<CodexSubnav />}
 		>
-			<Anchor component={Link} to="/heroes/perks" size="sm" c="brand" w="fit-content">
-				Кодекс перков
-			</Anchor>
-
 			{pending ? (
 				<Group justify="center" py="xl">
 					<Loader color="brand" />
@@ -119,19 +149,21 @@ export const ItemsCodexPage = () => {
 			{error ? <Text c="var(--app-text-muted)">{error}</Text> : null}
 
 			{!pending && !error ? (
-				<Stack gap="xl">
+				<Stack gap="lg">
 					<div className={styles.filters}>
 						<TextInput
 							className={styles.search}
-							placeholder="Поиск по названию, описанию, коду…"
+							label="Поиск артефакта"
+							leftSection={<Search size={16} />}
+							placeholder="Название или свойство предмета…"
 							value={query}
 							onChange={(event) => setQuery(event.currentTarget.value)}
 							aria-label="Поиск предметов"
 						/>
 						<Select
 							className={styles.filterControl}
-							label="Категория"
-							placeholder="Все"
+							label="Раздел снаряжения"
+							placeholder="Все разделы"
 							clearable
 							data={categoryOptions}
 							value={category}
@@ -139,8 +171,8 @@ export const ItemsCodexPage = () => {
 						/>
 						<Select
 							className={styles.filterControl}
-							label="Тир"
-							placeholder="Все"
+							label="Ранг редкости"
+							placeholder="Все ранги"
 							clearable
 							data={tierOptions}
 							value={tier}
@@ -148,23 +180,158 @@ export const ItemsCodexPage = () => {
 						/>
 						<Select
 							className={styles.filterControl}
-							label="Цель"
-							placeholder="Все"
+							label="На кого действует"
+							placeholder="Любая цель"
 							clearable
 							data={targetOptions}
 							value={target}
 							onChange={setTarget}
 						/>
-						<Text size="sm" c="var(--app-text-muted)" className="sylvenarr-tabular" pb={6}>
-							{filteredItems.length === items.length
-								? `${items.length} предметов`
-								: `${filteredItems.length} из ${items.length}`}
-						</Text>
+						<div className={styles.toolbarTail}>
+							<Text size="sm" c="var(--text-ash)" className="sylvenarr-tabular">
+								{filteredItems.length === items.length
+									? `${items.length} предметов`
+									: `${filteredItems.length} из ${items.length}`}
+							</Text>
+							<div className={styles.viewSwitch} role="tablist" aria-label="Вид сокровищницы">
+								<button
+									type="button"
+									role="tab"
+									aria-selected={viewMode === 'vault'}
+									className={[styles.viewBtn, viewMode === 'vault' ? styles.viewBtnActive : null]
+										.filter(Boolean)
+										.join(' ')}
+									onClick={() => setViewMode('vault')}
+								>
+									<LayoutGrid size={15} aria-hidden="true" />
+									<span>Сокровищница</span>
+								</button>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={viewMode === 'list'}
+									className={[styles.viewBtn, viewMode === 'list' ? styles.viewBtnActive : null]
+										.filter(Boolean)
+										.join(' ')}
+									onClick={() => setViewMode('list')}
+								>
+									<TableProperties size={15} aria-hidden="true" />
+									<span>Полный список</span>
+								</button>
+							</div>
+						</div>
 					</div>
 
 					<section className={styles.section} aria-label="Предметы">
 						{filteredItems.length === 0 ? (
-							<Text c="var(--app-text-muted)">Ничего не найдено.</Text>
+							<Text c="var(--app-text-muted)">По выбранным условиям артефактов не найдено.</Text>
+						) : viewMode === 'vault' ? (
+							<div className={styles.vaultLayout}>
+								<FiligreePlaque contentClassName={styles.socketsWrap}>
+									<div className={styles.socketsHeader}>
+										<span className={styles.socketsHint}>
+											Нажмите на ячейку предмета, чтобы раскрыть его свойства на свитке справа
+										</span>
+									</div>
+									<div className={styles.socketsGrid} role="listbox" aria-label="Ячейки артефактов">
+										{filteredItems.map((item) => {
+											const isSelected = selectedItem?.code === item.code;
+											const rarity = tierRarity(item.tier);
+											return (
+												<button
+													key={item.code}
+													type="button"
+													role="option"
+													aria-selected={isSelected}
+													className={[styles.socketBtn, isSelected ? styles.socketBtnActive : null]
+														.filter(Boolean)
+														.join(' ')}
+													onClick={() => setSelectedCode(item.code)}
+												>
+													<div className={styles.socketIconWrap}>
+														<ItemGlyph
+															code={item.code}
+															category={item.category}
+															tier={item.tier}
+															size={54}
+															title={item.name}
+														/>
+														<span
+															className={styles.socketRank}
+															style={rarity.color ? { color: rarity.color } : undefined}
+														>
+															{formatRomanRank(item.tier)}
+														</span>
+													</div>
+													<span className={styles.socketName}>{item.name}</span>
+												</button>
+											);
+										})}
+									</div>
+								</FiligreePlaque>
+
+								{selectedItem ? (
+									<div className={styles.inspectorSticky}>
+										{(() => {
+											const rarity = tierRarity(selectedItem.tier);
+											return (
+												<FiligreePlaque
+													borderColor={rarity.color}
+													contentClassName={styles.inspectorBody}
+												>
+													<div className={styles.inspectorTop}>
+														<ItemGlyph
+															code={selectedItem.code}
+															category={selectedItem.category}
+															tier={selectedItem.tier}
+															size={72}
+															title={selectedItem.name}
+														/>
+														<div className={styles.inspectorHeading}>
+															<span
+																className={styles.inspectorRarity}
+																style={rarity.color ? { color: rarity.color } : undefined}
+															>
+																{rarity.name} · {formatRomanRank(selectedItem.tier)} ранг
+															</span>
+															<h2
+																className={styles.inspectorTitle}
+																style={rarity.color ? { color: rarity.color } : undefined}
+															>
+																{selectedItem.name}
+															</h2>
+															<span className={styles.inspectorCategory}>
+																{categoryLabel(selectedItem.category)}
+															</span>
+														</div>
+													</div>
+
+													<GoldRule align="start" />
+
+													<p className={styles.inspectorDesc}>{selectedItem.description}</p>
+
+													<dl className={styles.inspectorMeta}>
+														<div>
+															<dt>Цена в лавке</dt>
+															<dd className={styles.goldPrice}>
+																<Coins size={15} aria-hidden="true" />
+																<span>{selectedItem.cost} золота</span>
+															</dd>
+														</div>
+														<div>
+															<dt>Применение</dt>
+															<dd>
+																{ITEM_TARGET_LABEL[selectedItem.target] ?? selectedItem.target}
+																{selectedItem.sellOnly ? ' (трофей на продажу)' : ''}
+															</dd>
+														</div>
+													</dl>
+												</FiligreePlaque>
+											);
+										})()}
+									</div>
+								) : null}
+							</div>
 						) : (
 							<div className={styles.tableWrap}>
 								<Table
@@ -172,7 +339,6 @@ export const ItemsCodexPage = () => {
 									highlightOnHover
 									horizontalSpacing="md"
 									verticalSpacing="sm"
-									ff="var(--mantine-font-family-monospace)"
 									style={{
 										borderCollapse: 'collapse',
 										width: '100%',
@@ -180,18 +346,12 @@ export const ItemsCodexPage = () => {
 									}}
 								>
 									<Table.Thead>
-										<Table.Tr
-											style={{
-												borderBottom: '1px solid var(--app-border)',
-												background: 'var(--app-surface)',
-											}}
-										>
-											<Table.Th>Предмет</Table.Th>
-											<Table.Th>Код</Table.Th>
-											<Table.Th>Категория</Table.Th>
-											<Table.Th>Тир</Table.Th>
+										<Table.Tr>
+											<Table.Th>Артефакт</Table.Th>
+											<Table.Th>Раздел</Table.Th>
+											<Table.Th>Ранг редкости</Table.Th>
 											<Table.Th>Цена</Table.Th>
-											<Table.Th>Цель</Table.Th>
+											<Table.Th>На кого действует</Table.Th>
 										</Table.Tr>
 									</Table.Thead>
 									<Table.Tbody>
@@ -199,7 +359,10 @@ export const ItemsCodexPage = () => {
 											const rarity = tierRarity(item.tier);
 											const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
 											return (
-												<Table.Tr key={item.code}>
+												<Table.Tr
+													key={item.code}
+													style={{ borderBottom: '1px solid rgba(200, 155, 75, 0.14)' }}
+												>
 													<Table.Td>
 														<div className={styles.itemCell}>
 															<ItemGlyph
@@ -217,15 +380,16 @@ export const ItemsCodexPage = () => {
 															</div>
 														</div>
 													</Table.Td>
-													<Table.Td className="sylvenarr-tabular">{item.code}</Table.Td>
 													<Table.Td>{categoryLabel(item.category)}</Table.Td>
-													<Table.Td className="sylvenarr-tabular" style={rarityStyle}>
-														{item.tier}
+													<Table.Td className="sylvenarr-tabular" fw={600} style={rarityStyle}>
+														{formatRomanRank(item.tier)} ранг · {rarity.name}
 													</Table.Td>
-													<Table.Td className="sylvenarr-tabular">{item.cost}</Table.Td>
-													<Table.Td>
+													<Table.Td className="sylvenarr-tabular" c="var(--gold-bright)" fw={600}>
+														{item.cost} зол.
+													</Table.Td>
+													<Table.Td c="var(--text-sand)">
 														{ITEM_TARGET_LABEL[item.target] ?? item.target}
-														{item.sellOnly ? ' · продажа' : ''}
+														{item.sellOnly ? ' · трофей на продажу' : ''}
 													</Table.Td>
 												</Table.Tr>
 											);

@@ -68,8 +68,7 @@ export const TurnOrderStrip = ({
 	onInspectUnit,
 }: TurnOrderStripProps) => {
 	const reduceMotion =
-		typeof window !== 'undefined' &&
-		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const { scrollIntoView, targetRef, scrollableRef } = useScrollIntoView<
 		HTMLButtonElement,

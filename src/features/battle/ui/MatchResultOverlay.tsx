@@ -4,11 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { MatchMyRating } from '@/entities/match';
 import { formatDuration } from '@/shared/lib/formatDuration';
-import {
-	getMatchResultColor,
-	MATCH_RESULT_LOSS,
-	MATCH_RESULT_WIN,
-} from '@/shared/lib/stats';
+import { getMatchResultColor, MATCH_RESULT_LOSS, MATCH_RESULT_WIN } from '@/shared/lib/stats';
 
 import styles from './MatchResultOverlay.module.css';
 
@@ -58,17 +54,11 @@ export const MatchResultOverlay = ({
 						{metaLoading ? 'Загрузка…' : formatRatingLine(myRating)}
 					</Text>
 					<Text size="sm" c="var(--app-text-muted)">
-						Длительность:{' '}
-						{metaLoading ? '…' : formatDuration(durationSeconds ?? null)}
+						Длительность: {metaLoading ? '…' : formatDuration(durationSeconds ?? null)}
 					</Text>
 				</div>
 				<div className={styles.actions}>
-					<Button
-						className={styles.primaryBtn}
-						radius={0}
-						loading={busy}
-						onClick={onRematch}
-					>
+					<Button className={styles.primaryBtn} radius={0} loading={busy} onClick={onRematch}>
 						Реванш
 					</Button>
 					<Button
@@ -78,7 +68,7 @@ export const MatchResultOverlay = ({
 						disabled={busy}
 						onClick={onLobby}
 					>
-						В лобби
+						В Зал поединков
 					</Button>
 					<Button
 						className={styles.secondaryBtn}
@@ -87,7 +77,7 @@ export const MatchResultOverlay = ({
 						disabled={busy}
 						onClick={onMatches}
 					>
-						Мои матчи
+						История боёв
 					</Button>
 				</div>
 			</div>
@@ -99,18 +89,20 @@ const resultIcon = (result: MatchResultKind): ReactNode => {
 	const size = 36;
 	const stroke = 1.75;
 	if (result === 'win') {
-		return <Crown size={size} strokeWidth={stroke} color={MATCH_RESULT_WIN} aria-hidden />;
+		return <Crown size={size} strokeWidth={stroke} color={MATCH_RESULT_WIN} aria-hidden="true" />;
 	}
 	if (result === 'loss') {
-		return <Skull size={size} strokeWidth={stroke} color={MATCH_RESULT_LOSS} aria-hidden />;
+		return <Skull size={size} strokeWidth={stroke} color={MATCH_RESULT_LOSS} aria-hidden="true" />;
 	}
-	return <Equal size={size} strokeWidth={stroke} color="var(--app-text-muted)" aria-hidden />;
+	return (
+		<Equal size={size} strokeWidth={stroke} color="var(--app-text-muted)" aria-hidden="true" />
+	);
 };
 
 const formatRatingLine = (myRating: MatchMyRating | null | undefined): string => {
 	if (!myRating) {
-		return 'Товарищеский матч — ПТС не изменён';
+		return 'Товарищеский поединок — очки рейтинга не меняются';
 	}
 	const sign = myRating.ptsDelta > 0 ? '+' : '';
-	return `ПТС ${myRating.ptsBefore} → ${myRating.ptsAfter}, ${sign}${myRating.ptsDelta}`;
+	return `Очки рейтинга: ${myRating.ptsBefore} → ${myRating.ptsAfter} (${sign}${myRating.ptsDelta})`;
 };

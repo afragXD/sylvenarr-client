@@ -1,11 +1,14 @@
 import { Box, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core';
-import { type LucideIcon, Medal, Trophy } from 'lucide-react';
+import { useUnit } from 'effector-react';
+import { Crown, type LucideIcon, Medal } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { fetchCurrentPlayer } from '@/entities/player';
+import { $player } from '@/entities/player';
 import { fetchRating, type RatingRow } from '@/entities/rating';
 import { ApiError } from '@/shared/api/http';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { getPtsColor, getPtsTitle, START_PTS } from '@/shared/lib/stats';
+import { HeraldicBanner } from '@/shared/ui/Filigree';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
@@ -16,22 +19,24 @@ import {
 } from '../lib/ratingUi';
 import styles from './RatingPage.module.css';
 
-const TOP_RANK_ICONS: Record<number, { Icon: LucideIcon; color: string }> = {
-	1: { Icon: Trophy, color: '#CBB48C' },
-	2: { Icon: Medal, color: '#9AA3AD' },
-	3: { Icon: Medal, color: '#8E2A22' },
+const TOP_RANK_META: Record<number, { Icon: LucideIcon; color: string; title: string }> = {
+	1: { Icon: Crown, color: '#F0D28A', title: '1-е место · Чемпион арены' },
+	2: { Icon: Medal, color: '#D6CEC2', title: '2-е место · Серебряный призёр' },
+	3: { Icon: Medal, color: '#CD884E', title: '3-е место · Бронзовый призёр' },
 };
 
 const SELF_ATTR = 'data-rating-self';
 
 export const RatingPage = () => {
+	const storePlayer = useUnit($player);
 	const [rows, setRows] = useState<RatingRow[]>([]);
-	const [myId, setMyId] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [myRowVisible, setMyRowVisible] = useState(true);
 	const myRowRef = useRef<HTMLTableRowElement | null>(null);
 	const myListRef = useRef<HTMLLIElement | null>(null);
+
+	const myId = storePlayer?.id ?? null;
 
 	useEffect(() => {
 		let isMounted = true;
@@ -43,20 +48,9 @@ export const RatingPage = () => {
 				}
 				setRows(items);
 				setError(null);
-				try {
-					const me = await fetchCurrentPlayer();
-					if (isMounted) {
-						setMyId(me?.id ?? null);
-					}
-				} catch {
-					// Гость / сбой сессии не должен прятать таблицу рейтинга
-					if (isMounted) {
-						setMyId(null);
-					}
-				}
 			} catch (err) {
 				if (isMounted) {
-					setError(err instanceof ApiError ? err.message : 'Ошибка загрузки');
+					setError(err instanceof ApiError ? err.message : 'Ошибка загрузки рейтинга');
 				}
 			} finally {
 				if (isMounted) {
@@ -98,7 +92,6 @@ export const RatingPage = () => {
 			}
 			const node = resolveNode();
 			if (!node) {
-				// Строка ещё не в DOM (ref после paint) — повторить кадр.
 				tries += 1;
 				if (tries < 30) {
 					requestAnimationFrame(attach);
@@ -113,7 +106,6 @@ export const RatingPage = () => {
 				{ root: null, threshold: 0, rootMargin: '0px' },
 			);
 			observer.observe(node);
-			// Синхронный снимок: до первого колбэка IO не оставляем «видима» по умолчанию.
 			const rect = node.getBoundingClientRect();
 			const inView =
 				rect.bottom > 0 &&
@@ -128,7 +120,7 @@ export const RatingPage = () => {
 			cancelled = true;
 			observer?.disconnect();
 		};
-	}, [myRank, myId, rows.length, isLoading]);
+	}, [myRank, rows.length, isLoading]);
 
 	const scrollToMe = () => {
 		const marked = Array.from(document.querySelectorAll(`[${SELF_ATTR}="1"]`));
@@ -151,14 +143,14 @@ export const RatingPage = () => {
 	const thresholdRow = (
 		<Table.Tr key="pts-threshold" className={styles.thresholdRow}>
 			<Table.Td colSpan={6}>
-				<span className={styles.thresholdLabel}>1500 · стартовый уровень</span>
+				<span className={styles.thresholdLabel}>{START_PTS} очков · начальный рейтинг игрока</span>
 			</Table.Td>
 		</Table.Tr>
 	);
 
 	const thresholdItem = (
-		<li key="pts-threshold" className={styles.thresholdMobile} aria-hidden={false}>
-			<span className={styles.thresholdLabel}>1500 · стартовый уровень</span>
+		<li key="pts-threshold" className={styles.thresholdMobile}>
+			<span className={styles.thresholdLabel}>{START_PTS} очков · начальный рейтинг игрока</span>
 		</li>
 	);
 
@@ -170,7 +162,7 @@ export const RatingPage = () => {
 			mobileBody.push(thresholdItem);
 		}
 		const rank = index + 1;
-		const meta = TOP_RANK_ICONS[rank];
+		const meta = TOP_RANK_META[rank];
 		const isYou = Boolean(myId && row.playerId === myId);
 		desktopBody.push(
 			<Table.Tr
@@ -178,49 +170,41 @@ export const RatingPage = () => {
 				ref={isYou ? myRowRef : undefined}
 				{...(isYou ? { [SELF_ATTR]: '1' } : {})}
 				className={isYou ? styles.youRow : undefined}
-				style={{ borderBottom: '1px solid var(--app-border)' }}
+				style={{ borderBottom: '1px solid rgba(200, 155, 75, 0.14)' }}
 			>
 				<Table.Td>
 					<Group gap={6} wrap="nowrap" align="center">
-						{meta && (
+						{meta ? (
 							<meta.Icon
 								size={16}
-								strokeWidth={1.75}
+								strokeWidth={1.8}
 								color={meta.color}
 								fill={meta.color}
 								fillOpacity={0.22}
-								aria-hidden
+								aria-hidden="true"
 							/>
-						)}
-						<Text span ff="monospace" c="var(--app-text-muted)">
+						) : null}
+						<Text span fw={600} c="var(--text-sand)" className="sylvenarr-tabular">
 							{rank}
 						</Text>
 					</Group>
 				</Table.Td>
 				<Table.Td>
 					<Group gap={8} wrap="nowrap">
-						<PlayerIdentity name={row.displayName} avatarUrl={row.avatarUrl} size={28} />
+						<PlayerIdentity name={row.displayName} avatarUrl={row.avatarUrl} size={30} />
 						{isYou ? <span className={styles.youBadge}>вы</span> : null}
 					</Group>
 				</Table.Td>
-				<Table.Td ff="monospace" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
+				<Table.Td fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
 					{renderPts(row.pts, styles.ptsValue)}
 				</Table.Td>
-				<Table.Td ff="monospace" style={{ fontVariantNumeric: 'tabular-nums' }}>
+				<Table.Td c="var(--emerald-life)" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
 					{row.wins}
 				</Table.Td>
-				<Table.Td
-					ff="monospace"
-					c="var(--app-text-muted)"
-					style={{ fontVariantNumeric: 'tabular-nums' }}
-				>
+				<Table.Td c="var(--text-sand)" style={{ fontVariantNumeric: 'tabular-nums' }}>
 					{row.losses}
 				</Table.Td>
-				<Table.Td
-					ff="monospace"
-					c="var(--app-text-muted)"
-					style={{ fontVariantNumeric: 'tabular-nums' }}
-				>
+				<Table.Td c="var(--text-ash)" style={{ fontVariantNumeric: 'tabular-nums' }}>
 					{row.draws}
 				</Table.Td>
 			</Table.Tr>,
@@ -246,63 +230,111 @@ export const RatingPage = () => {
 		mobileBody.push(thresholdItem);
 	}
 
+	const podium = rows.slice(0, 3);
+	const bannerOrder =
+		podium.length === 3
+			? [
+					{ leader: podium[1], rank: 2 as const },
+					{ leader: podium[0], rank: 1 as const },
+					{ leader: podium[2], rank: 3 as const },
+				]
+			: podium.map((leader, idx) => ({ leader, rank: (idx + 1) as 1 | 2 | 3 }));
+
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Арена"
-			title="Рейтинг ПТС"
-			lead={`Все начинают с ${START_PTS}. Победа над сильным даёт больше, ничья тоже считается.`}
+			eyebrow="Зал славы"
+			title="Лучшие игроки арены"
+			lead={`Каждый игрок начинает путь с отметки ${START_PTS} очков рейтинга. Победа над сильным соперником приносит больше очков и поднимает выше в Зале славы.`}
+			scene={getSceneUrl('larian-warhall.webp')}
 			compactOnMobile
 		>
-			<Stack gap={8} className={styles.explain}>
-				<details className={styles.details}>
-					<summary className={styles.summary}>Как считается ПТС?</summary>
-					<Stack gap={8} mt="sm">
-						<Text c="var(--app-text-muted)" style={{ lineHeight: 1.55, maxWidth: '75ch' }}>
-							У каждого игрока есть очки рейтинга — ПТС. Новый игрок начинает с {START_PTS}. После
-							победы вы получаете ПТС, после поражения — теряете; объём зависит от разницы
-							рейтингов.
-						</Text>
-						<Text c="var(--app-text-muted)" style={{ lineHeight: 1.55, maxWidth: '75ch' }}>
-							Ничья слегка выравнивает очки. Ниже нуля опуститься нельзя. В таблице — ПТС и счёт
-							побед, поражений и ничьих.
+			<div className={styles.topControls}>
+				{myRank > 0 && myPts !== undefined ? (
+					<div className={styles.myPlaceBar}>
+						<span>
+							Ваше место: <strong className={styles.myPlaceNum}>{myRank}-е</strong> из{' '}
+							<span className={styles.myPlaceNum}>{rows.length}</span> ·{' '}
+							{renderPts(myPts, styles.myPlaceNum)} очков
+						</span>
+						{showMe ? (
+							<UnstyledButton type="button" className={styles.showMe} onClick={scrollToMe}>
+								Показать меня в таблице
+							</UnstyledButton>
+						) : null}
+					</div>
+				) : null}
+
+				<details className={`${styles.details} ${styles.explain}`}>
+					<summary className={styles.summary}>Как начисляются очки рейтинга</summary>
+					<Stack gap={6} mt="sm">
+						<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.6, maxWidth: '72ch' }}>
+							Начальный рейтинг каждого игрока — {START_PTS} очков. Изменение после боя зависит от
+							соотношения сил: победа над лидером таблицы вознаграждается щедрее, а ничья мягко
+							сближает показатели соперников.
 						</Text>
 					</Stack>
 				</details>
-			</Stack>
-			{myRank > 0 && myPts !== undefined ? (
-				<p className={styles.myPlace}>
-					Вы на <span className={styles.myPlaceNum}>{myRank}</span>-м месте из{' '}
-					<span className={styles.myPlaceNum}>{rows.length}</span> ·{' '}
-					{renderPts(myPts, styles.myPlaceNum)} ПТС
-					{showMe ? (
-						<>
-							{' · '}
-							<UnstyledButton type="button" className={styles.showMe} onClick={scrollToMe}>
-								Показать меня
-							</UnstyledButton>
-						</>
-					) : null}
-				</p>
-			) : null}
-			{isLoading && (
-				<Group gap="sm">
+			</div>
+
+			{isLoading ? (
+				<Group gap="sm" py="xl">
 					<Loader color="brand" size="sm" />
 					<Text size="sm" c="var(--app-text-muted)">
-						Загрузка таблицы…
+						Открываем скрижали Зала славы…
 					</Text>
 				</Group>
-			)}
-			{error && (
+			) : null}
+
+			{error ? (
 				<Text c="red" role="alert">
 					{error}
 				</Text>
-			)}
-			{!isLoading && !error && rows.length === 0 && (
-				<Text c="var(--app-text-muted)">Пока нет записей — сыграйте первый бой.</Text>
-			)}
-			{!isLoading && rows.length > 0 && (
+			) : null}
+
+			{!isLoading && !error && rows.length === 0 ? (
+				<Text c="var(--app-text-muted)">В этом сезоне ещё нет завершённых рейтинговых боёв.</Text>
+			) : null}
+
+			{!isLoading && rows.length > 0 ? (
 				<>
+					{bannerOrder.length > 0 ? (
+						<div className={styles.podiumGrid}>
+							{bannerOrder.map(({ leader, rank }) => {
+								const meta = TOP_RANK_META[rank];
+								const totalGames = leader.wins + leader.losses + leader.draws;
+								const winShare =
+									totalGames > 0 ? `${Math.round((leader.wins / totalGames) * 100)}% побед` : '';
+								return (
+									<HeraldicBanner
+										key={leader.playerId}
+										rank={rank}
+										className={rank === 1 ? styles.bannerChampion : styles.bannerFlank}
+									>
+										{meta ? <meta.Icon size={22} color={meta.color} aria-hidden="true" /> : null}
+										<span className={styles.podiumRank} style={{ color: meta?.color }}>
+											{meta?.title}
+										</span>
+										<PlayerIdentity
+											name={leader.displayName}
+											avatarUrl={leader.avatarUrl}
+											size={rank === 1 ? 48 : 40}
+										/>
+										{renderPts(leader.pts, styles.podiumPts)}
+										<span className={styles.ptsCaption}>
+											очков рейтинга{winShare ? ` · ${winShare}` : ''}
+										</span>
+										<div className={styles.podiumRecord}>
+											<span>{leader.wins} побед</span>
+											<span>{leader.losses} пораж.</span>
+											<span>{leader.draws} ничьих</span>
+										</div>
+									</HeraldicBanner>
+								);
+							})}
+						</div>
+					) : null}
+
 					<div className={styles.desktopTable}>
 						<Box style={{ overflowX: 'auto' }}>
 							<Table
@@ -310,13 +342,13 @@ export const RatingPage = () => {
 								highlightOnHover
 								horizontalSpacing="md"
 								verticalSpacing="sm"
-								style={{ borderCollapse: 'collapse', minWidth: 560 }}
+								style={{ borderCollapse: 'collapse', minWidth: 580 }}
 							>
 								<Table.Thead>
 									<Table.Tr>
-										<Table.Th w={80}>#</Table.Th>
+										<Table.Th w={88}>Место</Table.Th>
 										<Table.Th>Игрок</Table.Th>
-										<Table.Th>ПТС</Table.Th>
+										<Table.Th>Очки рейтинга</Table.Th>
 										<Table.Th>Победы</Table.Th>
 										<Table.Th>Поражения</Table.Th>
 										<Table.Th>Ничьи</Table.Th>
@@ -326,9 +358,10 @@ export const RatingPage = () => {
 							</Table>
 						</Box>
 					</div>
+
 					<ol className={styles.mobileList}>{mobileBody}</ol>
 				</>
-			)}
+			) : null}
 		</PageFrame>
 	);
 };

@@ -7,9 +7,9 @@ import { seo } from '@/shared/lib/seo/seo';
 export const Route = createFileRoute('/heroes/items')({
 	head: () => ({
 		meta: seo({
-			title: 'Кодекс предметов',
+			title: 'Артефакты и снаряжение',
 			description:
-				'Справочник предметов Sylvenarr: Origins — каталог ярмарки, категории, тиры и цели.',
+				'Сокровищница артефактов Sylvenarr: Origins — реликвии, свитки, сферы, редкость и свойства.',
 			url: absoluteUrl('/heroes/items'),
 		}),
 		links: [{ rel: 'canonical', href: absoluteUrl('/heroes/items') }],

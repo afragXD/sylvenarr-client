@@ -1,15 +1,14 @@
+import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import type { RatingRow } from '@/entities/rating';
 
 import {
-	THRESHOLD_LINE_COLOR,
-	THRESHOLD_LINE_WIDTH,
 	pickVisibleObserveTarget,
 	shouldShowShowMeLink,
+	THRESHOLD_LINE_COLOR,
+	THRESHOLD_LINE_WIDTH,
 	thresholdInsertIndex,
 } from './ratingUi';
 
@@ -25,12 +24,12 @@ const row = (playerId: string, pts: number): RatingRow => ({
 });
 
 describe('ratingUi threshold (AC-4)', () => {
-	test('одна линия 1px цвета #CBB48C', () => {
+	test('одна линия 1px цвета #D6B46C', () => {
 		expect(THRESHOLD_LINE_WIDTH).toBe('1px');
-		expect(THRESHOLD_LINE_COLOR.toUpperCase()).toBe('#CBB48C');
+		expect(THRESHOLD_LINE_COLOR.toUpperCase()).toBe('#D6B46C');
 		const css = readFileSync(join(import.meta.dir, '../ui/RatingPage.module.css'), 'utf8');
 		const block = css.slice(css.indexOf('.thresholdRow td'), css.indexOf('.thresholdLabel'));
-		expect(block).toContain('border-top: 1px solid #cbb48c');
+		expect(block).toContain('border-top: 1px solid #d6b46c');
 		expect(block).toMatch(/border-bottom:\s*none/i);
 		expect(block).not.toMatch(/border-bottom:\s*1px solid/i);
 	});

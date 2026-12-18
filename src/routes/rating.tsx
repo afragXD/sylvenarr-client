@@ -7,8 +7,8 @@ import { seo } from '@/shared/lib/seo/seo';
 export const Route = createFileRoute('/rating')({
 	head: () => ({
 		meta: seo({
-			title: 'Рейтинг',
-			description: 'Таблица ПТС игроков Sylvenarr: Origins — лидеры арены.',
+			title: 'Зал славы',
+			description: 'Зал славы Sylvenarr: Origins — лучшие игроки арены и их очки рейтинга.',
 			url: absoluteUrl('/rating'),
 		}),
 		links: [{ rel: 'canonical', href: absoluteUrl('/rating') }],

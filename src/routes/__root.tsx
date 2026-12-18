@@ -17,8 +17,12 @@ export const Route = createRootRoute({
 				name: 'viewport',
 				content: 'width=device-width, initial-scale=1',
 			},
+			{
+				name: 'theme-color',
+				content: '#06070B',
+			},
 			...seo({
-				title: 'Sylvenarr',
+				title: 'Sylvenarr: Origins — Тактическая PvP-арена',
 				description: APP_DESCRIPTION,
 				url: SITE_URL,
 			}),
@@ -32,6 +36,7 @@ export const Route = createRootRoute({
 	}),
 	shellComponent: RootDocument,
 });
+
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="ru" {...mantineHtmlProps}>
@@ -43,17 +48,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			<body>
 				<AppProviders>
 					<AppShellLayout>{children}</AppShellLayout>
-					<TanStackDevtools
-						config={{
-							position: 'bottom-right',
-						}}
-						plugins={[
-							{
-								name: 'Tanstack Router',
-								render: <TanStackRouterDevtoolsPanel />,
-							},
-						]}
-					/>
+					{import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEVTOOLS === 'true' ? (
+						<TanStackDevtools
+							config={{
+								position: 'bottom-right',
+							}}
+							plugins={[
+								{
+									name: 'Tanstack Router',
+									render: <TanStackRouterDevtoolsPanel />,
+								},
+							]}
+						/>
+					) : null}
 				</AppProviders>
 				<Scripts />
 			</body>

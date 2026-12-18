@@ -66,9 +66,7 @@ describe('abilityPreview', () => {
 
 	test('OrcKing passive: luck steal lvl−1', () => {
 		const parts = getAbilityPreview('OrcKing', 'passive', base({ lvl: 5 }));
-		expect(parts).toEqual([
-			{ kind: 'luck', value: 4, note: 'если удача < −10' },
-		]);
+		expect(parts).toEqual([{ kind: 'luck', value: 4, note: 'если удача < −10' }]);
 		expect(formatAbilityPreview(parts)).toContain('−4 удачи');
 	});
 
@@ -155,9 +153,7 @@ describe('abilityPreview', () => {
 				],
 			}),
 		);
-		expect(formatAbilityPreview(parts)).toBe(
-			'20% текущего ОЗ врага · Рыцарь: −30 ОЗ · Бес: −1 ОЗ',
-		);
+		expect(formatAbilityPreview(parts)).toBe('20% текущего ОЗ врага · Рыцарь: −30 ОЗ · Бес: −1 ОЗ');
 		expect(getAbilityPreview('Angel', 3, base({ lvl: 5 }))).toEqual([
 			{ kind: 'text', value: '20% текущего ОЗ врага' },
 		]);

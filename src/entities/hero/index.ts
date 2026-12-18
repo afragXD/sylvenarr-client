@@ -1,22 +1,13 @@
-export { fetchFavoriteHeroes, fetchHeroByCode, fetchHeroes } from './api/heroesApi';
 export type { FavoriteHeroStat } from './api/heroesApi';
+export { fetchFavoriteHeroes, fetchHeroByCode, fetchHeroes } from './api/heroesApi';
 export { displayAttack } from './lib/displayAttack';
 export { expectedMean, expectedRandInt, pyRound } from './lib/expectedValue';
-export { heroStatsAtLevel, type HeroStatsSnapshot } from './lib/heroStatsAtLevel';
 export {
 	getHeroCharacterUrl,
 	getHeroDefaultPortraitUrl,
 	getHeroPortraitUrl,
 } from './lib/hero-images';
-export {
-	$hero,
-	$heroError,
-	$heroPending,
-	fetchHeroByCodeFx,
-	heroPageOpened,
-} from './model/hero-detail';
-export type { AbilityTag } from './model/abilityTags';
-export { ABILITY_TAG_LABELS } from './model/abilityTags';
+export { type HeroStatsSnapshot, heroStatsAtLevel } from './lib/heroStatsAtLevel';
 export type {
 	AbilitySlotKey,
 	PreviewCtx,
@@ -28,6 +19,15 @@ export {
 	previewCtxFromHero,
 	previewCtxFromUnit,
 } from './model/abilityPreview';
+export type { AbilityTag } from './model/abilityTags';
+export { ABILITY_TAG_LABELS } from './model/abilityTags';
+export {
+	$hero,
+	$heroError,
+	$heroPending,
+	fetchHeroByCodeFx,
+	heroPageOpened,
+} from './model/hero-detail';
 export type { HeroAbilityDoc, HeroAbilitySlot } from './model/heroAbilities';
 export { getHeroAbilities } from './model/heroAbilities';
 export type { BaseResistEntry } from './model/heroBaseResists';
@@ -40,9 +40,6 @@ export {
 	listBasePercentResists,
 	listBaseWards,
 } from './model/heroBaseResists';
-export { isTransformForm } from './model/heroKinds';
-export type { SummonerSummons, SummonRef } from './model/heroSummons';
-export { getSummonerSummons, SUMMONER_SUMMONS } from './model/heroSummons';
 export {
 	$heroes,
 	$heroesError,
@@ -52,6 +49,9 @@ export {
 	heroesPageMounted,
 	heroesRequested,
 } from './model/heroes';
+export { isTransformForm } from './model/heroKinds';
+export type { SummonerSummons, SummonRef } from './model/heroSummons';
+export { getSummonerSummons, SUMMONER_SUMMONS } from './model/heroSummons';
 export type { HeroClass, HeroRoleTag } from './model/types';
 export { HeroBriefContent } from './ui/HeroBriefContent';
 export { HeroImage } from './ui/HeroImage';

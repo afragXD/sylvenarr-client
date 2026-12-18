@@ -76,9 +76,7 @@ function mermaidBreeze(ctx: PreviewCtx): PreviewPart[] {
 function specterEvilEye(ctx: PreviewCtx): PreviewPart[] {
 	const cap = 30 + 2 * ctx.lvl;
 	const fire =
-		typeof ctx.targetMana === 'number'
-			? Math.min(Math.floor(ctx.targetMana / 2) * 8, cap)
-			: cap;
+		typeof ctx.targetMana === 'number' ? Math.min(Math.floor(ctx.targetMana / 2) * 8, cap) : cap;
 	return [
 		{ kind: 'duration', value: 1 + Math.floor(ctx.lvl / 4), label: 'р. «Метка»' },
 		{ kind: 'text', value: `головокружение −${15 + Math.floor(ctx.lvl / 2)}` },
@@ -247,9 +245,7 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 	},
 	Detective: {
 		1: (ctx) => [atk(ctx, 1.1)],
-		2: (ctx) => [
-			{ kind: 'chance', value: 50 + ctx.lvl * 2, label: 'яд ряду на 2 р.' },
-		],
+		2: (ctx) => [{ kind: 'chance', value: 50 + ctx.lvl * 2, label: 'яд ряду на 2 р.' }],
 		4: (ctx) => [atk(ctx, 0.5)],
 	},
 	GhostWarrior: {

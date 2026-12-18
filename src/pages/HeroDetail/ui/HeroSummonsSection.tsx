@@ -10,6 +10,7 @@ import {
 	isTransformForm,
 	type SummonRef,
 } from '@/entities/hero';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 
 import styles from './HeroAbilitiesSection.module.css';
 
@@ -68,66 +69,68 @@ export const HeroSummonsSection = ({ summonerCode }: HeroSummonsSectionProps) =>
 	}
 
 	const formsOnly = config.entries.every((entry) => isTransformForm(entry.code));
-	const sectionTitle = formsOnly ? 'Боевые формы' : 'Призывы';
-	const loadingLabel = formsOnly ? 'Загрузка форм…' : 'Загрузка призывов…';
+	const sectionTitle = formsOnly ? 'Боевые облики героя' : 'Связанные существа и призывы';
+	const loadingLabel = formsOnly ? 'Загрузка обликов…' : 'Загрузка существ…';
 
 	return (
-		<Stack gap="md" className={styles.section} maw="42rem">
-			<Title order={2} size="h3">
-				{sectionTitle}
-			</Title>
+		<FiligreePlaque>
+			<Stack gap="md" p="lg" className={styles.section}>
+				<Title order={2} className={styles.heading}>
+					{sectionTitle}
+				</Title>
 
-			{entries === null && (
-				<Group gap="sm">
-					<Loader color="brand" size="sm" />
-					<Text size="sm" c="var(--app-text-muted)">
-						{loadingLabel}
-					</Text>
-				</Group>
-			)}
+				{entries === null && (
+					<Group gap="sm">
+						<Loader color="brand" size="sm" />
+						<Text size="sm" c="var(--app-text-muted)">
+							{loadingLabel}
+						</Text>
+					</Group>
+				)}
 
-			{entries?.map(({ ref, hero, error }) => (
-				<div key={ref.code} className={styles.entry}>
-					<Group gap="sm" wrap="nowrap" align="flex-start">
-						<HeroImage
-							code={ref.code}
-							alt={hero?.displayName ?? ref.code}
-							variant="portrait"
-							w={48}
-							h={48}
-							radius={0}
-						/>
-						<Stack gap={4} style={{ minWidth: 0 }}>
-							<Group gap={8} wrap="wrap">
-								<Anchor component={Link} to={`/heroes/${ref.code}`} c="brand" fw={600} size="sm">
-									{hero?.displayName ?? ref.code}
-								</Anchor>
-								{ref.note && (
-									<Text size="xs" c="var(--app-text-muted)">
-										{ref.note}
+				{entries?.map(({ ref, hero, error }) => (
+					<div key={ref.code} className={styles.entry}>
+						<Group gap="sm" wrap="nowrap" align="flex-start">
+							<HeroImage
+								code={ref.code}
+								alt={hero?.displayName ?? ref.code}
+								variant="portrait"
+								w={52}
+								h={52}
+								radius={0}
+							/>
+							<Stack gap={4} style={{ minWidth: 0 }}>
+								<Group gap={8} wrap="wrap">
+									<Anchor component={Link} to={`/heroes/${ref.code}`} c="brand" fw={600} size="md">
+										{hero?.displayName ?? ref.code}
+									</Anchor>
+									{ref.note && (
+										<Text size="xs" c="var(--text-ash)">
+											{ref.note}
+										</Text>
+									)}
+								</Group>
+								{error && (
+									<Text size="sm" c="red">
+										{error}
 									</Text>
 								)}
-							</Group>
-							{error && (
-								<Text size="sm" c="red">
-									{error}
-								</Text>
-							)}
-							{hero && (
-								<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.5 }}>
-									{hero.roleSummary || hero.description || 'Описание скоро появится.'}
-								</Text>
-							)}
-						</Stack>
-					</Group>
-				</div>
-			))}
+								{hero && (
+									<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.5 }}>
+										{hero.roleSummary || hero.description || 'Описание скоро появится.'}
+									</Text>
+								)}
+							</Stack>
+						</Group>
+					</div>
+				))}
 
-			{config.footnote && (
-				<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.5 }}>
-					{config.footnote}
-				</Text>
-			)}
-		</Stack>
+				{config.footnote && (
+					<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.5 }}>
+						{config.footnote}
+					</Text>
+				)}
+			</Stack>
+		</FiligreePlaque>
 	);
 };

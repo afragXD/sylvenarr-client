@@ -1,16 +1,15 @@
 import { Link, useRouterState } from '@tanstack/react-router';
+import { History, Layers, Settings, Shield } from 'lucide-react';
 
 import classes from './ProfileShell.module.css';
 
 const LINKS = [
-	{ to: '/profile/settings' as const, label: 'Настройки' },
-	{ to: '/profile/dossier' as const, label: 'Досье' },
-	{ to: '/profile/presets' as const, label: 'Пресеты' },
+	{ to: '/profile/dossier' as const, label: 'Любимые герои', Icon: Shield },
+	{ to: '/profile/presets' as const, label: 'Сохранённые отряды', Icon: Layers },
+	{ to: '/profile/settings' as const, label: 'Настройки', Icon: Settings },
+	{ to: '/matches' as const, label: 'История боёв', Icon: History },
 ];
 
-/**
- * Навигация профиля: колонка слева на десктопе, две кнопки на мобилке.
- */
 export const ProfileNav = () => {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 
@@ -22,12 +21,11 @@ export const ProfileNav = () => {
 					<Link
 						key={link.to}
 						to={link.to}
-						className={[classes.link, active ? classes.linkActive : null]
-							.filter(Boolean)
-							.join(' ')}
+						className={[classes.link, active ? classes.linkActive : null].filter(Boolean).join(' ')}
 						aria-current={active ? 'page' : undefined}
 					>
-						{link.label}
+						<link.Icon size={16} aria-hidden />
+						<span>{link.label}</span>
 					</Link>
 				);
 			})}

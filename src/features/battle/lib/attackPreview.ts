@@ -30,7 +30,11 @@ export type DamagePreviewOpts = {
 /** Наведение на чужого невидимого: без прогноза урона. */
 export function concealedTargetLabel(
 	actor: { readonly id: string } | null,
-	unit: { readonly id: string; readonly alive: boolean; readonly effects: readonly { id: string }[] },
+	unit: {
+		readonly id: string;
+		readonly alive: boolean;
+		readonly effects: readonly { id: string }[];
+	},
 ): string | null {
 	if (!actor || !unit.alive || unit.id === actor.id) {
 		return null;
@@ -49,11 +53,7 @@ const SOURCE_BY_KIND: Record<AttackKind, string> = {
 };
 
 /** Порт evade(): miss = dodge + 1 + 95 − accuracy → hit = 100 − miss, clamp 0..100. */
-function previewHitChance(
-	attacker: BattleUnit,
-	defender: BattleUnit,
-	accuracyPenalty = 0,
-): number {
+function previewHitChance(attacker: BattleUnit, defender: BattleUnit, accuracyPenalty = 0): number {
 	if ((defender.dodgeBank ?? 0) > 0) {
 		return 0;
 	}
@@ -154,9 +154,7 @@ export function previewHeal(min: number, max: number): AttackPreview {
  * Фоллбек превью лечения из частей getAbilityPreview.
  * null parts / без heal|healRange → null (не падать на .find).
  */
-export function previewHealFromAbilityParts(
-	parts: PreviewPart[] | null,
-): AttackPreview | null {
+export function previewHealFromAbilityParts(parts: PreviewPart[] | null): AttackPreview | null {
 	if (!parts) {
 		return null;
 	}
@@ -177,10 +175,7 @@ export function previewAbilityOnTarget(
 	defender: BattleUnit,
 	ability: AbilityInfo,
 ): AttackPreview | null {
-	if (
-		typeof ability.previewHealMin === 'number' &&
-		typeof ability.previewHealMax === 'number'
-	) {
+	if (typeof ability.previewHealMin === 'number' && typeof ability.previewHealMax === 'number') {
 		return previewHeal(ability.previewHealMin, ability.previewHealMax);
 	}
 	if (!ability.attackKind) {

@@ -1,17 +1,16 @@
 import { Stack, Text, TextInput } from '@mantine/core';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { type EffectMeta, listBuffs, listDebuffs } from '@/features/battle';
 import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { CodexSubnav } from '@/shared/ui/CodexSubnav';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { GoldRule } from '@/shared/ui/GoldRule';
-import { OrnateFrame } from '@/shared/ui/OrnateFrame';
 import { PageFrame } from '@/shared/ui/PageFrame';
 
 import styles from './EffectsCodexPage.module.css';
 
-/**
- * Справочник боевых эффектов (кодекс) — сетка и детальная панель.
- */
 export const EffectsCodexPage = () => {
 	const [query, setQuery] = useState('');
 	const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -46,14 +45,15 @@ export const EffectsCodexPage = () => {
 	const toolbar = (
 		<div className={styles.listToolbar}>
 			<TextInput
-				placeholder="Поиск по названию, описанию, id…"
+				leftSection={<Search size={16} />}
+				placeholder="Найти состояние по названию или действию в бою…"
 				value={query}
 				onChange={(event) => setQuery(event.currentTarget.value)}
-				aria-label="Поиск эффектов"
+				aria-label="Поиск боевых состояний"
 				className={styles.search}
 			/>
-			<Text size="sm" c="var(--app-text-muted)" className="sylvenarr-tabular">
-				{shown === total ? `${total} эффектов` : `${shown} из ${total}`}
+			<Text size="sm" c="var(--text-ash)" className="sylvenarr-tabular">
+				{shown === total ? `${total} состояний` : `${shown} из ${total}`}
 			</Text>
 		</div>
 	);
@@ -61,10 +61,11 @@ export const EffectsCodexPage = () => {
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Справочник"
-			title="Кодекс эффектов"
-			lead="Баффы и дебаффы поля боя: как работают и что снимают."
-			scene={getSceneUrl('effects.webp')}
+			eyebrow="Книга мира"
+			title="Боевые состояния и чары"
+			lead="Шестьдесят одно состояние на поле боя: благословения, защитные обереги, проклятия, стихийные раны и правила их снятия."
+			scene={getSceneUrl('larian-grimoire.webp')}
+			actions={<CodexSubnav />}
 		>
 			{shown === 0 ? (
 				<div className={styles.listColumn}>
@@ -75,10 +76,10 @@ export const EffectsCodexPage = () => {
 				<div className={styles.layout}>
 					<div className={styles.listColumn}>
 						{toolbar}
-						<OrnateFrame variant="tabbed" tabLabel="Эффекты" className={styles.gridPanel}>
+						<FiligreePlaque className={styles.gridPanel} contentClassName={styles.gridInner}>
 							{filteredBuffs.length > 0 ? (
 								<EffectGrid
-									title="Усиления"
+									title="Благословения и защита"
 									effects={filteredBuffs}
 									selectedId={selected?.id ?? null}
 									onSelect={setSelectedId}
@@ -86,39 +87,46 @@ export const EffectsCodexPage = () => {
 							) : null}
 							{filteredDebuffs.length > 0 ? (
 								<EffectGrid
-									title="Ослабления"
+									title="Проклятия и ослабления"
 									effects={filteredDebuffs}
 									selectedId={selected?.id ?? null}
 									onSelect={setSelectedId}
 								/>
 							) : null}
-						</OrnateFrame>
+						</FiligreePlaque>
 					</div>
 
 					{selected ? (
-						<OrnateFrame
-							variant="medallion"
+						<FiligreePlaque
+							tone={selected.kind === 'buff' ? 'brass' : 'crimson'}
 							className={styles.detailPanel}
-							medallion={(() => {
-								const Icon = selected.Icon;
-								return <Icon size={28} strokeWidth={1.6} />;
-							})()}
 						>
 							<Stack gap="sm" className={styles.detailBody}>
-								<span className={styles.kind}>
-									{selected.kind === 'buff' ? 'Усиление' : 'Ослабление'}
+								<div className={styles.detailIconBadge} data-kind={selected.kind}>
+									{(() => {
+										const Icon = selected.Icon;
+										return <Icon size={26} strokeWidth={1.7} />;
+									})()}
+								</div>
+								<span className={styles.kind} data-kind={selected.kind}>
+									{selected.kind === 'buff' ? 'Благословение и усиление' : 'Проклятие и ослабление'}
 								</span>
 								<h2 className={styles.detailTitle}>{selected.label}</h2>
 								<GoldRule align="start" />
-								<Text c="var(--app-text-muted)" style={{ lineHeight: 1.55 }}>
+								<Text c="var(--text-vellum)" style={{ lineHeight: 1.6 }}>
 									{selected.description}
 								</Text>
-								<p className={styles.mechanics}>{selected.mechanics}</p>
-								<Text size="sm" c="var(--app-text-muted)">
-									{selected.exampleAtL}
-								</Text>
+								<div className={styles.mechanicsBox}>
+									<span className={styles.mechanicsLabel}>Как работает в бою</span>
+									<p className={styles.mechanics}>{selected.mechanics}</p>
+								</div>
+								{selected.exampleAtL ? (
+									<Text size="xs" c="var(--text-ash)" className="sylvenarr-tabular">
+										{selected.exampleAtL}
+									</Text>
+								) : null}
 							</Stack>
-						</OrnateFrame>
+						</FiligreePlaque>
 					) : null}
 				</div>
 			)}
@@ -156,7 +164,7 @@ const EffectGrid = ({
 						onClick={() => onSelect(effect.id)}
 					>
 						<span className={styles.icon} aria-hidden>
-							<Icon size={20} strokeWidth={1.75} />
+							<Icon size={19} strokeWidth={1.75} />
 						</span>
 						<span className={styles.iconLabel}>{effect.label}</span>
 					</button>

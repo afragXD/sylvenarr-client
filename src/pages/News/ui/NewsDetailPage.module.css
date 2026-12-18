@@ -1,0 +1,55 @@
+.backLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	width: fit-content;
+	font-family: var(--font-display, serif);
+	font-size: 0.92rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--gold-bright, #f0d28a);
+	text-decoration: none;
+	transition:
+		color 160ms ease,
+		transform 160ms ease;
+}
+
+.backLink:hover {
+	color: #fff6e0;
+	transform: translateX(-2px);
+}
+
+.coverWrap {
+	max-height: 440px;
+	overflow: hidden;
+	border-bottom: 1px solid rgba(200, 155, 75, 0.28);
+}
+
+.coverImg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.articleBody {
+	padding: clamp(1.75rem, 3.8vw, 3rem);
+	max-width: 68ch;
+	margin-inline: auto;
+	color: var(--text-vellum, #f2e6ce);
+	font-size: 1.06rem;
+	line-height: 1.72;
+}
+
+.articleBody > p:first-of-type::first-letter,
+.articleBody > div > p:first-of-type::first-letter {
+	float: left;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 3.4rem;
+	font-weight: 700;
+	line-height: 0.88;
+	padding-right: 0.55rem;
+	padding-top: 0.12rem;
+	color: var(--gold-bright, #f0d28a);
+}

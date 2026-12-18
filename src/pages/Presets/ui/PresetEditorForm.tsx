@@ -96,7 +96,7 @@ export const PresetEditorForm = ({
 			return;
 		}
 		if (teamSize + hero.size > 6) {
-			setError('Размер пресета не больше 6');
+			setError('Размер отряда не больше 6 клеток');
 			return;
 		}
 		setError(null);
@@ -161,7 +161,7 @@ export const PresetEditorForm = ({
 			return;
 		}
 		if (teamSize < 3 || teamSize > 6) {
-			setError(`Размер пресета от 3 до 6 (сейчас ${teamSize})`);
+			setError(`Размер отряда от 3 до 6 клеток (сейчас ${teamSize})`);
 			return;
 		}
 		setError(null);
@@ -208,7 +208,7 @@ export const PresetEditorForm = ({
 			</Text>
 			<Select
 				label="Добавить героя"
-				placeholder="Выберите класс"
+				placeholder="Выберите героя"
 				searchable
 				data={playable.map((hero) => ({
 					value: hero.code,
@@ -303,12 +303,7 @@ const SlotColumn = ({
 				) : (
 					<Stack gap="xs">
 						{items.map((slot) => (
-							<DraggableSlot
-								key={slot.key}
-								slot={slot}
-								onRemove={onRemove}
-								busy={busy}
-							/>
+							<DraggableSlot key={slot.key} slot={slot} onRemove={onRemove} busy={busy} />
 						))}
 					</Stack>
 				)}

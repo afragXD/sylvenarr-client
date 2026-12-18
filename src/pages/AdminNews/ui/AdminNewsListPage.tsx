@@ -1,6 +1,6 @@
 import { Button, Group, Stack, Table, Text } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
 	deleteNews,
@@ -25,17 +25,17 @@ export const AdminNewsListPage = () => {
 	const [items, setItems] = useState<NewsItem[]>([]);
 	const [error, setError] = useState<string | null>(null);
 
-	const reload = () => {
+	const reload = useCallback(() => {
 		void fetchAdminNewsList()
 			.then(setItems)
 			.catch((err: unknown) => {
 				setError(err instanceof Error ? err.message : 'Ошибка загрузки');
 			});
-	};
+	}, []);
 
 	useEffect(() => {
 		reload();
-	}, []);
+	}, [reload]);
 
 	const handleDelete = async (id: string, title: string) => {
 		if (!window.confirm(`Удалить «${title}»?`)) {
@@ -51,9 +51,9 @@ export const AdminNewsListPage = () => {
 
 	return (
 		<PageFrame
-			title="Новости"
-			eyebrow="Админка"
-			lead="Черновики, публикации и правки хроники разработки."
+			title="Редакция новостей"
+			eyebrow="Управление"
+			lead="Черновики, публикации и правки выпусков Вестника Сильвенарра."
 			width="wide"
 		>
 			<Group justify="space-between">

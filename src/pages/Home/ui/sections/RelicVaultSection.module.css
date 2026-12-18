@@ -1,0 +1,373 @@
+.vaultSection {
+	position: relative;
+	padding: clamp(3rem, 5.5vw, 5rem) 0;
+	overflow: hidden;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.backdropImg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.34;
+}
+
+.vignette {
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(ellipse 70% 50% at 50% 45%, rgba(18, 14, 11, 0.55), #080706 82%),
+		linear-gradient(180deg, #080706 0%, transparent 18%, transparent 82%, #080706 100%);
+}
+
+.shell {
+	position: relative;
+	z-index: 2;
+	width: min(100%, var(--page-max, 92rem));
+	margin-inline: auto;
+	padding-inline: var(--page-inline, clamp(1.25rem, 4vw, 4rem));
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 1.6rem;
+}
+
+.headerRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.5rem;
+}
+
+.headerCopy {
+	max-width: 44rem;
+}
+
+.title {
+	margin: 0.35rem 0 0.55rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: clamp(2rem, 3.6vw, 3.1rem);
+	font-weight: 600;
+	line-height: 1.06;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.subtitle {
+	margin: 0;
+	font-size: 0.98rem;
+	line-height: 1.6;
+	color: var(--text-sand, #c7b79c);
+}
+
+/* ——— Дрейфующая бархатная лента артефактов ——— */
+
+.ribbonViewport {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	overflow: hidden;
+	padding-block: 0.75rem;
+	background: rgba(16, 13, 10, 0.76);
+	border-block: 1px solid rgba(200, 155, 75, 0.22);
+	mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.ribbonTrack {
+	display: flex;
+	width: max-content;
+	gap: 0.85rem;
+	animation: scrollRelics 58s linear infinite;
+}
+
+.ribbonViewport:hover .ribbonTrack {
+	animation-play-state: paused;
+}
+
+@keyframes scrollRelics {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+.ribbonItem {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.38rem 0.85rem 0.38rem 0.45rem;
+	background: rgba(25, 20, 16, 0.86);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	color: var(--text-sand, #c7b79c);
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.92rem;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		color 160ms ease,
+		background-color 160ms ease;
+}
+
+.ribbonItem:hover {
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fff6e4;
+	background: rgba(42, 32, 24, 0.95);
+}
+
+/* ——— Переключатели категорий и стол лавки ——— */
+
+.filterTabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.filterTab {
+	padding: 0.52rem 1.05rem;
+	background: rgba(20, 16, 13, 0.84);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	color: var(--text-sand, #c7b79c);
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.94rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		background-color 160ms ease,
+		color 160ms ease;
+}
+
+.filterTab:hover {
+	border-color: rgba(240, 210, 138, 0.55);
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.filterTabActive {
+	background: linear-gradient(180deg, #9e1f24 0%, #5e0f12 100%);
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fff7e6;
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.tableLayout {
+	display: grid;
+	grid-template-columns: minmax(0, 1.28fr) minmax(320px, 0.88fr);
+	gap: clamp(1.5rem, 3vw, 2.5rem);
+	align-items: stretch;
+}
+
+.socketsWrap {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.socketsGrid {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 0.6rem;
+}
+
+.socketCell {
+	position: relative;
+	aspect-ratio: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.4rem;
+	background: linear-gradient(180deg, #1b1511 0%, #100c0a 100%);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+	cursor: pointer;
+	transition:
+		transform 170ms ease,
+		border-color 170ms ease,
+		box-shadow 170ms ease;
+}
+
+.socketCell:hover {
+	transform: translateY(-2px);
+	border-color: var(--socket-color, #f0d28a);
+}
+
+.socketCellActive {
+	border-color: var(--socket-color, #f0d28a);
+	box-shadow:
+		inset 0 0 0 1px var(--socket-color, #f0d28a),
+		0 0 20px color-mix(in srgb, var(--socket-color, #c89b4b) 42%, transparent);
+	transform: translateY(-2px);
+}
+
+.socketRank {
+	position: absolute;
+	right: 3px;
+	bottom: 2px;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.66rem;
+	font-weight: 700;
+	color: var(--text-sand, #c7b79c);
+	text-shadow: 0 1px 3px #000;
+}
+
+.economyFooter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem 1rem;
+	padding: 0.8rem 1.1rem;
+	background: rgba(18, 14, 11, 0.86);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	font-size: 0.84rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+.economyFooter strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.05rem;
+	color: var(--gold-bright, #f0d28a);
+	margin-right: 0.22rem;
+}
+
+.economyFooter i {
+	width: 4px;
+	height: 4px;
+	background: rgba(200, 155, 75, 0.5);
+	transform: rotate(45deg);
+}
+
+/* ——— Пергаментно-золотой тултип предмета в духе Baldur's Gate 3 ——— */
+
+.tooltipPlaque {
+	display: flex;
+	flex-direction: column;
+}
+
+.tooltipBanner {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.35rem 1.5rem 1.15rem;
+	border-bottom: 1px solid rgba(200, 155, 75, 0.26);
+	background: rgba(12, 9, 7, 0.45);
+}
+
+.tooltipSocket {
+	flex-shrink: 0;
+	padding: 0.45rem;
+	background: #0d0a08;
+	border: 1px solid var(--gold-brass, #c89b4b);
+	box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.85);
+}
+
+.tooltipHeadCopy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.18rem;
+	min-width: 0;
+}
+
+.tooltipRarity {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.tooltipName {
+	margin: 0;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.55rem;
+	font-weight: 700;
+	line-height: 1.12;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.tooltipCategory {
+	font-size: 0.8rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.tooltipBody {
+	padding: 1.25rem 1.5rem 1.5rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.15rem;
+	flex: 1;
+}
+
+.tooltipDescription {
+	margin: 0;
+	font-family: var(--font-serif, Georgia, serif);
+	font-size: 1.1rem;
+	line-height: 1.56;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.tooltipMetaGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+	padding-top: 0.85rem;
+	border-top: 1px solid rgba(200, 155, 75, 0.2);
+}
+
+.tooltipMetaCell span {
+	display: block;
+	font-size: 0.74rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.tooltipMetaCell strong {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	margin-top: 0.18rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.08rem;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.tooltipLinkBtn {
+	width: 100%;
+}
+
+@media (max-width: 66em) {
+	.tableLayout {
+		grid-template-columns: 1fr;
+	}
+
+	.socketsGrid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 34em) {
+	.socketsGrid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ribbonTrack {
+		animation: none;
+	}
+}

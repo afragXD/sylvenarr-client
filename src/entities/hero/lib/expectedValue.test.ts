@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-
-import { expectedMean, expectedRandInt, pyRound } from './expectedValue';
 import { getAbilityPreview } from '../model/abilityPreview';
+import { expectedMean, expectedRandInt, pyRound } from './expectedValue';
 
 describe('CUT AC-14 expected values', () => {
 	test('expectedMean: randint(1, 2) → 1.5; randint(5, 8) → 6.5', () => {

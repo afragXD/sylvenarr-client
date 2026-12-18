@@ -1,11 +1,12 @@
-import { Stack, Text } from '@mantine/core';
+import { Group, Loader, Text } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { fetchNewsList, NEWS_CATEGORY_LABEL, type NewsSummary } from '@/entities/news';
-import { resolveStaticUrl } from '@/shared/lib/staticUrl';
+import { getSceneUrl, resolveStaticUrl } from '@/shared/lib/staticUrl';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { OrnateButton } from '@/shared/ui/OrnateButton';
-import { OrnateFrame } from '@/shared/ui/OrnateFrame';
 import { PageFrame } from '@/shared/ui/PageFrame';
 
 import classes from './NewsListPage.module.css';
@@ -27,7 +28,7 @@ export const NewsListPage = () => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
-	const load = async (next?: string | null, append = false) => {
+	const load = useCallback(async (next?: string | null, append = false) => {
 		setLoading(true);
 		setError(null);
 		try {
@@ -39,106 +40,111 @@ export const NewsListPage = () => {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, []);
 
 	useEffect(() => {
 		void load();
-	}, []);
+	}, [load]);
 
 	const [feature, ...rest] = items;
 
 	return (
 		<PageFrame
-			title="Новости"
-			eyebrow="Хроника"
-			lead="Обновления арены, девлоги и анонсы — всё, что меняет игру."
+			title="Вестник Сильвенарра"
+			eyebrow="Новости и обновления"
+			lead="Свежие обновления игры, изменения баланса героев, анонсы новых персонажей и рассказы разработчиков."
+			scene={getSceneUrl('larian-grimoire.webp')}
 			width="wide"
 		>
-			{error ? <Text c="accent">{error}</Text> : null}
+			{loading && items.length === 0 ? (
+				<Group gap="sm" py="xl">
+					<Loader color="brand" size="sm" />
+					<Text size="sm" c="var(--app-text-muted)">
+						Открываем свежие выпуски Вестника…
+					</Text>
+				</Group>
+			) : null}
+
+			{error ? <Text c="red">{error}</Text> : null}
+
 			{feature ? (
 				<Link to="/news/$slug" params={{ slug: feature.slug }} className={classes.link}>
-					<OrnateFrame variant="panel">
+					<FiligreePlaque tone="crimson" className={classes.featureCard}>
 						<div className={classes.feature}>
 							{feature.coverUrl ? (
-								<img
-									src={resolveStaticUrl(feature.coverUrl) ?? feature.coverUrl}
-									alt=""
-									className={classes.featureCover}
-								/>
+								<div className={classes.featureCoverWrap}>
+									<img
+										src={resolveStaticUrl(feature.coverUrl) ?? feature.coverUrl}
+										alt=""
+										className={classes.featureCover}
+									/>
+								</div>
 							) : null}
-							<Stack gap="sm" className={classes.copy}>
-								<Text
-									size="sm"
-									c="var(--copper)"
-									tt="uppercase"
-									style={{ letterSpacing: '0.08em' }}
-								>
-									{NEWS_CATEGORY_LABEL[feature.category]}
-									{feature.publishedAt ? ` — ${formatDate(feature.publishedAt)}` : ''}
-								</Text>
-								<Text
-									ff="headings"
-									fw={700}
-									size="xl"
-									tt="uppercase"
-									className={classes.title}
-									style={{ letterSpacing: '0.04em' }}
-								>
-									{feature.title}
-								</Text>
-								<Text c="var(--app-text-muted)" style={{ lineHeight: 1.55 }}>
-									{feature.summary}
-								</Text>
-								<Text className={classes.read}>Читать →</Text>
-							</Stack>
+							<div className={classes.copy}>
+								<span className={classes.meta}>
+									Главный выпуск · {NEWS_CATEGORY_LABEL[feature.category]}
+									{feature.publishedAt ? ` · ${formatDate(feature.publishedAt)}` : ''}
+								</span>
+								<h2 className={classes.featureTitle}>{feature.title}</h2>
+								<p className={classes.summary}>{feature.summary}</p>
+								<span className={classes.read}>
+									<span>Читать статью</span>
+									<ArrowUpRight size={15} aria-hidden="true" />
+								</span>
+							</div>
 						</div>
-					</OrnateFrame>
+					</FiligreePlaque>
 				</Link>
 			) : null}
-			<div className={classes.grid}>
-				{rest.map((item) => (
-					<Link
-						key={item.id}
-						to="/news/$slug"
-						params={{ slug: item.slug }}
-						className={classes.link}
-					>
-						<OrnateFrame variant="card">
-							{item.coverUrl ? (
-								<img
-									src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
-									alt=""
-									className={classes.cardCover}
-									loading="lazy"
-								/>
-							) : null}
-							<Text size="xs" c="var(--copper)" tt="uppercase" style={{ letterSpacing: '0.08em' }}>
-								{NEWS_CATEGORY_LABEL[item.category]}
-								{item.publishedAt ? ` — ${formatDate(item.publishedAt)}` : ''}
-							</Text>
-							<Text
-								ff="headings"
-								fw={700}
-								tt="uppercase"
-								className={classes.title}
-								style={{ letterSpacing: '0.04em' }}
-							>
-								{item.title}
-							</Text>
-							<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.45 }}>
-								{item.summary}
-							</Text>
-						</OrnateFrame>
-					</Link>
-				))}
-			</div>
-			{cursor ? (
-				<OrnateButton variant="outline" disabled={loading} onClick={() => void load(cursor, true)}>
-					Показать ещё
-				</OrnateButton>
+
+			{rest.length > 0 ? (
+				<div className={classes.grid}>
+					{rest.map((item) => (
+						<Link
+							key={item.id}
+							to="/news/$slug"
+							params={{ slug: item.slug }}
+							className={classes.link}
+						>
+							<FiligreePlaque className={classes.gridCard}>
+								{item.coverUrl ? (
+									<div className={classes.cardCoverWrap}>
+										<img
+											src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
+											alt=""
+											className={classes.cardCover}
+											loading="lazy"
+										/>
+									</div>
+								) : null}
+								<div className={classes.cardBody}>
+									<span className={classes.meta}>
+										{NEWS_CATEGORY_LABEL[item.category]}
+										{item.publishedAt ? ` · ${formatDate(item.publishedAt)}` : ''}
+									</span>
+									<h3 className={classes.cardTitle}>{item.title}</h3>
+									<p className={classes.cardSummary}>{item.summary}</p>
+								</div>
+							</FiligreePlaque>
+						</Link>
+					))}
+				</div>
 			) : null}
+
+			{cursor ? (
+				<div>
+					<OrnateButton
+						variant="outline"
+						disabled={loading}
+						onClick={() => void load(cursor, true)}
+					>
+						Показать более ранние новости
+					</OrnateButton>
+				</div>
+			) : null}
+
 			{!loading && items.length === 0 && !error ? (
-				<Text c="var(--app-text-muted)">Пока нет опубликованных новостей.</Text>
+				<Text c="var(--app-text-muted)">Новостей пока нет.</Text>
 			) : null}
 		</PageFrame>
 	);

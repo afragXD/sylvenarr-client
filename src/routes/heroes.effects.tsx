@@ -7,9 +7,9 @@ import { seo } from '@/shared/lib/seo/seo';
 export const Route = createFileRoute('/heroes/effects')({
 	head: () => ({
 		meta: seo({
-			title: 'Кодекс эффектов',
+			title: 'Боевые состояния',
 			description:
-				'Справочник боевых эффектов Sylvenarr: Origins — баффы, дебаффы и статусные состояния.',
+				'Справочник боевых состояний Sylvenarr: Origins — благословения, обереги, проклятия и стихии.',
 			url: absoluteUrl('/heroes/effects'),
 		}),
 		links: [{ rel: 'canonical', href: absoluteUrl('/heroes/effects') }],

@@ -34,34 +34,37 @@ export const HeroAbilitiesSection = ({ code, isPlayable, hero }: HeroAbilitiesSe
 	});
 
 	return (
-		<Stack gap="md" className={styles.section} maw="42rem">
-			<Title order={2} size="h3">
-				Способности
+		<Stack gap="md" className={styles.section}>
+			<Title order={2} className={styles.heading}>
+				Способности и приёмы
 			</Title>
 
 			{doc.summonNote && (
-				<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.5 }}>
+				<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.55 }}>
 					{doc.summonNote}
 				</Text>
 			)}
 
 			{doc.passive && (
-				<div className={styles.entry}>
-					<Text size="sm" fw={600}>
-						Пассивка — {doc.passive.title}
+				<div className={`${styles.entry} ${styles.entryPassive}`}>
+					<Text size="xs" className={styles.passiveKicker}>
+						Врождённая особенность
 					</Text>
-					<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.5 }}>
+					<Text size="md" fw={600} c="var(--gold-bright)">
+						{doc.passive.title}
+					</Text>
+					<Text size="sm" c="var(--text-vellum)" style={{ lineHeight: 1.55 }}>
 						{doc.passive.body}
 					</Text>
 					{doc.passive.mechanics && (
-						<Text size="xs" c="var(--app-text-muted)" mt={4} style={{ lineHeight: 1.45 }}>
+						<Text size="xs" c="var(--text-sand)" mt={4} style={{ lineHeight: 1.5 }}>
 							{doc.passive.mechanics}
 						</Text>
 					)}
 					{passivePreview ? (
 						<Text
 							size="xs"
-							c="var(--app-text-muted)"
+							c="var(--gold-bright)"
 							mt={4}
 							style={{ lineHeight: 1.45, fontVariantNumeric: 'tabular-nums' }}
 						>
@@ -78,21 +81,22 @@ export const HeroAbilitiesSection = ({ code, isPlayable, hero }: HeroAbilitiesSe
 				return (
 					<div key={slot.slot} className={styles.entry}>
 						<Group gap={8} wrap="wrap" style={{ minWidth: 0 }}>
-							<AbilityTags tags={slot.tags} />
-							<Text size="sm" fw={600} style={{ minWidth: 0 }}>
-								[{slot.slot}] {slot.title}
+							<span className={styles.slotNum}>Приём {slot.slot}</span>
+							<Text size="md" fw={600} c="var(--text-vellum)" style={{ minWidth: 0 }}>
+								{slot.title}
 							</Text>
+							<AbilityTags tags={slot.tags} />
 						</Group>
-						<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.5 }}>
+						<Text size="sm" c="var(--text-vellum)" style={{ lineHeight: 1.55 }}>
 							{slot.body}
 						</Text>
-						<Text size="xs" c="var(--app-text-muted)" mt={4} style={{ lineHeight: 1.45 }}>
+						<Text size="xs" c="var(--text-sand)" mt={4} style={{ lineHeight: 1.5 }}>
 							{slot.mechanics}
 						</Text>
 						{numeric ? (
 							<Text
 								size="xs"
-								c="var(--app-text-muted)"
+								c="var(--gold-bright)"
 								mt={4}
 								style={{ lineHeight: 1.45, fontVariantNumeric: 'tabular-nums' }}
 							>
@@ -104,7 +108,7 @@ export const HeroAbilitiesSection = ({ code, isPlayable, hero }: HeroAbilitiesSe
 			})}
 
 			<Anchor component={Link} to="/heroes/effects" size="sm" c="brand" w="fit-content">
-				Все эффекты
+				Справочник всех боевых состояний →
 			</Anchor>
 		</Stack>
 	);

@@ -1,15 +1,16 @@
 import { Link } from '@tanstack/react-router';
+import { ArrowUpRight, Crown, Medal, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { type FavoriteHeroStat, fetchFavoriteHeroes, getHeroPortraitUrl } from '@/entities/hero';
 import { fetchNewsList, NEWS_CATEGORY_LABEL, type NewsSummary } from '@/entities/news';
-import { resolveStaticUrl } from '@/shared/lib/staticUrl';
-import { ArtFade } from '@/shared/ui/ArtFade';
+import { fetchRating, type RatingRow } from '@/entities/rating';
+import { getSceneUrl, resolveStaticUrl } from '@/shared/lib/staticUrl';
+import { FiligreeDivider, FiligreePlaque, HeraldicBanner } from '@/shared/ui/Filigree';
 import { OrnateLink } from '@/shared/ui/OrnateButton';
-import { OrnateFrame } from '@/shared/ui/OrnateFrame';
-import { Reveal, RevealItem } from '@/shared/ui/Reveal';
-import { SectionHeading } from '@/shared/ui/SectionHeading';
+import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
-import classes from '../HomePage.module.css';
+import styles from './NewsSection.module.css';
 
 const formatDate = (iso: string | null): string => {
 	if (!iso) {
@@ -22,92 +23,258 @@ const formatDate = (iso: string | null): string => {
 	}).format(new Date(iso));
 };
 
+const BANNER_TITLES: Record<1 | 2 | 3, string> = {
+	1: '1-е место · Чемпион арены',
+	2: '2-е место · Серебряный призёр',
+	3: '3-е место · Бронзовый призёр',
+};
+
 export const NewsSection = () => {
-	const [items, setItems] = useState<NewsSummary[]>([]);
+	const [news, setNews] = useState<NewsSummary[]>([]);
+	const [leaders, setLeaders] = useState<RatingRow[]>([]);
+	const [popularHeroes, setPopularHeroes] = useState<FavoriteHeroStat[]>([]);
 
 	useEffect(() => {
 		void fetchNewsList({ limit: 4 })
-			.then((result) => setItems(result.items))
-			.catch(() => setItems([]));
+			.then((result) => setNews(result.items))
+			.catch(() => setNews([]));
+
+		void fetchRating()
+			.then((rows) => setLeaders(rows.slice(0, 7)))
+			.catch(() => setLeaders([]));
+
+		void fetchFavoriteHeroes(4)
+			.then((items) => setPopularHeroes(items.slice(0, 4)))
+			.catch(() => setPopularHeroes([]));
 	}, []);
 
-	if (items.length === 0) {
+	if (news.length === 0 && leaders.length === 0) {
 		return null;
 	}
 
-	const [feature, ...rest] = items;
-	const cards = rest.slice(0, 3);
+	const topThree = leaders.slice(0, 3);
+	const podiumOrder: Array<{ row: RatingRow; rank: 1 | 2 | 3 }> = [];
+	if (topThree[1]) {
+		podiumOrder.push({ row: topThree[1], rank: 2 });
+	}
+	if (topThree[0]) {
+		podiumOrder.push({ row: topThree[0], rank: 1 });
+	}
+	if (topThree[2]) {
+		podiumOrder.push({ row: topThree[2], rank: 3 });
+	}
+
+	const chasers = leaders.slice(3, 7);
+	const [feature, ...restNews] = news;
+	const dispatches = restNews.slice(0, 3);
 
 	return (
-		<section className={classes.section} aria-labelledby="news-heading">
-			<Reveal>
-				<RevealItem index={0}>
-					<SectionHeading title="Хроника разработки" id="news-heading" align="center" />
-				</RevealItem>
-				{feature ? (
-					<RevealItem index={1}>
-						<Link to="/news/$slug" params={{ slug: feature.slug }} className={classes.newsFeature}>
-							{feature.coverUrl ? (
-								<ArtFade
-									src={resolveStaticUrl(feature.coverUrl) ?? feature.coverUrl}
-									mask="splash"
-									className={classes.newsCover}
-									alt=""
-								/>
-							) : (
-								<div className={classes.newsCover} />
-							)}
-							<div className={classes.newsFeatureCopy}>
-								<p className={classes.newsMeta}>
-									{NEWS_CATEGORY_LABEL[feature.category]}
-									{feature.publishedAt ? ` — ${formatDate(feature.publishedAt)}` : ''}
-								</p>
-								<h3 className={classes.name} style={{ fontSize: 'clamp(1.5rem, 3vw, 2.2rem)' }}>
-									{feature.title}
-								</h3>
-								<p className={classes.newsFeatureSummary}>{feature.summary}</p>
-								<span className={classes.newsRead}>Читать →</span>
-							</div>
-						</Link>
-					</RevealItem>
-				) : null}
-				{cards.length > 0 ? (
-					<RevealItem index={2}>
-						<div className={classes.newsGrid}>
-							{cards.map((item) => (
-								<Link
-									key={item.id}
-									to="/news/$slug"
-									params={{ slug: item.slug }}
-									className={classes.newsLink}
-								>
-									<OrnateFrame variant="card">
-										{item.coverUrl ? (
-											<img
-												src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
-												alt=""
-												className={classes.newsCardCover}
-												loading="lazy"
-											/>
-										) : null}
-										<span className={classes.newsMeta}>
-											{NEWS_CATEGORY_LABEL[item.category]}
-											{item.publishedAt ? ` — ${formatDate(item.publishedAt)}` : ''}
-										</span>
-										<h3 className={classes.newsCardTitle}>{item.title}</h3>
-										<p className={classes.newsCardSummary}>{item.summary}</p>
-									</OrnateFrame>
-								</Link>
-							))}
-						</div>
-					</RevealItem>
-				) : null}
-				<RevealItem index={3}>
-					<div className={classes.moreHeroes}>
-						<OrnateLink to="/news">Все новости</OrnateLink>
+		<>
+			{leaders.length > 0 ? (
+				<section className={styles.hallSection} aria-labelledby="hall-of-fame-heading">
+					<div className={styles.backdrop} aria-hidden>
+						<img
+							src={getSceneUrl('larian-warhall.webp')}
+							alt=""
+							className={styles.backdropImg}
+							loading="lazy"
+							draggable={false}
+						/>
+						<div className={styles.vignette} />
 					</div>
-				</RevealItem>
-			</Reveal>
-		</section>
+
+					<div className={styles.shell}>
+						<FiligreeDivider />
+
+						<div className={styles.headerRow}>
+							<div>
+								<span className="sylvenarr-eyebrow">Соревновательный сезон</span>
+								<h2 id="hall-of-fame-heading" className={styles.title}>
+									Зал славы Сильвенарра
+								</h2>
+							</div>
+							<OrnateLink to="/rating" variant="outline" size="md">
+								Полная таблица игроков
+							</OrnateLink>
+						</div>
+
+						{podiumOrder.length > 0 ? (
+							<div className={styles.bannersGrid}>
+								{podiumOrder.map(({ row, rank }) => {
+									const total = row.wins + row.losses;
+									const winPct = total > 0 ? Math.round((row.wins / total) * 100) : 0;
+									return (
+										<HeraldicBanner
+											key={row.playerId}
+											rank={rank}
+											className={rank === 1 ? styles.bannerChampion : styles.bannerFlank}
+										>
+											<span className={styles.bannerCrestIcon} aria-hidden>
+												{rank === 1 ? <Crown size={22} /> : <Medal size={20} />}
+											</span>
+											<span className={styles.bannerRankLabel}>{BANNER_TITLES[rank]}</span>
+											<div className={styles.bannerIdentity}>
+												<PlayerIdentity
+													name={row.displayName}
+													avatarUrl={row.avatarUrl}
+													size={rank === 1 ? 46 : 40}
+												/>
+											</div>
+											<div className={styles.bannerScore}>
+												<strong>{row.pts}</strong>
+												<span>очков рейтинга</span>
+											</div>
+											<div className={styles.bannerRecord}>
+												<span>Побед: {row.wins}</span>
+												<i aria-hidden />
+												<span>Доля побед: {winPct}%</span>
+											</div>
+										</HeraldicBanner>
+									);
+								})}
+							</div>
+						) : null}
+
+						<div className={styles.lowerHallGrid}>
+							{chasers.length > 0 ? (
+								<div className={styles.ledgerBox}>
+									<div className={styles.subHead}>
+										<span>Ближайшие претенденты</span>
+										<Link to="/rating" className={styles.inlineLink}>
+											<span>Смотреть весь список</span>
+											<ArrowUpRight size={14} aria-hidden />
+										</Link>
+									</div>
+									<ol className={styles.chasersList}>
+										{chasers.map((row, idx) => (
+											<li key={row.playerId} className={styles.chaserRow}>
+												<span className={styles.chaserRank}>{idx + 4}-е</span>
+												<div className={styles.chaserPlayer}>
+													<PlayerIdentity
+														name={row.displayName}
+														avatarUrl={row.avatarUrl}
+														size={30}
+													/>
+												</div>
+												<div className={styles.chaserStats}>
+													<strong>{row.pts} очк.</strong>
+													<span>
+														{row.wins} побед / {row.losses} пораж.
+													</span>
+												</div>
+											</li>
+										))}
+									</ol>
+								</div>
+							) : null}
+
+							{popularHeroes.length > 0 ? (
+								<div className={styles.ledgerBox}>
+									<div className={styles.subHead}>
+										<span>
+											<Sparkles size={14} aria-hidden /> Любимцы игроков в боях
+										</span>
+										<Link to="/heroes/popular" className={styles.inlineLink}>
+											<span>Статистика выбора</span>
+											<ArrowUpRight size={14} aria-hidden />
+										</Link>
+									</div>
+									<div className={styles.favoritesGrid}>
+										{popularHeroes.map((hero) => (
+											<Link
+												key={hero.code}
+												to="/heroes/$code"
+												params={{ code: hero.code }}
+												className={styles.favoriteMedal}
+											>
+												<img src={getHeroPortraitUrl(hero.code)} alt="" draggable={false} />
+												<div>
+													<strong>{hero.displayName}</strong>
+													<span>Взят в отряд: {hero.pickCount} раз</span>
+												</div>
+											</Link>
+										))}
+									</div>
+								</div>
+							) : null}
+						</div>
+					</div>
+				</section>
+			) : null}
+
+			{news.length > 0 ? (
+				<section className={styles.gazetteSection} aria-labelledby="gazette-heading">
+					<div className={styles.shell}>
+						<FiligreeDivider />
+
+						<div className={styles.headerRow}>
+							<div>
+								<span className="sylvenarr-eyebrow">Вестник Сильвенарра</span>
+								<h2 id="gazette-heading" className={styles.title}>
+									Свежие вести и обновления игры
+								</h2>
+							</div>
+							<OrnateLink to="/news" variant="outline" size="md">
+								Все выпуски новостей
+							</OrnateLink>
+						</div>
+
+						<div className={styles.gazetteGrid}>
+							{feature ? (
+								<Link
+									to="/news/$slug"
+									params={{ slug: feature.slug }}
+									className={styles.leadArticleLink}
+								>
+									<FiligreePlaque className={styles.leadArticle}>
+										{feature.coverUrl ? (
+											<div className={styles.leadCover}>
+												<img
+													src={resolveStaticUrl(feature.coverUrl) ?? feature.coverUrl}
+													alt=""
+													loading="lazy"
+												/>
+											</div>
+										) : null}
+										<div className={styles.leadBody}>
+											<span className={styles.articleDate}>
+												{NEWS_CATEGORY_LABEL[feature.category]}
+												{feature.publishedAt ? ` · ${formatDate(feature.publishedAt)}` : ''}
+											</span>
+											<h3 className={styles.leadTitle}>{feature.title}</h3>
+											<p className={styles.leadSummary}>{feature.summary}</p>
+											<span className={styles.readMore}>
+												<span>Читать выпуск целиком</span>
+												<ArrowUpRight size={15} aria-hidden />
+											</span>
+										</div>
+									</FiligreePlaque>
+								</Link>
+							) : null}
+
+							{dispatches.length > 0 ? (
+								<div className={styles.dispatchColumn}>
+									{dispatches.map((item) => (
+										<Link
+											key={item.id}
+											to="/news/$slug"
+											params={{ slug: item.slug }}
+											className={styles.dispatchCard}
+										>
+											<span className={styles.articleDate}>
+												{NEWS_CATEGORY_LABEL[item.category]}
+												{item.publishedAt ? ` · ${formatDate(item.publishedAt)}` : ''}
+											</span>
+											<h4 className={styles.dispatchTitle}>{item.title}</h4>
+											<p className={styles.dispatchSummary}>{item.summary}</p>
+										</Link>
+									))}
+								</div>
+							) : null}
+						</div>
+					</div>
+				</section>
+			) : null}
+		</>
 	);
 };

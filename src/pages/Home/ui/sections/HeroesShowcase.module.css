@@ -1,0 +1,390 @@
+.sanctum {
+	position: relative;
+	min-height: 88svh;
+	padding: clamp(2rem, 3.8vw, 3.25rem) 0;
+	overflow: hidden;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+}
+
+.backdrop {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.backdropImg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	opacity: 0.56;
+}
+
+.auraGlow {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		ellipse 44% 52% at 72% 52%,
+		var(--stage-aura, rgba(200, 155, 75, 0.25)),
+		transparent 70%
+	);
+	transition: background 480ms ease;
+}
+
+.vignette {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(
+			90deg,
+			rgba(8, 7, 6, 0.95) 0%,
+			rgba(8, 7, 6, 0.84) 44%,
+			rgba(8, 7, 6, 0.34) 72%,
+			rgba(8, 7, 6, 0.82) 100%
+		),
+		linear-gradient(180deg, #080706 0%, transparent 18%, transparent 82%, #080706 100%);
+}
+
+.inner {
+	position: relative;
+	z-index: 2;
+	width: min(100%, var(--page-max, 92rem));
+	margin-inline: auto;
+	padding-inline: var(--page-inline, clamp(1.25rem, 4vw, 4rem));
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.15rem, 2vw, 1.65rem);
+}
+
+.topRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.25rem;
+}
+
+.sectionTitle {
+	margin: 0.35rem 0 0;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: clamp(2rem, 3.6vw, 3.1rem);
+	font-weight: 600;
+	line-height: 1.06;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.stageGrid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: clamp(2rem, 4.5vw, 4.5rem);
+	align-items: center;
+}
+
+/* ——— Открытая книжная колонка героя без рамок-коробок ——— */
+
+.storyCol {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1.05rem;
+}
+
+.metaLine {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.55rem;
+	font-size: 0.85rem;
+}
+
+.archetype {
+	font-family: var(--font-display, Georgia, serif);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.dot {
+	width: 4px;
+	height: 4px;
+	background: var(--crimson-bright, #c42b32);
+	transform: rotate(45deg);
+}
+
+.rowHint {
+	color: var(--text-sand, #c7b79c);
+}
+
+.heroName {
+	margin: 0;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: clamp(2.5rem, 4.6vw, 3.95rem);
+	font-weight: 700;
+	line-height: 0.98;
+	letter-spacing: 0.02em;
+	color: var(--text-vellum, #f2e6ce);
+	text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+}
+
+.lore {
+	margin: 0;
+	max-width: 38rem;
+	font-family: var(--font-serif, Georgia, serif);
+	font-size: clamp(1.12rem, 1.4vw, 1.28rem);
+	line-height: 1.55;
+	color: var(--text-sand, #c7b79c);
+}
+
+.levelDial {
+	width: 100%;
+	max-width: 32rem;
+	padding: 0.85rem 1.05rem;
+	background: rgba(18, 14, 11, 0.72);
+	border-left: 2px solid var(--gold-brass, #c89b4b);
+	border-top: 1px solid rgba(200, 155, 75, 0.2);
+	border-bottom: 1px solid rgba(200, 155, 75, 0.2);
+}
+
+.levelHead {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-bottom: 0.35rem;
+	font-size: 0.82rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+.levelHead strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1rem;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.barsGrid {
+	width: 100%;
+	max-width: 32rem;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.85rem 1.35rem;
+}
+
+.statRow {
+	display: flex;
+	flex-direction: column;
+	gap: 0.32rem;
+}
+
+.statHeader {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	font-size: 0.82rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+.statHeader strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.22rem;
+	font-weight: 700;
+	color: var(--text-vellum, #f2e6ce);
+	font-variant-numeric: tabular-nums;
+}
+
+.barTrack {
+	height: 5px;
+	background: rgba(255, 236, 200, 0.09);
+	border: 1px solid rgba(200, 155, 75, 0.22);
+	overflow: hidden;
+}
+
+.barFill {
+	height: 100%;
+	background: linear-gradient(90deg, #9e1f24 0%, #c89b4b 60%, #f0d28a 100%);
+	transition: width 320ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.ctaRow {
+	margin-top: 0.35rem;
+}
+
+/* ——— Правая открытая сцена героя ——— */
+
+.pedestalCol {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.1rem;
+}
+
+.astrolabeHalo {
+	position: absolute;
+	width: clamp(280px, 34vw, 430px);
+	height: clamp(280px, 34vw, 430px);
+	border-radius: 50%;
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	box-shadow:
+		inset 0 0 0 18px rgba(200, 155, 75, 0.03),
+		0 0 60px rgba(0, 0, 0, 0.65);
+	pointer-events: none;
+}
+
+.astrolabeHalo::before {
+	content: "";
+	position: absolute;
+	inset: 18px;
+	border-radius: 50%;
+	border: 1px dashed rgba(240, 210, 138, 0.22);
+}
+
+.heroFigureWrap {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: clamp(270px, 38vh, 370px);
+}
+
+.heroFigure {
+	max-height: clamp(265px, 37vh, 365px);
+	max-width: min(84vw, 350px);
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.92));
+}
+
+.secondaryRibbon {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.65rem 0.9rem;
+	padding: 0.55rem 1.15rem;
+	background: rgba(16, 13, 10, 0.84);
+	border: 1px solid rgba(200, 155, 75, 0.28);
+	font-size: 0.8rem;
+	color: var(--text-sand, #c7b79c);
+	font-variant-numeric: tabular-nums;
+}
+
+.secondaryRibbon strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1rem;
+	color: var(--gold-bright, #f0d28a);
+	margin-left: 0.2rem;
+}
+
+.secondaryRibbon i {
+	width: 3px;
+	height: 3px;
+	background: rgba(200, 155, 75, 0.5);
+	transform: rotate(45deg);
+}
+
+/* ——— Нижняя лента портретов-медальонов как у спутников BG3 ——— */
+
+.rosterArc {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 0.65rem;
+	padding-top: 1.15rem;
+	border-top: 1px solid rgba(200, 155, 75, 0.22);
+}
+
+.portraitMedal {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.5rem 0.35rem;
+	background: rgba(16, 13, 10, 0.65);
+	border: 1px solid rgba(200, 155, 75, 0.2);
+	color: var(--text-sand, #c7b79c);
+	cursor: pointer;
+	transition:
+		transform 200ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+		border-color 180ms ease,
+		background-color 180ms ease,
+		color 180ms ease;
+}
+
+.portraitMedal:hover {
+	transform: translateY(-3px);
+	border-color: rgba(240, 210, 138, 0.58);
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.portraitMedalActive {
+	transform: translateY(-4px);
+	background: linear-gradient(180deg, rgba(158, 31, 36, 0.4) 0%, rgba(26, 20, 15, 0.94) 100%);
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fff6e5;
+	box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+}
+
+.portraitFrame {
+	width: 56px;
+	height: 56px;
+	padding: 2px;
+	border: 1px solid rgba(200, 155, 75, 0.48);
+	background: #0d0a08;
+	overflow: hidden;
+}
+
+.portraitMedalActive .portraitFrame {
+	border-color: var(--gold-bright, #f0d28a);
+	box-shadow: 0 0 14px rgba(240, 210, 138, 0.35);
+}
+
+.portraitFrame img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.portraitName {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.86rem;
+	font-weight: 600;
+	text-align: center;
+	line-height: 1.15;
+}
+
+@media (max-width: 62em) {
+	.sanctum {
+		min-height: auto;
+	}
+
+	.stageGrid {
+		grid-template-columns: 1fr;
+	}
+
+	.pedestalCol {
+		order: -1;
+	}
+
+	.rosterArc {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 34em) {
+	.barsGrid {
+		grid-template-columns: 1fr;
+	}
+
+	.rosterArc {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

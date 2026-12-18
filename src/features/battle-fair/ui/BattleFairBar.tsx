@@ -294,12 +294,7 @@ export function BattleFairBar({
 					aria-hidden
 					onAnimationEnd={() => setFly(null)}
 				>
-					<ItemGlyph
-						code={fly.code}
-						category={fly.category}
-						tier={fly.tier}
-						size={56}
-					/>
+					<ItemGlyph code={fly.code} category={fly.category} tier={fly.tier} size={56} />
 				</span>
 			) : null}
 		</>

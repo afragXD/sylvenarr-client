@@ -1,21 +1,21 @@
-import { Anchor, Group, Loader, Select, Stack, Text, TextInput } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { Group, Loader, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { categoryLabel, fetchPerks, type PerkBrief } from '@/entities/item';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { CodexSubnav } from '@/shared/ui/CodexSubnav';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PerkGlyph } from '@/shared/ui/PerkGlyph';
 
 import styles from './PerksCodexPage.module.css';
 
 const KIND_OPTIONS = [
-	{ value: 'item', label: 'Предметные' },
-	{ value: 'other', label: 'Прочие' },
+	{ value: 'item', label: 'Владение видами снаряжения' },
+	{ value: 'other', label: 'Боевые и золотые усиления' },
 ];
 
-/**
- * Кодекс перков — публичный каталог навыков ярмарки.
- */
 export const PerksCodexPage = () => {
 	const [perks, setPerks] = useState<PerkBrief[]>([]);
 	const [pending, setPending] = useState(true);
@@ -35,7 +35,7 @@ export const PerksCodexPage = () => {
 			})
 			.catch((err: unknown) => {
 				if (!cancelled) {
-					setError(err instanceof Error ? err.message : 'Не удалось загрузить перки');
+					setError(err instanceof Error ? err.message : 'Не удалось загрузить особые навыки');
 				}
 			})
 			.finally(() => {
@@ -67,14 +67,12 @@ export const PerksCodexPage = () => {
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Справочник"
-			title="Кодекс перков"
-			lead="Навыки ярмарки: что даёт каждый и какие предметы он открывает."
+			eyebrow="Книга мира"
+			title="Особые навыки героев"
+			lead="Двадцать пять навыков развития между раундами: одни усиливают бойца и приток золота, другие открывают доступ к редким видам артефактов."
+			scene={getSceneUrl('larian-grimoire.webp')}
+			actions={<CodexSubnav />}
 		>
-			<Anchor component={Link} to="/heroes/items" size="sm" c="brand" w="fit-content">
-				Кодекс предметов
-			</Anchor>
-
 			{pending ? (
 				<Group justify="center" py="xl">
 					<Loader color="brand" />
@@ -84,50 +82,57 @@ export const PerksCodexPage = () => {
 			{error ? <Text c="var(--app-text-muted)">{error}</Text> : null}
 
 			{!pending && !error ? (
-				<Stack gap="xl">
+				<Stack gap="lg">
 					<div className={styles.filters}>
 						<TextInput
 							className={styles.search}
-							placeholder="Поиск по названию и описанию…"
+							label="Поиск навыка"
+							leftSection={<Search size={16} />}
+							placeholder="Название или свойство навыка…"
 							value={query}
 							onChange={(event) => setQuery(event.currentTarget.value)}
-							aria-label="Поиск перков"
+							aria-label="Поиск особых навыков"
 						/>
 						<Select
 							className={styles.filterControl}
-							label="Вид"
-							placeholder="Все"
+							label="Назначение"
+							placeholder="Все навыки"
 							clearable
 							data={KIND_OPTIONS}
 							value={kind}
 							onChange={setKind}
 						/>
-						<Text size="sm" c="var(--app-text-muted)" className="sylvenarr-tabular" pb={6}>
+						<Text size="sm" c="var(--text-ash)" className="sylvenarr-tabular" pb={8}>
 							{filteredPerks.length === perks.length
-								? `${perks.length} перков`
+								? `${perks.length} навыков`
 								: `${filteredPerks.length} из ${perks.length}`}
 						</Text>
 					</div>
 
 					{filteredPerks.length === 0 ? (
-						<Text c="var(--app-text-muted)">Ничего не найдено.</Text>
+						<Text c="var(--app-text-muted)">По запросу навыков не найдено.</Text>
 					) : (
 						<div className={styles.perkGrid}>
 							{filteredPerks.map((perk) => (
-								<article key={perk.id} className={styles.perkCard}>
+								<FiligreePlaque
+									key={perk.id}
+									tone={perk.kind === 'item' ? 'brass' : 'crimson'}
+									className={styles.perkCard}
+									contentClassName={styles.perkInner}
+								>
 									<div className={styles.perkHead}>
-										<PerkGlyph perkId={perk.id} size={36} title={perk.name} />
+										<PerkGlyph perkId={perk.id} size={42} title={perk.name} />
 										<div>
 											<span className={styles.perkKind}>
 												{perk.kind === 'item'
-													? `Предметы${perk.category ? ` · ${categoryLabel(perk.category)}` : ''}`
-													: 'Прочий'}
+													? `Владение${perk.category ? ` · ${categoryLabel(perk.category)}` : ''}`
+													: 'Боевое мастерство'}
 											</span>
 											<h2 className={styles.perkName}>{perk.name}</h2>
 										</div>
 									</div>
 									<p className={styles.perkDesc}>{perk.description}</p>
-								</article>
+								</FiligreePlaque>
 							))}
 						</div>
 					)}

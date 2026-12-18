@@ -116,10 +116,7 @@ const BASE_RESISTS: Record<string, BaseResistEntry[]> = {
 		entry('ARROWS', 'Снаряды', { value: 50, ward: 1 }),
 		entry('HOLY', 'Сакральный', { value: -30 }),
 	],
-	Ectoplasm: [
-		entry('WEAPON', 'Оружие', { ward: 1 }),
-		entry('FIRE', 'Огонь', { value: -20 }),
-	],
+	Ectoplasm: [entry('WEAPON', 'Оружие', { ward: 1 }), entry('FIRE', 'Огонь', { value: -20 })],
 	Antipaladin: [
 		entry('WEAPON', 'Оружие', { value: 10 }),
 		entry('DEATH', 'Смерть', { value: 10 }),
@@ -137,10 +134,7 @@ const BASE_RESISTS: Record<string, BaseResistEntry[]> = {
 		entry('POLYMORPH', 'Превращение', { value: 25 }),
 		entry('EARTH', 'Земля', { value: 25 }),
 	],
-	Incub: [
-		entry('MIND', 'Разум', { value: 30 }),
-		entry('FIRE', 'Огонь', { value: 25 }),
-	],
+	Incub: [entry('MIND', 'Разум', { value: 30 }), entry('FIRE', 'Огонь', { value: 25 })],
 };
 
 /** Базовые резисты/варды класса (пусто, если не заданы). */

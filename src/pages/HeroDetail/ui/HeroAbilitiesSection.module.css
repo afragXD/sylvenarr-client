@@ -1,12 +1,43 @@
 .section {
-	padding-top: 0.5rem;
-	border-top: 1px solid color-mix(in srgb, var(--app-text) 14%, transparent);
+	width: 100%;
+}
+
+.heading {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.55rem;
+	font-weight: 700;
+	color: var(--text-vellum, #f2e6ce);
 }
 
 .entry {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
-	padding-bottom: 0.65rem;
-	border-bottom: 1px solid color-mix(in srgb, var(--app-text) 10%, transparent);
+	gap: 0.32rem;
+	padding: 0.95rem 1.05rem;
+	background: rgba(16, 13, 10, 0.72);
+	border: 1px solid rgba(200, 155, 75, 0.22);
+}
+
+.entryPassive {
+	background: linear-gradient(180deg, rgba(48, 28, 16, 0.45) 0%, rgba(18, 14, 11, 0.85) 100%);
+	border-color: rgba(240, 210, 138, 0.38);
+}
+
+.passiveKicker {
+	font-family: var(--font-display, serif);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--gold-brass, #c89b4b);
+}
+
+.slotNum {
+	padding: 0.14rem 0.48rem;
+	background: rgba(158, 31, 36, 0.32);
+	border: 1px solid rgba(240, 210, 138, 0.4);
+	font-family: var(--font-display, serif);
+	font-size: 0.74rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--gold-bright, #f0d28a);
 }

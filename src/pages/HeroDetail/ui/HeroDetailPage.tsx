@@ -1,6 +1,7 @@
-import { Anchor, Group, Loader, Stack, Text } from '@mantine/core';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { Group, Loader, Stack, Text } from '@mantine/core';
+import { Link, useLoaderData, useNavigate, useParams } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
+import { ArrowLeft, Swords } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -18,10 +19,13 @@ import {
 	isTransformForm,
 } from '@/entities/hero';
 import { classStartingPerks, perkName } from '@/entities/item';
-import { ArtFade } from '@/shared/ui/ArtFade';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { CodexSubnav } from '@/shared/ui/CodexSubnav';
+import { FiligreeDivider, FiligreePlaque } from '@/shared/ui/Filigree';
 import { LevelSlider } from '@/shared/ui/LevelSlider';
-import { OrnateFrame } from '@/shared/ui/OrnateFrame';
+import { OrnateLink } from '@/shared/ui/OrnateButton';
 import { PageFrame } from '@/shared/ui/PageFrame';
+import { PerkGlyph } from '@/shared/ui/PerkGlyph';
 import { PortraitRail } from '@/shared/ui/PortraitRail';
 
 import { HeroAbilitiesSection } from './HeroAbilitiesSection';
@@ -30,25 +34,32 @@ import { HeroResistsSection } from './HeroResistsSection';
 import { HeroSummonsSection } from './HeroSummonsSection';
 
 const highlightStats: ReadonlyArray<{
-	key: 'size' | 'damage' | 'initiative' | 'health';
+	key: 'health' | 'damage' | 'initiative' | 'armor';
 	label: string;
 }> = [
-	{ key: 'size', label: 'Ряд / слоты' },
-	{ key: 'damage', label: 'Атака' },
-	{ key: 'initiative', label: 'Инициатива' },
 	{ key: 'health', label: 'Здоровье' },
+	{ key: 'damage', label: 'Сила удара' },
+	{ key: 'initiative', label: 'Скорость хода' },
+	{ key: 'armor', label: 'Броня' },
 ];
 
 export const HeroDetailPage = () => {
 	const { code } = useParams({ from: '/heroes/$code' });
+	const loaderHero = useLoaderData({ from: '/heroes/$code' });
 	const navigate = useNavigate();
-	const { hero, error, isPending, heroes } = useUnit({
+	const {
+		hero: storeHero,
+		error,
+		isPending,
+		heroes,
+	} = useUnit({
 		hero: $hero,
 		error: $heroError,
 		isPending: $heroPending,
 		heroes: $heroes,
 	});
-	/** CUT AC-14: слайдер уровня 1–100. */
+	const hero =
+		storeHero?.code === code ? storeHero : loaderHero?.code === code ? loaderHero : storeHero;
 	const [level, setLevel] = useState(1);
 
 	useEffect(() => {
@@ -72,161 +83,222 @@ export const HeroDetailPage = () => {
 		[heroes],
 	);
 
-	const stats = useMemo(
-		() => (hero ? heroStatsAtLevel(hero, level) : null),
-		[hero, level],
-	);
+	const stats = useMemo(() => (hero ? heroStatsAtLevel(hero, level) : null), [hero, level]);
 
 	const statusLabel = hero
 		? hero.isPlayable
-			? 'Доступен в наборе'
+			? 'Основной герой отряда'
 			: isTransformForm(hero.code)
-				? 'Боевая форма'
-				: 'Только призыв'
+				? 'Боевой облик'
+				: 'Призываемое существо'
 		: '';
+
+	const startPerks = hero?.isPlayable ? classStartingPerks(hero.code) : [];
 
 	return (
 		<PageFrame width="wide">
-			<Anchor
-				component={Link}
-				to="/heroes"
-				c="brand"
-				td="none"
-				size="sm"
-				fw={500}
-				w="fit-content"
-				display="inline-block"
-				className={classes.back}
-			>
-				← К реестру
-			</Anchor>
-			{isPending && (
-				<Group gap="sm">
+			<div className={classes.topBar}>
+				<Link to="/heroes" className={classes.backLink}>
+					<ArrowLeft size={15} aria-hidden="true" />
+					<span>Ко всем героям</span>
+				</Link>
+				<CodexSubnav />
+			</div>
+
+			{isPending && !hero ? (
+				<Group gap="sm" py="xl">
 					<Loader color="brand" size="sm" />
 					<Text size="sm" c="var(--app-text-muted)">
-						Загрузка характеристик…
+						Открываем страницу героя…
 					</Text>
 				</Group>
-			)}
-			{error && (
+			) : null}
+
+			{error && !hero ? (
 				<Text c="red" role="alert">
-					{error}. Вернитесь в реестр и выберите другого героя.
+					{error}. Вернитесь в книгу героев и выберите другого персонажа.
 				</Text>
-			)}
-			{hero && stats && !isPending && (
+			) : null}
+
+			{hero && stats ? (
 				<>
-					<div className={classes.layout}>
-						<div className={classes.copy}>
-							<span className={classes.role}>{statusLabel}</span>
-							<h2 className={classes.name}>{hero.displayName}</h2>
-							<HeroRoleTags tags={hero.tags ?? []} />
-							{hero.description ? <p className={classes.lore}>{hero.description}</p> : null}
-							{hero.roleSummary ? (
-								<Text size="sm" c="var(--app-text-muted)" maw="42rem" style={{ lineHeight: 1.5 }}>
-									{hero.roleSummary}
-								</Text>
-							) : null}
-							{hero.isPlayable ? (
-								<Text size="sm" c="var(--app-text-muted)" maw="42rem" style={{ lineHeight: 1.5 }}>
-									Стартовые перки (ярмарка вкл.):{' '}
-									{classStartingPerks(hero.code).map(perkName).join(', ')}
-								</Text>
-							) : null}
-							<LevelSlider
-								className={classes.levelField}
-								label="Уровень"
-								value={level}
-								onChange={setLevel}
-							/>
-							<OrnateFrame variant="panel" className={classes.stats}>
-								{highlightStats.map((stat) => (
-									<div key={stat.key}>
-										<span className={classes.statLabel}>{stat.label}</span>
-										<span className={classes.statValue}>
-											{stat.key === 'size'
-												? stats.size > 1
-													? 'II'
-													: 'I'
-												: stat.key === 'damage'
+					<section className={classes.sanctumStage} aria-label={hero.displayName}>
+						<img
+							src={getSceneUrl('larian-sanctum.webp')}
+							alt=""
+							aria-hidden="true"
+							className={classes.sanctumBg}
+						/>
+						<div className={classes.sanctumVignette} aria-hidden="true" />
+
+						<div className={classes.stageGrid}>
+							<div className={classes.copy}>
+								<div className={classes.badgeRow}>
+									<span className={classes.role}>{statusLabel}</span>
+									<span className={classes.slotBadge}>
+										{stats.size > 1 ? 'Занимает II клетки в ряду' : 'Занимает I клетку в ряду'}
+									</span>
+								</div>
+
+								<h1 className={classes.name}>{hero.displayName}</h1>
+								<HeroRoleTags tags={hero.tags ?? []} />
+
+								{hero.description ? <p className={classes.lore}>{hero.description}</p> : null}
+								{hero.roleSummary ? <p className={classes.roleLead}>{hero.roleSummary}</p> : null}
+
+								{startPerks.length > 0 ? (
+									<div className={classes.perksRow}>
+										<span className={classes.perksLabel}>
+											Особые навыки с первого раунда (в боях с лавкой):
+										</span>
+										<div className={classes.perksChips}>
+											{startPerks.map((perkId) => (
+												<span key={perkId} className={classes.perkChip}>
+													<PerkGlyph perkId={perkId} size={18} title={perkName(perkId)} />
+													<span>{perkName(perkId)}</span>
+												</span>
+											))}
+										</div>
+									</div>
+								) : null}
+
+								<div className={classes.levelPanel}>
+									<LevelSlider
+										className={classes.levelField}
+										label="Уровень героя в бою (1–30)"
+										min={1}
+										max={30}
+										value={level}
+										onChange={setLevel}
+									/>
+								</div>
+
+								<div className={classes.stats}>
+									{highlightStats.map((stat) => (
+										<div key={stat.key} className="sylvenarr-stat-cell">
+											<span className="sylvenarr-stat-cell__label">{stat.label}</span>
+											<div className="sylvenarr-stat-cell__value">
+												{stat.key === 'damage'
 													? displayAttack(stats.damage, stats.power)
 													: stats[stat.key]}
-										</span>
+											</div>
+										</div>
+									))}
+								</div>
+
+								{hero.isPlayable ? (
+									<div className={classes.ctaRow}>
+										<OrnateLink
+											to="/lobby"
+											variant="crimson"
+											leftSection={<Swords size={16} aria-hidden="true" />}
+										>
+											Взять героя в бой
+										</OrnateLink>
 									</div>
-								))}
-							</OrnateFrame>
+								) : null}
+							</div>
+
+							<div className={classes.figureStage}>
+								<div className={classes.astrolabeRing} aria-hidden="true" />
+								<img
+									src={getHeroCharacterUrl(hero.code)}
+									alt={hero.displayName}
+									className={classes.characterArt}
+									draggable={false}
+									style={{ viewTransitionName: `hero-art-${hero.code}` }}
+								/>
+								<div className={classes.pedestalMetrics}>
+									<div className={classes.pedestalMetric}>
+										<span>Запас маны</span>
+										<strong>{stats.maxMana}</strong>
+									</div>
+									<div className={classes.pedestalMetric}>
+										<span>Точность</span>
+										<strong>{stats.accuracy}</strong>
+									</div>
+									<div className={classes.pedestalMetric}>
+										<span>Удача</span>
+										<strong>{stats.luck}</strong>
+									</div>
+									<div className={classes.pedestalMetric}>
+										<span>Боевой дух</span>
+										<strong>{stats.morale}</strong>
+									</div>
+								</div>
+							</div>
+
+							{railItems.length > 0 ? (
+								<PortraitRail
+									items={railItems}
+									selectedId={hero.isPlayable ? hero.code : (railItems[0]?.id ?? hero.code)}
+									onSelect={(nextCode) => {
+										void navigate({ to: '/heroes/$code', params: { code: nextCode } });
+									}}
+									label="Основные герои"
+								/>
+							) : null}
 						</div>
-						<div className={classes.artWrap}>
-							<ArtFade src={getHeroCharacterUrl(hero.code)} mask="splash" alt={hero.displayName} />
-						</div>
-						{railItems.length > 0 ? (
-							<PortraitRail
-								items={railItems}
-								selectedId={hero.isPlayable ? hero.code : (railItems[0]?.id ?? hero.code)}
-								onSelect={(nextCode) => {
-									void navigate({ to: '/heroes/$code', params: { code: nextCode } });
+					</section>
+
+					<FiligreeDivider />
+
+					<div className={classes.grimoireGrid}>
+						<FiligreePlaque className={classes.tomePlaque} contentClassName={classes.tomeBody}>
+							<HeroAbilitiesSection
+								code={hero.code}
+								isPlayable={hero.isPlayable}
+								hero={{
+									damage: stats.damage,
+									power: stats.power,
+									health: stats.health,
+									luck: stats.luck,
+									gold: stats.gold,
+									lvl: level,
 								}}
-								label="Классы арены"
 							/>
-						) : null}
-					</div>
-					<div className={classes.sections}>
-						<OrnateFrame variant="panel">
-							<Stack gap="md" p="md">
-								<Text
-									ff="var(--mantine-font-family-headings)"
-									tt="uppercase"
-									style={{ letterSpacing: '0.08em' }}
-								>
-									Полные характеристики
-								</Text>
-								<Group gap="md" wrap="wrap">
+						</FiligreePlaque>
+
+						<Stack gap="lg">
+							<FiligreePlaque contentClassName={classes.tomeBody}>
+								<div className={classes.matrixHead}>
+									<h2 className={classes.matrixTitle}>Все характеристики героя</h2>
+									<span className={classes.matrixLevelTag}>{level}-й уровень</span>
+								</div>
+								<div className={classes.fullStatsGrid}>
 									{(
 										[
-											['size', 'Клетки'],
+											['size', 'Клетки в ряду'],
 											['health', 'Здоровье'],
-											['damage', 'Урон'],
+											['damage', 'Физический урон'],
+											['power', 'Сила чар'],
 											['armor', 'Броня'],
-											['initiative', 'Инициатива'],
+											['initiative', 'Скорость хода'],
+											['accuracy', 'Точность'],
 											['dodge', 'Уклонение'],
 											['luck', 'Удача'],
-											['morale', 'Мораль'],
-											['mana', 'Мана'],
-											['maxMana', 'Макс. мана'],
-											['power', 'Сила магии'],
-											['accuracy', 'Точность'],
-											['gold', 'Золото'],
+											['morale', 'Боевой дух'],
+											['mana', 'Мана в начале'],
+											['maxMana', 'Предел маны'],
+											['gold', 'Золото за победу'],
 										] as const
 									).map(([key, label]) => (
 										<div key={key} className="sylvenarr-stat-cell">
-											<Text className="sylvenarr-stat-cell__label">{label}</Text>
-											<Text
-												className="sylvenarr-stat-cell__value"
-												style={{ fontVariantNumeric: 'tabular-nums' }}
-											>
+											<div className="sylvenarr-stat-cell__label">{label}</div>
+											<div className="sylvenarr-stat-cell__value">
 												{key === 'size' ? (stats.size > 1 ? 'II' : 'I') : stats[key]}
-											</Text>
+											</div>
 										</div>
 									))}
-								</Group>
-							</Stack>
-						</OrnateFrame>
-						<HeroResistsSection code={hero.code} />
-						<HeroAbilitiesSection
-							code={hero.code}
-							isPlayable={hero.isPlayable}
-							hero={{
-								damage: stats.damage,
-								power: stats.power,
-								health: stats.health,
-								luck: stats.luck,
-								gold: stats.gold,
-								lvl: level,
-							}}
-						/>
-						<HeroSummonsSection summonerCode={hero.code} />
+								</div>
+							</FiligreePlaque>
+
+							<HeroResistsSection code={hero.code} />
+							<HeroSummonsSection summonerCode={hero.code} />
+						</Stack>
 					</div>
 				</>
-			)}
+			) : null}
 		</PageFrame>
 	);
 };

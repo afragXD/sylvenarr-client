@@ -108,7 +108,10 @@ export const DraftHeroCard = ({
 			>
 				<div className={styles.media}>
 					{/* Drag только на портрет+имя — бейдж слотов снаружи. */}
-					<div className={styles.dragSurface} {...(disabled ? {} : { ...listeners, ...attributes })}>
+					<div
+						className={styles.dragSurface}
+						{...(disabled ? {} : { ...listeners, ...attributes })}
+					>
 						<Box className={styles.portrait}>
 							<HeroImage
 								code={hero.code}

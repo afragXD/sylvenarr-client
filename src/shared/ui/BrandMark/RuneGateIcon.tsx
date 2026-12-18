@@ -4,7 +4,7 @@ type RuneGateIconProps = {
 };
 
 /**
- * Линейный mark Rune Gate (арка ворот + руна S).
+ * Геральдический знак Сильвенарра: готическая арка арены, кольцо астролябии и рубиновый кристалл.
  */
 export const RuneGateIcon = ({ size = 28, className }: RuneGateIconProps) => (
 	<svg
@@ -17,29 +17,26 @@ export const RuneGateIcon = ({ size = 28, className }: RuneGateIconProps) => (
 		className={className}
 		style={{ display: 'block', flexShrink: 0 }}
 	>
-		{/* Outer arch / gate */}
 		<path
-			d="M7 37V18.5C7 11.044 13.044 5 20.5 5S34 11.044 34 18.5V37"
+			d="M7 35V14.5L20 4L33 14.5V35"
 			stroke="currentColor"
-			strokeWidth="2.4"
-			strokeLinecap="round"
-			strokeLinejoin="round"
+			strokeWidth="1.8"
+			strokeLinecap="square"
 		/>
-		{/* Inner threshold */}
 		<path
-			d="M12.5 37V20c0-4.142 3.358-7.5 7.5-7.5s7.5 3.358 7.5 7.5v17"
+			d="M11.5 35V16.6L20 9.8L28.5 16.6V35"
 			stroke="currentColor"
-			strokeWidth="1.4"
-			strokeLinecap="round"
-			opacity="0.45"
+			strokeWidth="1.05"
+			opacity="0.48"
 		/>
-		{/* Rune S */}
+		<circle cx="20" cy="21" r="6.8" stroke="currentColor" strokeWidth="1" opacity="0.55" />
 		<path
-			d="M15.2 14.8c1.4-2.4 3.8-3.5 6.5-2.9 2.4.55 3.9 2.3 4 4.5.1 2.3-1.3 3.8-3.5 4.8l-4.6 2.1c-2.2 1-3.5 2.5-3.4 4.8.15 2.6 2.1 4.3 5.1 4.6 2.8.3 5-.75 6.4-2.9"
-			stroke="currentColor"
-			strokeWidth="2.2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
+			d="M20 13.2L24.6 21L20 28.8L15.4 21L20 13.2Z"
+			fill="#9E1F24"
+			stroke="#F0D28A"
+			strokeWidth="1.2"
 		/>
+		<circle cx="20" cy="21" r="1.7" fill="#F0D28A" />
+		<path d="M20 4V7.2M4.5 35H35.5" stroke="currentColor" strokeWidth="1.35" opacity="0.75" />
 	</svg>
 );

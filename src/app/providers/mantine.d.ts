@@ -1,17 +1,28 @@
 declare module '@mantine/core' {
 	export interface MantineThemeOther {
-		appBgLight: string;
-		appBgDark: string;
-		appSurfaceLight: string;
-		appSurfaceDark: string;
-		appSurfaceMutedLight: string;
-		appSurfaceMutedDark: string;
-		appTextLight: string;
-		appTextDark: string;
-		appTextMutedLight: string;
-		appTextMutedDark: string;
-		appBorderLight: string;
-		appBorderDark: string;
+		appBg: string;
+		appSurface: string;
+		appSurfaceMuted: string;
+		appSurfaceElevated: string;
+		appGlass: string;
+		appText: string;
+		appTextMuted: string;
+		appBorder: string;
+		electrum: string;
+		electrumBright: string;
+		aether: string;
+		aetherDeep: string;
+		crimson: string;
+		verdant: string;
+		brass: string;
+		copper: string;
+		enemy: string;
+		parchment: string;
+		parchmentInk: string;
+		wine: string;
+		smoke: string;
+		smokeDeep: string;
+		matchResultBg: string;
 	}
 }
 

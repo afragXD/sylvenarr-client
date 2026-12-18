@@ -18,18 +18,24 @@ describe('статика героя совпадает со срезом CUT-202
 	});
 
 	test('резисты Титана, Драколича и Демона-принца', () => {
-		const titan = Object.fromEntries(getHeroBaseResists('Titan').map((item) => [item.source, item]));
+		const titan = Object.fromEntries(
+			getHeroBaseResists('Titan').map((item) => [item.source, item]),
+		);
 		expect(titan.STUN).toMatchObject({ value: 40, wardCharges: 1 });
 		expect(titan.POLYMORPH).toMatchObject({ value: 25 });
 		expect(titan.EARTH).toMatchObject({ value: 25 });
 		expect(titan.HOLY).toMatchObject({ value: 25 });
 		expect(titan.DEATH).toMatchObject({ value: 25 });
 
-		const drake = Object.fromEntries(getHeroBaseResists('Dracolich').map((item) => [item.source, item]));
+		const drake = Object.fromEntries(
+			getHeroBaseResists('Dracolich').map((item) => [item.source, item]),
+		);
 		expect(drake.STUN).toMatchObject({ value: 25 });
 		expect(drake.AIR).toMatchObject({ value: 20 });
 
-		const demon = Object.fromEntries(getHeroBaseResists('DemonLord').map((item) => [item.source, item]));
+		const demon = Object.fromEntries(
+			getHeroBaseResists('DemonLord').map((item) => [item.source, item]),
+		);
 		expect(demon.MIND).toMatchObject({ value: 33, wardCharges: 1 });
 		expect(demon.STUN).toMatchObject({ value: 25 });
 		expect(demon.DEATH).toMatchObject({ value: 20 });

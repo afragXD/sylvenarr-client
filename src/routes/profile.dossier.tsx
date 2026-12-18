@@ -7,8 +7,8 @@ import { seo } from '@/shared/lib/seo/seo';
 export const Route = createFileRoute('/profile/dossier')({
 	head: () => ({
 		meta: seo({
-			title: 'Досье',
-			description: 'Герои, которых вы берёте чаще всего',
+			title: 'Любимые герои',
+			description: 'Герои, которых вы чаще всего берёте в отряд',
 			url: absoluteUrl('/profile/dossier'),
 			noIndex: true,
 		}),

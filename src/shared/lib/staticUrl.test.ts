@@ -19,9 +19,10 @@ describe('resolveStaticUrl', () => {
 		expect(resolveStaticUrl('https://cdn.example/x.webp')).toBe('https://cdn.example/x.webp');
 	});
 
-	test('getSceneUrl builds scenes path', () => {
+	test('getSceneUrl builds scenes path and serves larian-* from client public', () => {
 		expect(getSceneUrl('battle.webp')).toBe(
 			`${import.meta.env.VITE_STATIC_BASE_URL}/static/images/scenes/battle.webp`,
 		);
+		expect(getSceneUrl('larian-colosseum.webp')).toBe('/scenes/larian-colosseum.webp');
 	});
 });

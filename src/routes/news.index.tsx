@@ -10,7 +10,7 @@ export const Route = createFileRoute('/news/')({
 	head: () => ({
 		meta: seo({
 			title: 'Новости',
-			description: 'Хроника разработки Sylvenarr: обновления, девлоги и анонсы.',
+			description: 'Вестник Сильвенарра: обновления игры, баланс героев и анонсы.',
 			url,
 		}),
 		links: [{ rel: 'canonical', href: url }],

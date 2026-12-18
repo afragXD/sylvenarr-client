@@ -34,9 +34,14 @@ export function resolveStaticUrl(path: string | null | undefined): string | null
 }
 
 /**
- * URL скрина из volume: `{STATIC}/static/images/scenes/{fileName}`.
+ * URL скрина/сцены:
+ * - Художественные полотна `larian-*` раздаются напрямую из `public/scenes/`.
+ * - Остальные сцены — из volume `{STATIC}/static/images/scenes/{fileName}`.
  */
 export function getSceneUrl(fileName: string): string {
 	const name = fileName.replace(/^\/+/, '').replace(/^scenes\//, '');
+	if (name.startsWith('larian-')) {
+		return `/scenes/${name}`;
+	}
 	return `${STATIC_BASE_URL}/static/images/scenes/${name}`;
 }

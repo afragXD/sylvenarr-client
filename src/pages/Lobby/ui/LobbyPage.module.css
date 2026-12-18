@@ -7,24 +7,44 @@
 
 @media (min-width: 62em) {
 	.layout {
-		grid-template-columns: 1.4fr 1fr;
+		grid-template-columns: 1.42fr 0.98fr;
 		gap: var(--mantine-spacing-xl);
 	}
+
+	.actionsCard {
+		position: sticky;
+		top: calc(76px + 1rem);
+	}
+}
+
+.guestPlaque {
+	max-width: 520px;
 }
 
 .actions {
+	padding: clamp(1.35rem, 2.6vw, 1.95rem);
 	display: flex;
 	flex-direction: column;
-	gap: var(--mantine-spacing-md);
+	gap: 1.15rem;
 }
 
-@media (min-width: 62em) {
-	.actions {
-		position: sticky;
-		top: 1rem;
-	}
+.commanderBar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-bottom: 0.85rem;
+	border-bottom: 1px solid rgba(200, 155, 75, 0.24);
 }
 
 .presetEmpty {
-	padding: 0.35rem 0;
+	padding: 0.75rem 0.95rem;
+	background: rgba(16, 13, 10, 0.82);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+}
+
+.joinDivider {
+	height: 1px;
+	background: rgba(200, 155, 75, 0.24);
+	margin-block: 0.15rem;
 }

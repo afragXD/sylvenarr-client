@@ -7,9 +7,9 @@ import { seo } from '@/shared/lib/seo/seo';
 export const Route = createFileRoute('/heroes/perks')({
 	head: () => ({
 		meta: seo({
-			title: 'Кодекс перков',
+			title: 'Особые навыки',
 			description:
-				'Справочник перков Sylvenarr: Origins — навыки ярмарки и какие предметы они открывают.',
+				'Особые навыки героев Sylvenarr: Origins — боевые усиления и владение видами снаряжения.',
 			url: absoluteUrl('/heroes/perks'),
 		}),
 		links: [{ rel: 'canonical', href: absoluteUrl('/heroes/perks') }],

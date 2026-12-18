@@ -25,9 +25,7 @@ describe('CUT-2026-11-09 r5.1 BattleFieldUnitName', () => {
 				horseIsDead: false,
 			},
 		];
-		const html = renderToStaticMarkup(
-			<BattleFieldUnitName unit={units[1]!} allUnits={units} />,
-		);
+		const html = renderToStaticMarkup(<BattleFieldUnitName unit={units[1]!} allUnits={units} />);
 		expect(html).toContain('✦');
 		expect(html).toContain('Эктоплазма');
 		expect(html).toContain('(П1)');

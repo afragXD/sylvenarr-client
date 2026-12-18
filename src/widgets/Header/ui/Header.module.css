@@ -3,98 +3,251 @@
 	height: 100%;
 	display: flex;
 	align-items: center;
-	padding: 0;
-	overflow: visible;
-	background: linear-gradient(to bottom, color-mix(in srgb, #000 72%, transparent), transparent);
+	background: linear-gradient(
+		180deg,
+		rgba(8, 7, 6, 0.92) 0%,
+		rgba(8, 7, 6, 0.56) 65%,
+		rgba(8, 7, 6, 0) 100%
+	);
+	transition:
+		background-color 280ms ease,
+		box-shadow 280ms ease;
 }
 
-.inner {
+.headerScrolled {
+	background: rgba(13, 10, 8, 0.94);
+	box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+	backdrop-filter: blur(14px);
+}
+
+.bar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	width: min(100%, var(--page-max, 88rem));
+	width: min(100%, var(--page-max, 92rem));
 	margin-inline: auto;
-	padding-inline: var(--page-inline, clamp(1rem, 3.5vw, 3rem));
-	gap: 1rem;
+	padding-inline: var(--page-inline, clamp(1.25rem, 4vw, 4rem));
+	height: 100%;
+	gap: 1.25rem;
 	box-sizing: border-box;
-	overflow: visible;
 }
 
-.left,
-.right {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	min-width: 0;
+.bottomRule {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(200, 155, 75, 0.22) 18%,
+		rgba(240, 210, 138, 0.52) 50%,
+		rgba(200, 155, 75, 0.22) 82%,
+		transparent 100%
+	);
+	opacity: 0;
+	transition: opacity 280ms ease;
+	pointer-events: none;
 }
 
-.left {
-	flex: 1 1 auto;
-	/* gap через margin у brand — иначе при compact (width:0) нав уезжает вправо */
-	gap: 0;
-	overflow: visible;
+.headerScrolled .bottomRule {
+	opacity: 1;
 }
 
-.right {
-	flex: 0 0 auto;
+.bottomJewel {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 7px;
+	height: 7px;
+	background: #9e1f24;
+	border: 1px solid #f0d28a;
+	transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/* Название и mark в одном потоке; на широком — mark в gutter (см. min-width ниже). */
 .brand {
-	position: relative;
 	display: inline-flex;
 	align-items: center;
-	color: var(--app-text);
+	gap: 0.72rem;
+	color: var(--text-vellum, #f2e6ce);
 	text-decoration: none;
 	flex-shrink: 0;
-	overflow: visible;
-	margin-right: clamp(0.85rem, 2vw, 1.75rem);
 }
 
 .mark {
 	display: inline-flex;
-	line-height: 0;
-	color: inherit;
-	margin-right: 0.55rem;
+	align-items: center;
+	justify-content: center;
+	color: var(--gold-brass, #c89b4b);
+	filter: drop-shadow(0 2px 10px rgba(200, 155, 75, 0.28));
+	transition: transform 240ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.brand:hover .mark {
+	transform: scale(1.06);
+	color: var(--gold-bright, #f0d28a);
+}
+
+.brandCopy {
+	display: flex;
+	flex-direction: column;
+	line-height: 1;
 }
 
 .wordmark {
-	font-family: var(--mantine-font-family-headings);
+	font-family: var(--font-display, Georgia, serif);
 	font-weight: 700;
-	font-size: clamp(1.35rem, 2.4vw, 1.85rem);
-	letter-spacing: 0.06em;
+	font-size: 1.52rem;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	line-height: 1;
+	color: var(--text-vellum, #f2e6ce);
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.submark {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.65rem;
+	font-weight: 600;
+	letter-spacing: 0.3em;
+	color: var(--gold-brass, #c89b4b);
+	margin-top: 2px;
 }
 
 .nav {
 	display: none;
 	align-items: center;
-	gap: clamp(0.65rem, 1.4vw, 1.25rem);
-	min-width: 0;
+	justify-content: center;
+	gap: clamp(0.35rem, 1.4vw, 1.15rem);
 }
 
 .navLink {
-	font-family: var(--mantine-font-family-headings);
-	font-size: 0.82rem;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.55rem 0.7rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.02rem;
 	font-weight: 600;
-	letter-spacing: 0.1em;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	text-decoration: none;
-	color: var(--app-text-muted);
+	color: var(--text-sand, #c7b79c);
 	white-space: nowrap;
-	padding: 0.35rem 0;
-	border-bottom: 1px solid transparent;
-	transition:
-		color 140ms ease,
-		border-color 140ms ease;
+	transition: color 180ms ease;
 }
 
 .navLink:hover,
 .navLink:focus-visible {
-	color: var(--copper);
+	color: #fff6e3;
 	outline: none;
-	border-bottom-color: color-mix(in srgb, var(--brass) 55%, transparent);
+}
+
+.navLinkActive {
+	color: var(--gold-bright, #f0d28a);
+}
+
+.navLabel {
+	position: relative;
+	z-index: 1;
+}
+
+.navUnderline {
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	bottom: 2px;
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--gold-bright, #f0d28a) 50%,
+		transparent 100%
+	);
+}
+
+.navDiamond {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 5px;
+	height: 5px;
+	background: var(--gold-bright, #f0d28a);
+	transform: translate(-50%, -50%) rotate(45deg);
+	box-shadow: 0 0 8px rgba(240, 210, 138, 0.75);
+}
+
+.right {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-shrink: 0;
+}
+
+.ctaBtn {
+	flex-shrink: 0;
+}
+
+.accountBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.22rem 0.65rem 0.22rem 0.25rem;
+	border-radius: 2px;
+	border: 1px solid rgba(200, 155, 75, 0.32);
+	background: rgba(24, 19, 15, 0.86);
+	color: var(--text-vellum, #f2e6ce);
+	cursor: pointer;
+	outline: none;
+	min-width: 0;
+	transition:
+		border-color 180ms ease,
+		background-color 180ms ease;
+}
+
+.accountBtn:hover,
+.accountBtn:focus-visible {
+	border-color: rgba(240, 210, 138, 0.7);
+	background: rgba(36, 28, 22, 0.94);
+}
+
+.accountBtn :global(.mantine-Avatar-root) {
+	border: 1px solid rgba(200, 155, 75, 0.5);
+	flex-shrink: 0;
+}
+
+.accountName {
+	display: none;
+	align-items: center;
+	gap: 0.3rem;
+	font-family: var(--font-sans, sans-serif);
+	font-size: 0.83rem;
+	font-weight: 500;
+	max-width: 9rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.accountCaret {
+	flex-shrink: 0;
+	color: var(--gold-brass, #c89b4b);
+	font-size: 0.72rem;
+}
+
+.menu {
+	border: 1px solid rgba(200, 155, 75, 0.35);
+	background: rgba(18, 14, 11, 0.98);
+}
+
+.menu .logoutItem {
+	color: #f8d0d2;
+	background: rgba(158, 31, 36, 0.2);
+}
+
+.menu .logoutItem:hover {
+	background: rgba(158, 31, 36, 0.35);
 }
 
 .burger {
@@ -105,31 +258,37 @@
 	gap: 5px;
 	width: 40px;
 	height: 40px;
-	padding: 8px;
-	border: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
-	background: color-mix(in srgb, #000 35%, transparent);
-	color: var(--brass);
+	padding: 10px;
+	border-radius: 2px;
+	border: 1px solid rgba(200, 155, 75, 0.38);
+	background: rgba(24, 19, 15, 0.88);
+	color: var(--gold-bright, #f0d28a);
 	cursor: pointer;
 	flex-shrink: 0;
+	transition:
+		border-color 160ms ease,
+		background-color 160ms ease;
 }
 
-/* AC-9: «Закрыть» на месте «Открыть» (±8px), поверх Drawer */
 .burgerOpen {
 	position: relative;
-	z-index: 450;
-	background: color-mix(in srgb, #000 72%, transparent);
+	z-index: 460;
+	background: rgba(158, 31, 36, 0.42);
+	border-color: var(--gold-bright, #f0d28a);
 }
 
 .burger:hover,
 .burger:focus-visible {
-	background: color-mix(in srgb, var(--brass) 14%, transparent);
+	border-color: var(--gold-bright, #f0d28a);
+	background: rgba(200, 155, 75, 0.16);
 	outline: none;
 }
 
 .burger span {
 	display: block;
-	height: 2px;
+	height: 1.8px;
 	background: currentColor;
+	transition: width 160ms ease;
 }
 
 .burger span:nth-child(1) {
@@ -137,107 +296,28 @@
 }
 
 .burger span:nth-child(2) {
-	width: 70%;
+	width: 68%;
+	align-self: flex-end;
 }
 
-.burger span:nth-child(3) {
-	width: 85%;
+.burger:hover span:nth-child(2) {
+	width: 100%;
 }
 
-.accountBtn {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45rem;
-	padding: 0;
-	border: none;
-	background: transparent;
-	color: var(--app-text);
-	cursor: pointer;
-	outline: none;
-	min-width: 0;
+@media (max-width: 34em) {
+	.ctaBtn {
+		display: none;
+	}
 }
 
-.accountBtn:hover .accountName,
-.accountBtn:focus-visible .accountName {
-	color: var(--copper);
-}
-
-.accountBtn:focus-visible {
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 35%, transparent);
-}
-
-.accountBtn :global(.mantine-Avatar-root) {
-	border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
-	flex-shrink: 0;
-}
-
-.accountName {
-	display: none;
-	align-items: center;
-	gap: 0.25rem;
-	font-family: var(--mantine-font-family-headings);
-	font-size: 0.85rem;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	max-width: 10rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.accountCaret {
-	flex-shrink: 0;
-	opacity: 0.75;
-}
-
-.menu {
-	border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
-	background: #1a130e; /* AC-11 */
-}
-
-.logoutItem {
-	color: #f2ece2 !important;
-	background: color-mix(in srgb, var(--enemy, #d9574a) 22%, #1a130e);
-}
-
-.logoutItem:hover {
-	background: color-mix(in srgb, var(--enemy, #d9574a) 35%, #1a130e) !important;
-}
-
-@media (min-width: 40em) {
+@media (min-width: 46em) {
 	.accountName {
 		display: inline-flex;
 	}
 }
 
-@media (min-width: 56em) {
+@media (min-width: 62em) {
 	.nav {
-		display: flex;
-	}
-}
-
-/*
- * Gutter-вынос mark только когда padding-inline ≈ max (3rem) и иконка
- * не уезжает за край. На уже — mark остаётся в потоке (в т.ч. compact).
- */
-@media (min-width: 80em) {
-	.brandCompact {
-		/* Только иконка: нулевая ширина в потоке, nav остаётся на краю контента. */
-		width: 0;
-		margin-right: 0;
-	}
-
-	.mark {
-		position: absolute;
-		right: 100%;
-		top: 50%;
-		margin-right: 0.5rem;
-		transform: translateY(-50%);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.navLink {
-		transition: none;
+		display: inline-flex;
 	}
 }

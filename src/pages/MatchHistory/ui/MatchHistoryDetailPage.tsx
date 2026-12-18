@@ -13,7 +13,9 @@ import { fetchCurrentPlayer, playerUpdated } from '@/entities/player';
 import { CombatStat, CombatStatRow, renderBattleLogLine } from '@/features/battle';
 import { ApiError } from '@/shared/api/http';
 import { formatDuration } from '@/shared/lib/formatDuration';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { getMatchResultColor } from '@/shared/lib/stats';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
@@ -91,27 +93,30 @@ export const MatchHistoryDetailPage = () => {
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Арена"
-			title="Карточка матча"
-			lead="Составы, статы и лог завершённого боя."
+			eyebrow="История боёв"
+			title="Летопись поединка"
+			lead="Составы отрядов, характеристики бойцов и полный журнал раундов."
+			scene={getSceneUrl('larian-warhall.webp')}
 		>
 			<Stack gap="md">
 				{signedIn === false ? (
-					<Stack gap="md" maw={480} className="sylvenarr-panel" p="md">
-						<Text c="var(--app-text-muted)">Войдите, чтобы посмотреть матч.</Text>
-						<Button
-							className="sylvenarr-plate-btn"
-							color="brand"
-							component={Link}
-							to="/sign-in"
-							search={{ redirect: returnPath } as never}
-						>
-							Войти и играть
-						</Button>
-					</Stack>
+					<FiligreePlaque>
+						<Stack gap="md" maw={480} p="lg">
+							<Text c="var(--text-sand)">Войдите, чтобы посмотреть запись этого боя.</Text>
+							<Button
+								className="sylvenarr-plate-btn"
+								color="brand"
+								component={Link}
+								to="/sign-in"
+								search={{ redirect: returnPath } as never}
+							>
+								Войти в игру
+							</Button>
+						</Stack>
+					</FiligreePlaque>
 				) : (
 					<Anchor component={Link} to="/matches" c="brand" size="sm">
-						← Мои матчи
+						← Ко всей истории боёв
 					</Anchor>
 				)}
 
@@ -182,9 +187,14 @@ export const MatchHistoryDetailPage = () => {
 									Ход боя
 								</Text>
 								<div className={styles.log}>
-									{detail.log.map((line, index) => (
-										<span key={`${index}-${line}`}>{renderBattleLogLine(line)}</span>
-									))}
+									{(() => {
+										const counts = new Map<string, number>();
+										return detail.log.map((line) => {
+											const occurrence = (counts.get(line) ?? 0) + 1;
+											counts.set(line, occurrence);
+											return <span key={`${line}-${occurrence}`}>{renderBattleLogLine(line)}</span>;
+										});
+									})()}
 								</div>
 							</Box>
 						)}

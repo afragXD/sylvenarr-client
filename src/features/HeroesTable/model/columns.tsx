@@ -28,12 +28,7 @@ export const heroesColumns = columnHelper.columns([
 							{info.getValue()}
 						</Anchor>
 						{hero.roleSummary ? (
-							<Text
-								size="xs"
-								c="var(--app-text-muted)"
-								lineClamp={2}
-								style={{ lineHeight: 1.35 }}
-							>
+							<Text size="xs" c="var(--app-text-muted)" lineClamp={2} style={{ lineHeight: 1.35 }}>
 								{hero.roleSummary}
 							</Text>
 						) : null}
@@ -57,7 +52,7 @@ export const heroesColumns = columnHelper.columns([
 	}),
 	columnHelper.accessor((row) => displayAttack(row.damage, row.power), {
 		id: 'damage',
-		header: 'Урон',
+		header: 'Сила удара',
 		sortFn: 'basic',
 	}),
 	columnHelper.accessor('armor', {
@@ -65,7 +60,7 @@ export const heroesColumns = columnHelper.columns([
 		sortFn: 'basic',
 	}),
 	columnHelper.accessor('initiative', {
-		header: 'Инициатива',
+		header: 'Скорость хода',
 		sortFn: 'basic',
 	}),
 	columnHelper.accessor('accuracy', {
@@ -74,7 +69,7 @@ export const heroesColumns = columnHelper.columns([
 	}),
 	columnHelper.accessor((row) => classStartingPerks(row.code).map(perkName).join(', '), {
 		id: 'startingPerks',
-		header: 'Перки',
+		header: 'Особые навыки',
 		enableSorting: false,
 		cell: (info) => (
 			<Group gap={4} wrap="wrap">

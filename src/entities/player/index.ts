@@ -1,3 +1,4 @@
+export type { FavoriteHero } from './api/playersApi';
 export {
 	fetchAuthProviders,
 	fetchCurrentPlayer,
@@ -8,7 +9,6 @@ export {
 	updateMyProfile,
 	uploadMyAvatar,
 } from './api/playersApi';
-export type { FavoriteHero } from './api/playersApi';
 export {
 	$player,
 	$sessionChecked,

@@ -2,6 +2,7 @@ import { Stack, type StackProps, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import { ArtFade } from '../ArtFade';
+import { FiligreeDivider } from '../Filigree';
 import { SectionHeading } from '../SectionHeading';
 
 import classes from './PageFrame.module.css';
@@ -18,24 +19,27 @@ type PageFrameProps = {
 	title?: string;
 	lead?: string;
 	scene?: string;
-	/** AC-9: на узком экране убрать lead и сжать шапку (первая строка рейтинга в вьюпорте). */
+	/** Дополнительный слот действий или поднавигации в шапке страницы. */
+	actions?: ReactNode;
+	/** На узком экране убрать lead и сжать шапку (первая строка рейтинга в вьюпорте). */
 	compactOnMobile?: boolean;
 };
 
 /**
- * Каркас внутренних страниц: опциональная шапка со сценой + контент.
- * Горизонталь совпадает с хедером и подвалом (`--page-inline` / `--page-max`).
+ * Театральный каркас внутренних глав «Золото, Пергамент и Алая Печать» (Larian):
+ * широкоформатная сцена мира со светотенью факелов, книжный титул и филигранный рубеж.
  */
 export const PageFrame = ({
 	children,
 	width = 'wide',
-	gap = 'md',
+	gap = 'lg',
 	className,
 	veil = true,
 	eyebrow,
 	title,
 	lead,
 	scene,
+	actions,
 	compactOnMobile = false,
 }: PageFrameProps) => {
 	const rootClass = [
@@ -59,30 +63,32 @@ export const PageFrame = ({
 	return (
 		<div className={rootClass || undefined}>
 			{hasHeader ? (
-				<div className={classes.header}>
-					<div
-						className={[classes.headerGrid, scene ? classes.headerGridWithScene : null]
-							.filter(Boolean)
-							.join(' ')}
-					>
-						<Stack gap="sm">
-							<SectionHeading
-								title={title ?? ''}
-								eyebrow={eyebrow}
-								align="start"
-								order={1}
-							/>
-							{lead ? (
-								<Text c="var(--app-text-muted)" className={classes.lead}>
-									{lead}
-								</Text>
-							) : null}
-						</Stack>
-						{scene ? (
-							<ArtFade src={scene} mask="left" alt="" style={{ minHeight: 180, maxHeight: 280 }} />
-						) : null}
+				<header className={classes.headerWrap}>
+					{scene ? (
+						<div className={classes.sceneBackdrop} aria-hidden="true">
+							<ArtFade src={scene} mask="left" alt="" className={classes.sceneArt} />
+						</div>
+					) : null}
+					<div className={classes.candleVignette} aria-hidden="true" />
+					<div className={classes.header}>
+						<div className={classes.headerInner}>
+							<Stack gap="xs" className={classes.headerCopy}>
+								<SectionHeading
+									title={title ?? ''}
+									eyebrow={eyebrow}
+									align="start"
+									order={1}
+									withRule={false}
+								/>
+								{lead ? <Text className={classes.lead}>{lead}</Text> : null}
+							</Stack>
+							{actions ? <div className={classes.headerActions}>{actions}</div> : null}
+						</div>
 					</div>
-				</div>
+					<div className={classes.dividerRow} aria-hidden="true">
+						<FiligreeDivider />
+					</div>
+				</header>
 			) : null}
 			<div className={classes.body}>
 				<Stack gap={gap} className={[classes.stack, stackWidth].join(' ')}>

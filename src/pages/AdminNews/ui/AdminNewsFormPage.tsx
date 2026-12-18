@@ -1,6 +1,6 @@
 import { NativeSelect, Stack, Tabs, Text, Textarea, TextInput } from '@mantine/core';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useRef, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
 	createNews,
@@ -10,8 +10,8 @@ import {
 	updateNews,
 	uploadNewsImage,
 } from '@/entities/news';
-import { resolveStaticUrl } from '@/shared/lib/staticUrl';
 import { slugify } from '@/shared/lib/slugify';
+import { resolveStaticUrl } from '@/shared/lib/staticUrl';
 import { MarkdownBody } from '@/shared/ui/MarkdownBody';
 import { OrnateButton } from '@/shared/ui/OrnateButton';
 import { PageFrame } from '@/shared/ui/PageFrame';

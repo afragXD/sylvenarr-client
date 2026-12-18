@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 
 import classes from './OrnateFrame.module.css';
 
@@ -13,17 +13,8 @@ type OrnateFrameProps = {
 	as?: 'div' | 'section' | 'article';
 };
 
-const Corner = ({ className }: { className: string }) => (
-	// biome-ignore lint/a11y/noSvgWithoutTitle: decorative corner
-	<svg className={className} viewBox="0 0 14 14" fill="none" aria-hidden="true">
-		<path d="M1 13V4.5L4.5 1H13" stroke="currentColor" strokeWidth="1.2" />
-		<path d="M1 7H5M7 1V5" stroke="currentColor" strokeWidth="1" opacity="0.7" />
-		<circle cx="1.5" cy="1.5" r="1.2" fill="currentColor" />
-	</svg>
-);
-
 /**
- * Тёмная панель с латунной филигранью.
+ * Архитектурный обсидиановый монолит с живым спекулярным бликом и точёными засечками.
  */
 export const OrnateFrame = ({
 	children,
@@ -35,22 +26,24 @@ export const OrnateFrame = ({
 }: OrnateFrameProps) => {
 	const rootClass = [classes.root, classes[variant], className].filter(Boolean).join(' ');
 
+	const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+		const rect = event.currentTarget.getBoundingClientRect();
+		event.currentTarget.style.setProperty('--frame-x', `${event.clientX - rect.left}px`);
+		event.currentTarget.style.setProperty('--frame-y', `${event.clientY - rect.top}px`);
+	};
+
 	return (
-		<Tag className={rootClass}>
-			<Corner className={`${classes.corner} ${classes.tl}`} />
-			<Corner className={`${classes.corner} ${classes.tr}`} />
-			<Corner className={`${classes.corner} ${classes.bl}`} />
-			<Corner className={`${classes.corner} ${classes.br}`} />
+		<Tag className={rootClass} onPointerMove={handlePointerMove}>
+			<span className={classes.specular} aria-hidden />
+			<span className={`${classes.tick} ${classes.tl}`} aria-hidden />
+			<span className={`${classes.tick} ${classes.tr}`} aria-hidden />
+			<span className={`${classes.tick} ${classes.bl}`} aria-hidden />
+			<span className={`${classes.tick} ${classes.br}`} aria-hidden />
 			{variant === 'tabbed' && tabLabel ? <span className={classes.tab}>{tabLabel}</span> : null}
 			{variant === 'medallion' && medallion ? (
 				<span className={classes.medallionMark}>{medallion}</span>
 			) : null}
-			{children}
-			{/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative ornament */}
-			<svg className={classes.ornament} viewBox="0 0 48 8" fill="none" aria-hidden="true">
-				<path d="M0 4H18L24 1L30 4H48" stroke="currentColor" strokeWidth="1" />
-				<path d="M22 4L24 7L26 4L24 1L22 4Z" fill="currentColor" />
-			</svg>
+			<div className={classes.inner}>{children}</div>
 		</Tag>
 	);
 };

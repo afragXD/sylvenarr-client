@@ -1,8 +1,8 @@
 import type { RatingRow } from '@/entities/rating';
 import { START_PTS } from '@/shared/lib/stats';
 
-/** Одна линия разделителя 1500 (AC-4). */
-export const THRESHOLD_LINE_COLOR = '#CBB48C';
+/** Одна линия разделителя 1500 (Liquid Electrum). */
+export const THRESHOLD_LINE_COLOR = '#D6B46C';
 export const THRESHOLD_LINE_WIDTH = '1px';
 
 /**
@@ -39,9 +39,7 @@ export const pickVisibleObserveTarget = <T extends ObserveCandidate>(
 			continue;
 		}
 		const style =
-			typeof getComputedStyle === 'function'
-				? getComputedStyle(node as unknown as Element)
-				: null;
+			typeof getComputedStyle === 'function' ? getComputedStyle(node as unknown as Element) : null;
 		if (style && (style.display === 'none' || style.visibility === 'hidden')) {
 			continue;
 		}

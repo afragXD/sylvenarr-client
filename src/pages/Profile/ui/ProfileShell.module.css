@@ -1,3 +1,9 @@
+.commanderBadge {
+	padding: 0.42rem 0.85rem;
+	background: linear-gradient(180deg, #1d1713 0%, #130f0c 100%);
+	border: 1px solid rgba(200, 155, 75, 0.36);
+}
+
 .layout {
 	display: grid;
 	gap: 1.25rem;
@@ -10,73 +16,66 @@
 
 .sideNav {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.4rem;
+	padding: 0.42rem;
+	background: linear-gradient(180deg, #1d1713 0%, #130f0c 100%);
+	border: 1px solid rgba(200, 155, 75, 0.34);
+	box-shadow: inset 0 0 0 2px rgba(8, 7, 6, 0.85);
 }
 
 .link {
-	display: block;
-	padding: 0.65rem 0.85rem;
-	color: var(--app-text-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.62rem 0.85rem;
+	color: var(--text-sand, #c7b79c);
 	text-decoration: none;
-	text-align: center;
-	border: 1px solid var(--app-border);
-	background: color-mix(in srgb, var(--app-surface) 88%, #000);
-	font-size: 0.95rem;
-	line-height: 1.3;
+	font-size: 0.88rem;
+	font-weight: 500;
 	transition:
-		color 120ms ease,
-		border-color 120ms ease,
-		background 120ms ease;
+		color 150ms ease,
+		background-color 150ms ease,
+		border-color 150ms ease;
+	border: 1px solid transparent;
 }
 
 .link:hover {
-	color: var(--app-text);
-	border-color: color-mix(in srgb, var(--brass) 55%, var(--app-border));
+	color: var(--gold-bright, #f0d28a);
+	background: rgba(200, 155, 75, 0.08);
 }
 
 .linkActive {
-	color: var(--app-text);
-	border-color: color-mix(in srgb, var(--brass) 70%, var(--app-border));
-	background: color-mix(in srgb, var(--wine) 22%, var(--app-surface));
+	color: #fff6e0;
+	background: linear-gradient(180deg, #5d1418 0%, #340b0e 100%);
+	border-color: rgba(240, 210, 138, 0.52);
 }
 
 .main {
 	min-width: 0;
 }
 
-@media (min-width: 48em) {
+.mainInner {
+	padding: clamp(1.25rem, 2.5vw, 1.85rem);
+}
+
+@media (min-width: 52em) {
 	.layout {
-		grid-template-columns: 12.5rem minmax(0, 1fr);
-		gap: 2rem;
+		grid-template-columns: 14.5rem minmax(0, 1fr);
+		gap: 1.75rem;
 	}
 
 	.side {
 		position: sticky;
-		top: 1rem;
+		top: calc(76px + 1rem);
 	}
 
 	.sideNav {
 		grid-template-columns: 1fr;
-		gap: 0.35rem;
 	}
 
 	.link {
-		text-align: start;
-		border: none;
-		border-left: 2px solid transparent;
-		background: transparent;
-		padding: 0.45rem 0 0.45rem 0.85rem;
-	}
-
-	.link:hover {
-		background: transparent;
-		border-left-color: color-mix(in srgb, var(--brass) 45%, transparent);
-	}
-
-	.linkActive {
-		background: transparent;
-		border-left-color: var(--mantine-color-brand-4, var(--brass));
-		color: var(--app-text);
+		justify-content: flex-start;
 	}
 }

@@ -1,0 +1,487 @@
+.board {
+	margin: 0;
+	padding: clamp(1.25rem, 2.4vw, 1.85rem);
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.boardHeader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-bottom: 0.85rem;
+	border-bottom: 1px solid rgba(200, 155, 75, 0.24);
+}
+
+.boardLabel {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.92rem;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.boardHint {
+	font-size: 0.8rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.duelSides {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	gap: 0.9rem;
+	align-items: center;
+}
+
+.sideCol {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.sideHeadingAlly,
+.sideHeadingEnemy {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.sideHeadingAlly {
+	color: var(--gold-bright, #f0d28a);
+}
+
+.sideHeadingEnemy {
+	color: #e06c72;
+}
+
+.medalSlots {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.medalCard {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.5rem 0.65rem;
+	background: rgba(16, 13, 10, 0.86);
+	border: 1px solid rgba(200, 155, 75, 0.22);
+}
+
+.medalCard img {
+	width: 38px;
+	height: 38px;
+	object-fit: cover;
+	border: 1px solid rgba(200, 155, 75, 0.45);
+	flex-shrink: 0;
+}
+
+.medalCard strong {
+	display: block;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1rem;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.medalCard span {
+	display: block;
+	font-size: 0.75rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.medalCardGold {
+	background: linear-gradient(90deg, rgba(200, 155, 75, 0.2) 0%, rgba(22, 17, 13, 0.92) 100%);
+	border-color: var(--gold-bright, #f0d28a);
+}
+
+.medalCardEnemy {
+	border-color: rgba(196, 43, 50, 0.28);
+}
+
+.medalCardThreat {
+	background: linear-gradient(90deg, rgba(158, 31, 36, 0.28) 0%, rgba(22, 17, 13, 0.92) 100%);
+	border-color: rgba(214, 72, 78, 0.55);
+}
+
+.vsBadge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	color: var(--gold-bright, #f0d28a);
+	background: rgba(158, 31, 36, 0.35);
+	border: 1px solid rgba(240, 210, 138, 0.5);
+	transform: rotate(45deg);
+}
+
+.vsBadge svg {
+	transform: rotate(-45deg);
+}
+
+.choiceBar {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	padding-top: 0.85rem;
+	border-top: 1px solid rgba(200, 155, 75, 0.2);
+}
+
+.choiceButtons {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.5rem;
+}
+
+.choiceBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.42rem 0.6rem;
+	background: rgba(15, 12, 10, 0.85);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	color: var(--text-sand, #c7b79c);
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.92rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		background-color 160ms ease;
+}
+
+.choiceBtn img {
+	width: 26px;
+	height: 26px;
+	object-fit: cover;
+	border: 1px solid rgba(200, 155, 75, 0.4);
+}
+
+.choiceBtnActive {
+	background: rgba(158, 31, 36, 0.36);
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fff6e4;
+}
+
+.answerNote {
+	margin: 0;
+	font-size: 0.86rem;
+	line-height: 1.5;
+	color: var(--text-sand, #c7b79c);
+}
+
+/* ——— Stage II: Построение 2×3 ——— */
+
+.toggleRow {
+	display: inline-flex;
+	gap: 0.4rem;
+}
+
+.modeBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.38rem 0.72rem;
+	background: rgba(16, 13, 10, 0.85);
+	border: 1px solid rgba(200, 155, 75, 0.28);
+	color: var(--text-sand, #c7b79c);
+	font-family: var(--font-sans, sans-serif);
+	font-size: 0.78rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		background-color 160ms ease,
+		color 160ms ease;
+}
+
+.modeBtnActive {
+	background: linear-gradient(180deg, #9e1f24 0%, #631115 100%);
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fff7e6;
+}
+
+.formationArena {
+	display: flex;
+	flex-direction: column;
+	gap: 0.8rem;
+}
+
+.rowBox {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 0.8rem;
+	background: rgba(14, 11, 9, 0.76);
+	border: 1px solid rgba(200, 155, 75, 0.2);
+}
+
+.rowTitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.84rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	color: var(--gold-brass, #c89b4b);
+}
+
+.cellsGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.6rem;
+}
+
+.unitCell {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.55rem 0.7rem;
+	background: rgba(24, 19, 15, 0.88);
+	border: 1px solid rgba(200, 155, 75, 0.22);
+	transition:
+		border-color 200ms ease,
+		opacity 200ms ease;
+}
+
+.unitCell img {
+	width: 40px;
+	height: 40px;
+	object-fit: cover;
+	border: 1px solid rgba(200, 155, 75, 0.45);
+}
+
+.unitCell strong {
+	display: block;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1rem;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.unitCell span {
+	display: block;
+	font-size: 0.76rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+.unitCellTarget {
+	border-color: rgba(240, 210, 138, 0.52);
+}
+
+.unitCellProtected {
+	opacity: 0.56;
+	border-style: dashed;
+}
+
+.unitCellVulnerable {
+	border-color: #e05259;
+	background: linear-gradient(90deg, rgba(158, 31, 36, 0.34) 0%, rgba(24, 19, 15, 0.92) 100%);
+}
+
+.unitCellVulnerable span {
+	color: #f6b8bc;
+}
+
+.shieldLine {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.42rem 0.8rem;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(200, 155, 75, 0.18) 50%,
+		transparent 100%
+	);
+	border-block: 1px solid rgba(200, 155, 75, 0.32);
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.86rem;
+	font-weight: 600;
+	color: var(--gold-bright, #f0d28a);
+	text-align: center;
+}
+
+/* ——— Stage III: Очередь ходов, прогноз и артефакты ——— */
+
+.queueTrack {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.55rem;
+}
+
+.queueMedal {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	padding: 0.55rem 0.65rem;
+	background: rgba(16, 13, 10, 0.88);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+}
+
+.queueMedal img {
+	width: 36px;
+	height: 36px;
+	object-fit: cover;
+	border: 1px solid rgba(200, 155, 75, 0.45);
+}
+
+.queueMedal strong {
+	display: block;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.92rem;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.queueMedal span {
+	font-size: 0.74rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.queueAlly {
+	border-color: var(--gold-bright, #f0d28a);
+	background: linear-gradient(180deg, rgba(200, 155, 75, 0.2) 0%, rgba(16, 13, 10, 0.92) 100%);
+}
+
+.queueEnemy {
+	border-color: rgba(196, 43, 50, 0.34);
+}
+
+.queueMedal .queueOrder {
+	position: absolute;
+	top: -7px;
+	left: 8px;
+	padding: 0 0.35rem;
+	background: #14100d;
+	border: 1px solid rgba(200, 155, 75, 0.45);
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.forecastPanel {
+	padding: 0.85rem 1rem;
+	background: linear-gradient(90deg, rgba(158, 31, 36, 0.22) 0%, rgba(20, 16, 13, 0.9) 100%);
+	border: 1px solid rgba(200, 155, 75, 0.3);
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.forecastNumbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+}
+
+.forecastNumbers span {
+	display: block;
+	font-size: 0.75rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+.forecastNumbers strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.35rem;
+	font-weight: 700;
+	color: var(--gold-bright, #f0d28a);
+	font-variant-numeric: tabular-nums;
+}
+
+.forecastHint {
+	margin: 0;
+	font-size: 0.83rem;
+	line-height: 1.48;
+	color: var(--text-sand, #c7b79c);
+}
+
+.relicStrip {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding-top: 0.65rem;
+	border-top: 1px solid rgba(200, 155, 75, 0.2);
+}
+
+.relicStripTitle {
+	font-size: 0.78rem;
+	color: var(--text-ash, #8d7e68);
+}
+
+.relicRow {
+	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+}
+
+.relicSockets {
+	display: flex;
+	gap: 0.45rem;
+	flex-shrink: 0;
+}
+
+.relicSocket {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.3rem;
+	background: rgba(14, 11, 9, 0.92);
+	border: 1px solid rgba(200, 155, 75, 0.28);
+	cursor: pointer;
+	transition:
+		border-color 160ms ease,
+		transform 160ms ease;
+}
+
+.relicSocketActive {
+	border-color: var(--gold-bright, #f0d28a);
+	box-shadow: 0 0 14px rgba(240, 210, 138, 0.28);
+	transform: translateY(-1px);
+}
+
+.relicDesc {
+	display: flex;
+	flex-direction: column;
+	gap: 0.12rem;
+}
+
+.relicDesc strong {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1rem;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.relicDesc span {
+	font-size: 0.8rem;
+	color: var(--text-sand, #c7b79c);
+}
+
+@media (max-width: 44em) {
+	.duelSides {
+		grid-template-columns: 1fr;
+	}
+
+	.vsBadge {
+		margin-inline: auto;
+	}
+
+	.choiceButtons,
+	.cellsGrid,
+	.queueTrack {
+		grid-template-columns: 1fr;
+	}
+
+	.relicRow {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}

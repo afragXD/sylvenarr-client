@@ -24,7 +24,10 @@ export function unitHasItemPerk(perks: readonly string[] | undefined, category: 
 }
 
 /** Есть ли у кого-то из списка юнитов перк категории предмета. */
-export function teamHasItemPerk(units: readonly { perks?: readonly string[] }[], category: number): boolean {
+export function teamHasItemPerk(
+	units: readonly { perks?: readonly string[] }[],
+	category: number,
+): boolean {
 	const need = requiredPerkForCategory(category);
 	if (!need) {
 		return true;

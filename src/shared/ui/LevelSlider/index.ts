@@ -1,7 +1,7 @@
 export {
-	LEVEL_SLIDER_DEFAULTS,
-	LevelSlider,
 	buildLevelMarks,
+	LEVEL_SLIDER_DEFAULTS,
 	type LevelMark,
+	LevelSlider,
 	type LevelSliderProps,
 } from './LevelSlider';

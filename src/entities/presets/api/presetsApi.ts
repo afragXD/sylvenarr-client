@@ -1,10 +1,6 @@
 import { apiFetchJson } from '@/shared/api/http';
 
-import type {
-	SquadPreset,
-	SquadPresetListScope,
-	SquadPresetWritePayload,
-} from '../model/types';
+import type { SquadPreset, SquadPresetListScope, SquadPresetWritePayload } from '../model/types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;

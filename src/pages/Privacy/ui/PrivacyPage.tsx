@@ -2,6 +2,7 @@ import { Anchor, Box, List, Stack, Table, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import { APP_TITLE, CONTACT_EMAIL, SITE_URL } from '@/shared/constants';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { PageFrame } from '@/shared/ui/PageFrame';
 
 const REVISION_DATE = '16 октября 2026 года';
@@ -51,6 +52,7 @@ export const PrivacyPage = () => {
 			eyebrow="Документы"
 			title="Политика конфиденциальности"
 			lead={`Как ${APP_TITLE} (${siteHost}) обрабатывает данные и cookie. Редакция от ${REVISION_DATE}.`}
+			scene={getSceneUrl('larian-grimoire.webp')}
 		>
 			<Section index={1} title="Общие положения">
 				<Text>

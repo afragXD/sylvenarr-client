@@ -3,9 +3,8 @@ import type { BattleEffectBrief, ResistBrief } from '@/entities/match';
 
 import { formatEffectRounds, getEffectMeta, MAX_VISIBLE_EFFECTS } from '../model/effectMeta';
 import { describeResist, formatWardCharges, listWards } from '../model/resistMeta';
-
-import { WardIcon } from './DamageSourceIcon';
 import styles from './BattlePanel.module.css';
+import { WardIcon } from './DamageSourceIcon';
 import inspectStyles from './UnitInspectModal.module.css';
 
 type UnitEffectsProps = {
@@ -29,7 +28,11 @@ export const UnitEffects = ({ effects, resists, variant = 'compact' }: UnitEffec
 		return (
 			<div className={inspectStyles.effectsInline}>
 				{wards.map((ward) => (
-					<div key={`ward-${ward.source}`} className={inspectStyles.effectInlineRow} data-kind="buff">
+					<div
+						key={`ward-${ward.source}`}
+						className={inspectStyles.effectInlineRow}
+						data-kind="buff"
+					>
 						<span className={styles.effectTag} data-kind="buff" aria-hidden>
 							<WardIcon source={ward.source} size={14} />
 							<span className={styles.effectRounds}>{ward.wardCharges}</span>

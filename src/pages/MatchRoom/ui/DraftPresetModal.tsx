@@ -51,7 +51,9 @@ export const DraftPresetModal = ({
 			})
 			.catch((err: unknown) => {
 				if (alive) {
-					setError(err instanceof ApiError ? err.message : 'Не удалось загрузить пресеты');
+					setError(
+						err instanceof ApiError ? err.message : 'Не удалось загрузить сохранённые отряды',
+					);
 				}
 			})
 			.finally(() => {
@@ -71,7 +73,7 @@ export const DraftPresetModal = ({
 	const list = (items: SquadPreset[]) =>
 		items.length === 0 ? (
 			<Text size="sm" c="var(--app-text-muted)">
-				Нет пресетов на {teamSize}
+				Нет сохранённых отрядов на {teamSize} клеток
 			</Text>
 		) : (
 			<Stack gap="xs">
@@ -116,7 +118,7 @@ export const DraftPresetModal = ({
 		<Modal
 			opened={opened}
 			onClose={onClose}
-			title="Пресет отряда"
+			title="Готовый состав отряда"
 			size="md"
 			radius={0}
 			closeOnClickOutside={!busy}
@@ -124,8 +126,8 @@ export const DraftPresetModal = ({
 		>
 			<Stack gap="lg">
 				<Text size="sm" c="var(--app-text-muted)">
-					Состав сопернику не покажется, пока не начнётся бой. Пресет можно взять только с пустым
-					отрядом.
+					Соперник не увидит ваш выбор до начала боя. Готовый отряд можно применить только пока вы
+					ещё не выбрали ни одного героя.
 				</Text>
 				{error ? (
 					<Text c="red" role="alert">
@@ -145,8 +147,8 @@ export const DraftPresetModal = ({
 						radius={0}
 					>
 						<Tabs.List>
-							<Tabs.Tab value="personal">Личные</Tabs.Tab>
-							<Tabs.Tab value="global">Глобальные</Tabs.Tab>
+							<Tabs.Tab value="personal">Мои отряды</Tabs.Tab>
+							<Tabs.Tab value="global">Готовые составы</Tabs.Tab>
 						</Tabs.List>
 						<Tabs.Panel value="personal" pt="sm">
 							{list(mine)}

@@ -3,18 +3,20 @@
 	align-items: baseline;
 	gap: 0.35rem;
 	margin-left: 0.5rem;
+	font-family: var(--font-mono, monospace);
 	font-variant-numeric: tabular-nums;
-	color: #e9c08f;
+	color: var(--electrum-bright, #f2d99b);
 	font-weight: 600;
 }
 
 .amount::before {
 	content: "";
 	display: inline-block;
-	width: 0.55em;
-	height: 0.55em;
-	margin-right: 0.3em;
-	background: #e9c08f;
+	width: 0.5em;
+	height: 0.5em;
+	margin-right: 0.35em;
+	transform: rotate(45deg);
+	background: var(--electrum, #d6b46c);
 	vertical-align: 0.05em;
 }
 
@@ -26,11 +28,11 @@
 }
 
 .deltaUp {
-	color: #84a36c;
+	color: var(--verdant-sigil, #4cc38a);
 }
 
 .deltaDown {
-	color: #e87a6e;
+	color: var(--crimson-vow, #e04f5f);
 }
 
 @keyframes walletFlash {

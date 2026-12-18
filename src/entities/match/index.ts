@@ -10,24 +10,24 @@ export {
 	fetchMatchById,
 	fetchMyMatchDetail,
 	fetchMyMatches,
-	peekMyMatchesCache,
 	joinMatch,
 	moveDraftPick,
 	offerDraw,
+	peekMyMatchesCache,
 	surrenderMatch,
 } from './api/matchesApi';
 export { loadLobbyRulesPrefs, saveLobbyRulesPrefs } from './model/lobbyRulesPrefs';
 export type { HeroDupesMode, RulesPresetId } from './model/matchRules';
 export {
-	DEFAULT_MATCH_RULES,
-	MATCH_RULES_LIMITS,
-	RULES_PRESETS,
 	applyPreset,
+	DEFAULT_MATCH_RULES,
 	detectPreset,
 	formatRulesPlain,
 	formatRulesSummary,
 	healthBonusToPercent,
 	healthPercentToBonus,
+	MATCH_RULES_LIMITS,
+	RULES_PRESETS,
 	validateMatchRules,
 } from './model/matchRules';
 export type {
@@ -43,9 +43,7 @@ export type {
 	FairShopEntry,
 	FairSummary,
 	InventoryStack,
-	ResistBrief,
 	Match,
-	MatchMyRating,
 	MatchDraftEntry,
 	MatchDraftPick,
 	MatchDraftPickSource,
@@ -54,12 +52,14 @@ export type {
 	MatchHistoryItem,
 	MatchHistoryTeam,
 	MatchHistoryUnit,
+	MatchMyRating,
 	MatchPlayerBrief,
 	MatchRules,
 	MatchStatus,
 	PendingPrompt,
 	PerkOffer,
 	PerkOfferOption,
+	ResistBrief,
 	TurnOrderEntry,
 	TurnOrderPhase,
 } from './model/types';

@@ -19,17 +19,12 @@ export const PortraitHpCurtain = ({
 	children,
 	className,
 }: PortraitHpCurtainProps) => {
-	const missing =
-		maxHp > 0 ? Math.max(0, Math.min(1, 1 - health / maxHp)) : 0;
+	const missing = maxHp > 0 ? Math.max(0, Math.min(1, 1 - health / maxHp)) : 0;
 
 	return (
 		<span className={[styles.frame, className].filter(Boolean).join(' ')}>
 			{children}
-			<span
-				className={styles.fill}
-				style={{ height: `${missing * 100}%` }}
-				aria-hidden
-			/>
+			<span className={styles.fill} style={{ height: `${missing * 100}%` }} aria-hidden />
 		</span>
 	);
 };

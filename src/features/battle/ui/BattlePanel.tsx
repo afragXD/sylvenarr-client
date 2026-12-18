@@ -44,14 +44,14 @@ import { UnitInspectModal } from './UnitInspectModal';
 
 const ABILITY_TOOLTIP_STYLES = {
 	tooltip: {
-		background: '#1A130E',
-		color: '#E8DFD0',
-		fontSize: 14,
-		lineHeight: 1.35,
-		padding: '0.55rem 0.7rem',
-		border: '1px solid color-mix(in srgb, #E9C08F 35%, #5E4A33)',
-		borderRadius: 0,
-		boxShadow: 'none',
+		background: '#0E121C',
+		color: '#EDEAE4',
+		fontSize: 13.5,
+		lineHeight: 1.42,
+		padding: '0.6rem 0.78rem',
+		border: '1px solid rgba(214, 180, 108, 0.3)',
+		borderRadius: 5,
+		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
 	},
 } as const;
 
@@ -666,7 +666,9 @@ export const BattlePanel = ({
 				)}
 				<p className={styles.rowLegend}>П — передний ряд, З — задний</p>
 				<div className={styles.board}>
-					<div className={`${styles.field}${phase === 'fair' ? ` ${battleFairStyles.dimmed}` : ''}`}>
+					<div
+						className={`${styles.field}${phase === 'fair' ? ` ${battleFairStyles.dimmed}` : ''}`}
+					>
 						<TeamSide
 							title={
 								<PlayerIdentity
@@ -1035,13 +1037,13 @@ export const BattlePanel = ({
 						Отмена
 					</Button>
 					<Button
-						radius={0}
+						radius="xs"
 						loading={busy}
 						styles={{
 							root: {
-								background: 'var(--enemy, #D9574A)',
-								color: '#17110C',
-								border: '1px solid color-mix(in srgb, var(--enemy, #D9574A) 70%, #000)',
+								background: 'var(--crimson-vow, #E04F5F)',
+								color: '#07080C',
+								border: '1px solid rgba(224, 79, 95, 0.7)',
 							},
 						}}
 						onClick={() => {
@@ -1281,7 +1283,10 @@ const RowColumn = ({
 									</div>
 								</div>
 								{(unit.perks?.length ?? 0) > 0 ? (
-									<div className={styles.unitPerks} title={(unit.perks ?? []).map(perkName).join(', ')}>
+									<div
+										className={styles.unitPerks}
+										title={(unit.perks ?? []).map(perkName).join(', ')}
+									>
 										{(unit.perks ?? []).map((id) => (
 											<span key={id} className={styles.unitPerkChip}>
 												<PerkGlyph perkId={id} size={18} />

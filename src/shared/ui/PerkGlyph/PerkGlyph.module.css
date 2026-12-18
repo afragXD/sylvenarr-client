@@ -3,24 +3,26 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	border: 1px solid color-mix(in srgb, var(--app-text) 28%, transparent);
-	background: color-mix(in srgb, var(--app-text) 6%, transparent);
-	color: color-mix(in srgb, var(--app-text) 72%, transparent);
-	font-weight: 650;
+	border-radius: 2px;
+	border: 1px solid rgba(200, 155, 75, 0.32);
+	background: #1b1612;
+	color: var(--text-sand, #c7b79c);
+	font-family: var(--font-display, serif);
+	font-weight: 700;
 	line-height: 1;
 	flex-shrink: 0;
 }
 
-.glyph[data-kind='item'] {
-	border-color: color-mix(in srgb, #cbb48c 55%, var(--app-border));
-	background: color-mix(in srgb, #cbb48c 10%, transparent);
-	color: #cbb48c;
+.glyph[data-kind="item"] {
+	border-color: rgba(240, 210, 138, 0.55);
+	background: rgba(200, 155, 75, 0.15);
+	color: var(--gold-bright, #f0d28a);
 }
 
-.glyph[data-kind='other'] {
-	border-color: color-mix(in srgb, #8fa8c4 55%, var(--app-border));
-	background: color-mix(in srgb, #8fa8c4 10%, transparent);
-	color: #8fa8c4;
+.glyph[data-kind="other"] {
+	border-color: rgba(141, 107, 184, 0.5);
+	background: rgba(141, 107, 184, 0.15);
+	color: #d6c0f4;
 }
 
 .mark {

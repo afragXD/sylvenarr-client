@@ -10,7 +10,7 @@ export const Route = createFileRoute('/news/$slug')({
 		return {
 			meta: seo({
 				title: 'Новость',
-				description: 'Запись хроники разработки Sylvenarr.',
+				description: 'Статья Вестника Сильвенарра: новости и обновления игры.',
 				url,
 				type: 'article',
 			}),

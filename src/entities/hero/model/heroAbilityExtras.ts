@@ -38,8 +38,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		},
 	},
 	OrcKing: {
-		passiveMechanics:
-			'В начале хода: если удача < −10 — случайный враг −(L−1) удачи.',
+		passiveMechanics: 'В начале хода: если удача < −10 — случайный враг −(L−1) удачи.',
 		slots: {
 			1: { mechanics: 'Урон ×1.1×ярость; игнор брони 25%.', tags: ['attack'] },
 			2: {
@@ -47,18 +46,15 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['summon'],
 			},
 			3: {
-				mechanics:
-					'×0.75; игнор брони 50%; шанс сдвига ряда; шанс «Обездвиженный» · 2 р.',
+				mechanics: '×0.75; игнор брони 50%; шанс сдвига ряда; шанс «Обездвиженный» · 2 р.',
 				tags: ['attack', 'debuff'],
 			},
 			4: {
-				mechanics:
-					'Два топора ×0.5; при попадании шанс «Головокружение» · 2 р.; −1…5 удачи.',
+				mechanics: 'Два топора ×0.5; при попадании шанс «Головокружение» · 2 р.; −1…5 удачи.',
 				tags: ['attack', 'debuff'],
 			},
 			5: {
-				mechanics:
-					'«Радость» своему ряду · 2 р.; +броня себе; −0.06 накопленной ярости.',
+				mechanics: '«Радость» своему ряду · 2 р.; +броня себе; −0.06 накопленной ярости.',
 				tags: ['buff'],
 			},
 		},
@@ -74,13 +70,11 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['summon'],
 			},
 			3: {
-				mechanics:
-					'Саммону: усиление; союзнику: «Пьющий жизни» · 1 р.',
+				mechanics: 'Саммону: усиление; союзнику: «Пьющий жизни» · 1 р.',
 				tags: ['buff', 'heal'],
 			},
 			4: {
-				mechanics:
-					'2 МР: шанс Разум 80%: «Ужас» · 2 р. (−мораль каждый ход) и снять контрудар.',
+				mechanics: '2 МР: шанс Разум 80%: «Ужас» · 2 р. (−мораль каждый ход) и снять контрудар.',
 				tags: ['debuff'],
 			},
 			5: {
@@ -126,8 +120,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['buff'],
 			},
 			3: {
-				mechanics:
-					'Тетрадь: шанс → 1 ОЗ (+удача); провал — себе «Головокружение» · 3 р.',
+				mechanics: 'Тетрадь: шанс → 1 ОЗ (+удача); провал — себе «Головокружение» · 3 р.',
 				tags: ['attack', 'debuff'],
 			},
 			4: {
@@ -143,33 +136,29 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Paladin: {
 		slots: {
 			1: { mechanics: 'Всегда 2 удара ×1.05.', tags: ['attack'] },
-		2: {
-			mechanics:
-				'Ульта (−1): «Огненное оружие» · min(3, 2+⌊L/5⌋) р. и вард от Огня (1 заряд).',
-			tags: ['buff'],
-		},
+			2: {
+				mechanics: 'Ульта (−1): «Огненное оружие» · min(3, 2+⌊L/5⌋) р. и вард от Огня (1 заряд).',
+				tags: ['buff'],
+			},
 			3: {
-				mechanics:
-					'2 МР, КД 3: ×1.1; игнор 15%; Chance(100, HOLY, LOWERING) → украсть 1+⌊L/5⌋ ур.',
+				mechanics: '2 МР, КД 3: ×1.1; игнор 15%; Chance(100, HOLY, LOWERING) → украсть 1+⌊L/5⌋ ур.',
 				tags: ['attack', 'debuff'],
 			},
 			4: {
-				mechanics:
-					'Рывок на фронт; «Ускорение» · 2 р.; ×1.25 против нежити и демонов.',
+				mechanics: 'Рывок на фронт; «Ускорение» · 2 р.; ×1.25 против нежити и демонов.',
 				tags: ['attack', 'buff'],
 			},
-		5: {
-			mechanics:
-				'3 МР: себе «Регенерация» + сопротивление оглушению 50% · 3 р.; смена ряда; лечение.',
-			tags: ['heal', 'buff'],
-		},
+			5: {
+				mechanics:
+					'3 МР: себе «Регенерация» + сопротивление оглушению 50% · 3 р.; смена ряда; лечение.',
+				tags: ['heal', 'buff'],
+			},
 		},
 	},
 	Abbess: {
 		slots: {
 			1: {
-				mechanics:
-					'3 МР: урон; шанс «Замедление»; шанс запрета воскрешения.',
+				mechanics: '3 МР: урон; шанс «Замедление»; шанс запрета воскрешения.',
 				tags: ['attack', 'debuff'],
 			},
 			2: {
@@ -204,8 +193,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'heal'],
 			},
 			3: {
-				mechanics:
-					'«Метка» + «Смертный приговор» · 2 р. (−броня на время, возврат при спадении).',
+				mechanics: '«Метка» + «Смертный приговор» · 2 р. (−броня на время, возврат при спадении).',
 				tags: ['debuff'],
 			},
 			4: {
@@ -225,8 +213,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 			'При защите: «Контрудар» · 2 р. При усилении отряда: лечение 10–(15+L). Каждые 5 р.: +16 брони, +10 силы.',
 		slots: {
 			1: {
-				mechanics:
-					'Удар булавой ×1; если у цели < 33% max ОЗ — +(14+L) пп шанса крита.',
+				mechanics: 'Удар булавой ×1; если у цели < 33% max ОЗ — +(14+L) пп шанса крита.',
 				tags: ['attack'],
 			},
 			2: {
@@ -254,8 +241,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack'],
 			},
 			2: {
-				mechanics:
-					'Ряд цели ×0.5; шанс «Неудача» / «Замедление» · 2 р.',
+				mechanics: 'Ряд цели ×0.5; шанс «Неудача» / «Замедление» · 2 р.',
 				tags: ['attack', 'aoe', 'debuff'],
 			},
 			3: {
@@ -293,8 +279,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['debuff', 'aoe'],
 			},
 			5: {
-				mechanics:
-					'Зов лун: не тратит ход, КД 4; +1 вард от оружия (кумулятивно, кап 2).',
+				mechanics: 'Зов лун: не тратит ход, КД 4; +1 вард от оружия (кумулятивно, кап 2).',
 				tags: ['buff'],
 			},
 		},
@@ -302,13 +287,11 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Herbalist: {
 		slots: {
 			1: {
-				mechanics:
-					'Союзнику «Сила» +(min(50+5L, 95)% атаки) · (1+⌊L/9⌋) р.',
+				mechanics: 'Союзнику «Сила» +(min(50+5L, 95)% атаки) · (1+⌊L/9⌋) р.',
 				tags: ['buff'],
 			},
 			2: {
-				mechanics:
-					'1 МР: ряду «Сила» (+25%) + «Повышение точности» · 1 р.',
+				mechanics: '1 МР: ряду «Сила» (+25%) + «Повышение точности» · 1 р.',
 				tags: ['buff', 'aoe'],
 			},
 			3: {
@@ -330,7 +313,10 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Patriarch: {
 		slots: {
 			1: { mechanics: '2 МР: урон колонне.', tags: ['attack', 'aoe'] },
-			2: { mechanics: '3 МР: лечение 2L+4×ур. цели+randint(round(сила×0.5), round(сила×0.6)).', tags: ['heal'] },
+			2: {
+				mechanics: '3 МР: лечение 2L+4×ур. цели+randint(round(сила×0.5), round(сила×0.6)).',
+				tags: ['heal'],
+			},
 			3: { mechanics: '5 МР: воскрешение с кладбища.', tags: ['heal', 'summon'] },
 			4: { mechanics: '«Святилище» союзнику (ульта).', tags: ['buff'] },
 			5: {
@@ -374,8 +360,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['summon'],
 			},
 			3: {
-				mechanics:
-					'2 МР, КД 2: шанс 80+L% (разум) — цель бьёт союзника с min(ОЗ−ур.).',
+				mechanics: '2 МР, КД 2: шанс 80+L% (разум) — цель бьёт союзника с min(ОЗ−ур.).',
 				tags: ['debuff', 'attack'],
 			},
 			4: {
@@ -401,8 +386,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack'],
 			},
 			3: {
-				mechanics:
-					'Бутылка (−1): «Поджог» (80+L)% фронту врага · 2 р.; шанс 35+L% отступить.',
+				mechanics: 'Бутылка (−1): «Поджог» (80+L)% фронту врага · 2 р.; шанс 35+L% отступить.',
 				tags: ['debuff', 'aoe'],
 			},
 			4: {
@@ -417,8 +401,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		},
 	},
 	Specter: {
-		passiveMechanics:
-			'В начале хода: −(1+⌊L/7⌋) МР у каждого врага с силой магии > урона.',
+		passiveMechanics: 'В начале хода: −(1+⌊L/7⌋) МР у каждого врага с силой магии > урона.',
 		slots: {
 			1: {
 				mechanics:
@@ -426,8 +409,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'debuff'],
 			},
 			2: {
-				mechanics:
-					'КД 2: союзнику вард Оружия (=1); −7 морали; −17 точности · 2 р.',
+				mechanics: 'КД 2: союзнику вард Оружия (=1); −7 морали; −17 точности · 2 р.',
 				tags: ['buff', 'debuff'],
 			},
 			3: {
@@ -448,13 +430,11 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Detective: {
 		slots: {
 			1: {
-				mechanics:
-					'Рапира ×1.1; игнор брони 25%; под «Невидимостью» бьёт как дальник.',
+				mechanics: 'Рапира ×1.1; игнор брони 25%; под «Невидимостью» бьёт как дальник.',
 				tags: ['attack'],
 			},
 			2: {
-				mechanics:
-					'Ульта (−1): цель → ряд; «Отравление» · 2 р. со шансом 50+2L%.',
+				mechanics: 'Ульта (−1): цель → ряд; «Отравление» · 2 р. со шансом 50+2L%.',
 				tags: ['debuff', 'aoe'],
 			},
 			3: {
@@ -462,8 +442,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['buff'],
 			},
 			4: {
-				mechanics:
-					'Выпад с заднего ряда + смена ряда; себе «Контрудар» · 2+⌊L/6⌋ р.',
+				mechanics: 'Выпад с заднего ряда + смена ряда; себе «Контрудар» · 2+⌊L/6⌋ р.',
 				tags: ['attack', 'buff'],
 			},
 			5: {
@@ -502,8 +481,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		},
 	},
 	GoldGolem: {
-		passiveMechanics:
-			'50%: вард от понижения уровня случайному союзнику (не себе) в начале хода.',
+		passiveMechanics: '50%: вард от понижения уровня случайному союзнику (не себе) в начале хода.',
 		slots: {
 			1: {
 				mechanics: '×0.9, игнор брони 20%; шанс «Оглушение» 20+L%.',
@@ -536,7 +514,10 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				mechanics: '70+2L%: «Головокружение» · 2 р.',
 				tags: ['debuff'],
 			},
-			3: { mechanics: 'Гарант-криты союзнику: +1+⌊L/6⌋, кап 2. При 2 слот недоступен.', tags: ['buff'] },
+			3: {
+				mechanics: 'Гарант-криты союзнику: +1+⌊L/6⌋, кап 2. При 2 слот недоступен.',
+				tags: ['buff'],
+			},
 			4: {
 				mechanics: '«Отравление» · 2 р.; −1 заряд торпеды.',
 				tags: ['debuff'],
@@ -548,17 +529,14 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		},
 	},
 	EvilTree: {
-		passiveMechanics:
-			'В начале хода: «Укрепление ряда» +2+⌊L/5⌋ брони ряду · 1 р.',
+		passiveMechanics: 'В начале хода: «Укрепление ряда» +2+⌊L/5⌋ брони ряду · 1 р.',
 		slots: {
 			1: {
-				mechanics:
-					'«Повышение точности» + «Удача» союзнику (длительность от L).',
+				mechanics: '«Повышение точности» + «Удача» союзнику (длительность от L).',
 				tags: ['buff'],
 			},
 			2: {
-				mechanics:
-					'Магия земли, игнор 40% брони; хил ряду + бонус слабейшему; «Замедление».',
+				mechanics: 'Магия земли, игнор 40% брони; хил ряду + бонус слабейшему; «Замедление».',
 				tags: ['attack', 'heal', 'aoe', 'debuff'],
 			},
 			3: {
@@ -566,8 +544,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['debuff'],
 			},
 			4: {
-				mechanics:
-					'3 МР: урок на 3+⌊L/4⌋ р. — повышение точности / сила / крит / броня.',
+				mechanics: '3 МР: урок на 3+⌊L/4⌋ р. — повышение точности / сила / крит / броня.',
 				tags: ['buff'],
 			},
 			5: {
@@ -579,8 +556,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Mermaid: {
 		slots: {
 			1: {
-				mechanics:
-					'2 МР: лечение 2L+round(сила×(1+0.5×(1−оз/max))). Без точности.',
+				mechanics: '2 МР: лечение 2L+round(сила×(1+0.5×(1−оз/max))). Без точности.',
 				tags: ['heal'],
 			},
 			2: {
@@ -607,23 +583,19 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		passiveMechanics: 'В начале хода: лечение max ОЗ / 6.',
 		slots: {
 			1: {
-				mechanics:
-					'Магия всем врагам ×(1+(1−%оз)×0.36); «Отравление» 70+L%.',
+				mechanics: 'Магия всем врагам ×(1+(1−%оз)×0.36); «Отравление» 70+L%.',
 				tags: ['attack', 'aoe', 'debuff'],
 			},
 			2: {
-				mechanics:
-					'Перемешивание колонн; ряду: «Неудача» + 85% «Слабость».',
+				mechanics: 'Перемешивание колонн; ряду: «Неудача» + 85% «Слабость».',
 				tags: ['debuff', 'aoe'],
 			},
 			3: {
-				mechanics:
-					'КД 4 — «Молитва нежити»: всей нежити отряда (включая себя) +(1+⌊L/6⌋) ур.',
+				mechanics: 'КД 4 — «Молитва нежити»: всей нежити отряда (включая себя) +(1+⌊L/6⌋) ур.',
 				tags: ['buff', 'aoe'],
 			},
 			4: {
-				mechanics:
-					'Высшая некромантия: до 2 целей с кладбища; вторую можно пропустить.',
+				mechanics: 'Высшая некромантия: до 2 целей с кладбища; вторую можно пропустить.',
 				tags: ['summon', 'heal'],
 			},
 			5: {
@@ -691,8 +663,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 			'Старт ATK 36; +0.04 AP/ур. Один раз: +2+L атаки навсегда случайному воину (атака > силы магии).',
 		slots: {
 			1: {
-				mechanics:
-					'Дальний урон снарядами с AP; игнорирует «Под охраной». Убийство — заряд.',
+				mechanics: 'Дальний урон снарядами с AP; игнорирует «Под охраной». Убийство — заряд.',
 				tags: ['attack'],
 			},
 			2: {
@@ -704,7 +675,8 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'debuff'],
 			},
 			4: {
-				mechanics: '2 МР, КД 3, без заряда: лечение отряда ⌊сила/2⌋+2×ур.; «Каменная плоть» +15+2L ряду · 2 р.',
+				mechanics:
+					'2 МР, КД 3, без заряда: лечение отряда ⌊сила/2⌋+2×ур.; «Каменная плоть» +15+2L ряду · 2 р.',
 				tags: ['heal', 'buff', 'aoe'],
 			},
 			5: {
@@ -715,7 +687,8 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 		},
 	},
 	Incub: {
-		passiveMechanics: 'В начале хода: 60+L% снизить мораль на 5+⌊L/2⌋ врагу с самой низкой моралью.',
+		passiveMechanics:
+			'В начале хода: 60+L% снизить мораль на 5+⌊L/2⌋ врагу с самой низкой моралью.',
 		slots: {
 			1: {
 				mechanics:
@@ -770,8 +743,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'debuff'],
 			},
 			2: {
-				mechanics:
-					'Заряд (−1), фронт: урон смертью; −(10+L) точности и −(10+2L) уклонения · 2 р.',
+				mechanics: 'Заряд (−1), фронт: урон смертью; −(10+L) точности и −(10+2L) уклонения · 2 р.',
 				tags: ['attack', 'debuff'],
 			},
 			3: {

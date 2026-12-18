@@ -37,7 +37,10 @@ export const WardIcon = ({ source, size = 14, strokeWidth = 2, className }: Ward
 	const Element = getDamageSourceIcon(source);
 	const inner = Math.max(6, Math.round(size * 0.5));
 	return (
-		<span className={`${styles.wardIcon}${className ? ` ${className}` : ''}`} style={{ width: size, height: size }}>
+		<span
+			className={`${styles.wardIcon}${className ? ` ${className}` : ''}`}
+			style={{ width: size, height: size }}
+		>
 			<Shield size={size} strokeWidth={strokeWidth} className={styles.wardShield} aria-hidden />
 			<Element size={inner} strokeWidth={strokeWidth} className={styles.wardElement} aria-hidden />
 		</span>

@@ -1,12 +1,15 @@
 import { Stack, Text } from '@mantine/core';
-import { useParams } from '@tanstack/react-router';
+import { Link, useParams } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { fetchNewsBySlug, NEWS_CATEGORY_LABEL, type NewsItem } from '@/entities/news';
-import { resolveStaticUrl } from '@/shared/lib/staticUrl';
-import { ArtFade } from '@/shared/ui/ArtFade';
+import { getSceneUrl, resolveStaticUrl } from '@/shared/lib/staticUrl';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { MarkdownBody } from '@/shared/ui/MarkdownBody';
 import { PageFrame } from '@/shared/ui/PageFrame';
+
+import classes from './NewsDetailPage.module.css';
 
 const formatDate = (iso: string | null): string => {
 	if (!iso) {
@@ -28,22 +31,22 @@ export const NewsDetailPage = () => {
 		void fetchNewsBySlug(slug)
 			.then(setItem)
 			.catch((err: unknown) => {
-				setError(err instanceof Error ? err.message : 'Новость не найдена');
+				setError(err instanceof Error ? err.message : 'Статья не найдена');
 			});
 	}, [slug]);
 
 	if (error) {
 		return (
-			<PageFrame title="Новость" width="wide">
-				<Text c="accent">{error}</Text>
+			<PageFrame title="Вестник Сильвенарра" width="content">
+				<Text c="red">{error}</Text>
 			</PageFrame>
 		);
 	}
 
 	if (!item) {
 		return (
-			<PageFrame title="Новость" width="wide">
-				<Text c="var(--app-text-muted)">Загрузка…</Text>
+			<PageFrame title="Вестник Сильвенарра" width="content">
+				<Text c="var(--app-text-muted)">Открываем статью…</Text>
 			</PageFrame>
 		);
 	}
@@ -51,25 +54,31 @@ export const NewsDetailPage = () => {
 	return (
 		<PageFrame
 			title={item.title}
-			eyebrow={NEWS_CATEGORY_LABEL[item.category]}
+			eyebrow={`${NEWS_CATEGORY_LABEL[item.category]}${item.publishedAt ? ` · ${formatDate(item.publishedAt)}` : ''}`}
 			lead={item.summary}
-			width="wide"
+			scene={getSceneUrl('larian-grimoire.webp')}
+			width="content"
 		>
-			<Stack gap="md">
-				<Text size="sm" c="var(--app-text-muted)">
-					{formatDate(item.publishedAt)}
-				</Text>
-				{item.coverUrl ? (
-					<ArtFade
-						src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
-						mask="bottom"
-						alt=""
-						style={{ maxHeight: 380, width: '100%' }}
-					/>
-				) : null}
-				<div style={{ color: 'var(--app-text-muted)', fontSize: '1.05rem' }}>
-					<MarkdownBody>{item.body}</MarkdownBody>
-				</div>
+			<Stack gap="lg">
+				<Link to="/news" className={classes.backLink}>
+					<ArrowLeft size={15} aria-hidden="true" />
+					<span>Ко всем новостям</span>
+				</Link>
+
+				<FiligreePlaque>
+					{item.coverUrl ? (
+						<div className={classes.coverWrap}>
+							<img
+								src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
+								alt=""
+								className={classes.coverImg}
+							/>
+						</div>
+					) : null}
+					<div className={classes.articleBody}>
+						<MarkdownBody>{item.body}</MarkdownBody>
+					</div>
+				</FiligreePlaque>
 			</Stack>
 		</PageFrame>
 	);

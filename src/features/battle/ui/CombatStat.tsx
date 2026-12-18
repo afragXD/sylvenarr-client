@@ -1,5 +1,5 @@
 import { Text, Tooltip } from '@mantine/core';
-import { Gauge, Heart, HeartOff, Shield, Sword, Zap, type LucideIcon } from 'lucide-react';
+import { Gauge, Heart, HeartOff, type LucideIcon, Shield, Sword, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import styles from './CombatStat.module.css';
@@ -40,7 +40,9 @@ export const CombatStat = ({
 }: CombatStatProps) => {
 	const { Icon, label, abbrev, hint } = META[kind];
 	const aria =
-		value !== undefined && value !== null ? `${label}: ${String(value)}. ${hint}` : `${label}. ${hint}`;
+		value !== undefined && value !== null
+			? `${label}: ${String(value)}. ${hint}`
+			: `${label}. ${hint}`;
 	const body = (
 		<span
 			className={`${styles.stat}${kind === 'fallen' ? ` ${styles.fallen}` : ''}`}
@@ -65,7 +67,10 @@ export const CombatStat = ({
 					component="span"
 					size={textSize}
 					c={muted ? 'var(--app-text-muted)' : undefined}
-					style={{ fontVariantNumeric: 'tabular-nums', fontSize: textSize === 'sm' ? 14 : undefined }}
+					style={{
+						fontVariantNumeric: 'tabular-nums',
+						fontSize: textSize === 'sm' ? 14 : undefined,
+					}}
 				>
 					{value}
 				</Text>

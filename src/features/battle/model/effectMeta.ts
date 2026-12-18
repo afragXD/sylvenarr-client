@@ -574,7 +574,8 @@ const CATALOG: Record<EffectId, EffectMeta> = {
 	MAGIC_SHACKLES: {
 		id: 'MAGIC_SHACKLES',
 		label: 'Волшебные оковы',
-		description: 'Трата маны обжигает носителя жизнью через резисты. Уровень Полуденницы записан в эффекте.',
+		description:
+			'Трата маны обжигает носителя жизнью через резисты. Уровень Полуденницы записан в эффекте.',
 		mechanics: 'трата X МР → X×(5+⌊L Полуденницы/4⌋) Жизнь · (2+⌊L/6⌋) р.',
 		exampleAtL: exampleAtL('2 МР при L1 → 10 Жизнь'),
 		Icon: Link,

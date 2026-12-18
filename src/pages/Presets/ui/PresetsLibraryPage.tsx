@@ -169,10 +169,11 @@ export const PresetsLibraryPage = () => {
 								{emptyPersonal ? (
 									<Stack gap={6}>
 										<Text c="var(--app-text-muted)" size="sm">
-											Пресетов пока нет. Сохраните отряд после драфта.
+											Сохранённых отрядов пока нет. Соберите состав здесь или сохраните его перед
+											началом боя.
 										</Text>
 										<Anchor component={Link} to="/lobby" c="brand" size="sm" fw={600}>
-											В лобби
+											Перейти в Зал поединков
 										</Anchor>
 									</Stack>
 								) : (
@@ -248,18 +249,13 @@ export const PresetsLibraryPage = () => {
 	return (
 		<Stack gap="lg">
 			<Group justify="space-between" wrap="wrap" gap="sm">
-				<Text size="sm" c="var(--app-text-muted)">
-					Свои пресеты можно править. Глобальные — готовые составы от команды
-					{canEditGlobal ? ' (их тоже можно править)' : ''}.
+				<Text size="sm" c="var(--text-sand)">
+					Свои отряды можно редактировать в любой момент. Готовые составы игры помогут быстро начать
+					первый бой
+					{canEditGlobal ? ' (вам также доступна их правка)' : ''}.
 				</Text>
-				<OrnateButton
-					variant="parchment"
-					withDiamonds={false}
-					size="sm"
-					onClick={openCreate}
-					disabled={busy || !player}
-				>
-					Новый пресет
+				<OrnateButton variant="crimson" size="sm" onClick={openCreate} disabled={busy || !player}>
+					Собрать новый отряд
 				</OrnateButton>
 			</Group>
 			{error ? (
@@ -278,8 +274,8 @@ export const PresetsLibraryPage = () => {
 				radius={0}
 			>
 				<Tabs.List>
-					<Tabs.Tab value="personal">Личные</Tabs.Tab>
-					<Tabs.Tab value="global">Глобальные</Tabs.Tab>
+					<Tabs.Tab value="personal">Мои отряды</Tabs.Tab>
+					<Tabs.Tab value="global">Готовые составы</Tabs.Tab>
 				</Tabs.List>
 				<Tabs.Panel value="personal" pt="sm">
 					{renderTable(mine, true, true)}
@@ -297,7 +293,7 @@ export const PresetsLibraryPage = () => {
 						setEditing(null);
 					}
 				}}
-				title={editing ? 'Правка пресета' : 'Новый пресет'}
+				title={editing ? 'Редактирование отряда' : 'Новый отряд'}
 				size="lg"
 				radius={0}
 			>

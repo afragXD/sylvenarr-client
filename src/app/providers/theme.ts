@@ -1,115 +1,285 @@
 import { type CSSVariablesResolver, createTheme, type MantineColorsTuple } from '@mantine/core';
 
-/** Brass — brand / primary (латунь BG3) */
+/** Чеканное золото Larian (primary / brand) */
 const brand: MantineColorsTuple = [
-	'#f5f0e4',
-	'#ebe2ce',
-	'#ddcfb0',
-	'#cbb48c',
-	'#c4a878',
-	'#b8954a',
-	'#CBB48C',
-	'#a88948',
-	'#8a6f3a',
-	'#5c4a28',
+	'#fcf6e8',
+	'#f5e7c8',
+	'#ebd39e',
+	'#dfbd74',
+	'#d4ab58',
+	'#cc9f4c',
+	'#C89B4B',
+	'#a87f36',
+	'#836126',
+	'#583f15',
 ];
 
-/** Wine — accent (поражение / меню) */
+/** Аметистовое плетение магии и маны (accent) */
 const accent: MantineColorsTuple = [
-	'#f5e8e8',
-	'#e8cfcf',
-	'#d4a0a3',
-	'#b86a6e',
-	'#8e3a3e',
-	'#6e2024',
-	'#4E1418',
-	'#3e1014',
-	'#2e0c10',
-	'#1e080a',
+	'#f5f0fa',
+	'#e5dbf2',
+	'#cbb7e4',
+	'#af91d4',
+	'#9875c4',
+	'#8D6BB8',
+	'#7654a1',
+	'#5d4083',
+	'#452e63',
+	'#2d1c42',
 ];
 
-/** Moss — победа / высокий винрейт */
+/** Изумруд жизни — победы, исцеление, прирост рейтинга (moss) */
 const moss: MantineColorsTuple = [
-	'#f0f4ec',
-	'#dde6d4',
-	'#c0d1b0',
-	'#9fb88a',
-	'#84a36c',
-	'#6f9158',
-	'#5E7F4A',
-	'#4d683c',
-	'#3f5432',
-	'#324028',
+	'#ecf8f0',
+	'#d1eedb',
+	'#a3dcb7',
+	'#74c792',
+	'#59b278',
+	'#4E9E68',
+	'#3d8354',
+	'#2e6741',
+	'#204a2e',
+	'#122d1b',
 ];
+
+/** Алая сургучная печать — главные действия, знамёна и опасность (crimson) */
+const crimson: MantineColorsTuple = [
+	'#fdedee',
+	'#f8d0d2',
+	'#eea1a5',
+	'#e16f75',
+	'#cf434a',
+	'#b82b32',
+	'#9E1F24',
+	'#7e171b',
+	'#5e1013',
+	'#3d090b',
+];
+
+/** Тёплый уголь, тёсаный камень и выделанная кожа (dark) */
+const dark: MantineColorsTuple = [
+	'#F2E6CE',
+	'#D6C6AA',
+	'#A5957D',
+	'#746653',
+	'#4A3F33',
+	'#332A22',
+	'#251E18',
+	'#1B1613',
+	'#120F0D',
+	'#080706',
+];
+
+const DISPLAY_FONT = '"Cormorant SC", "Cormorant Garamond", "Georgia", serif';
+const SERIF_FONT = '"Cormorant Garamond", "Georgia", serif';
+const SANS_FONT = '"Onest", system-ui, -apple-system, sans-serif';
+const MONO_FONT = '"JetBrains Mono", ui-monospace, monospace';
 
 export const theme = createTheme({
 	primaryColor: 'brand',
 	primaryShade: { light: 6, dark: 6 },
-	/** AC-3: filled brand (#CBB48C) → тёмный текст, не белый (~2:1). */
 	autoContrast: true,
-	luminanceThreshold: 0.3,
-	black: '#17110C',
+	luminanceThreshold: 0.34,
+	black: '#080706',
+	white: '#F2E6CE',
 	colors: {
 		brand,
 		accent,
 		moss,
+		crimson,
+		dark,
 	},
-	fontFamily: '"Alegreya Sans", system-ui, sans-serif',
-	fontFamilyMonospace: '"Alegreya Sans", system-ui, sans-serif',
+	fontFamily: SANS_FONT,
+	fontFamilyMonospace: MONO_FONT,
 	headings: {
-		fontFamily: '"Alegreya SC", "Times New Roman", serif',
-		fontWeight: '700',
+		fontFamily: DISPLAY_FONT,
+		fontWeight: '600',
 		sizes: {
-			h1: { fontSize: 'clamp(2rem, 4vw, 2.75rem)', lineHeight: '1.15' },
-			h2: { fontSize: 'clamp(1.65rem, 3vw, 2.25rem)', lineHeight: '1.2' },
-			h3: { fontSize: 'clamp(1.25rem, 2vw, 1.5rem)', lineHeight: '1.25' },
-			h4: { fontSize: '1.15rem', lineHeight: '1.3' },
+			h1: { fontSize: 'clamp(2.45rem, 4.8vw, 4.1rem)', lineHeight: '1.04' },
+			h2: { fontSize: 'clamp(1.9rem, 3.5vw, 2.95rem)', lineHeight: '1.08' },
+			h3: { fontSize: 'clamp(1.35rem, 2.2vw, 1.8rem)', lineHeight: '1.16' },
+			h4: { fontSize: '1.2rem', lineHeight: '1.24' },
 		},
 	},
-	defaultRadius: 0,
+	defaultRadius: 'xs',
+	radius: {
+		xs: '2px',
+		sm: '4px',
+		md: '6px',
+		lg: '10px',
+		xl: '16px',
+	},
 	other: {
-		appBg: '#000000',
-		appSurface: '#1A130E',
-		appSurfaceMuted: '#2A1F17',
-		appText: '#F2ECE2',
-		appTextMuted: 'rgba(242, 236, 226, 0.65)',
-		appBorder: '#4A3F2E',
-		brass: '#CBB48C',
-		copper: '#E9C08F',
-		/** Враг / опасность (стайлгайд); поражение на итоге */
-		enemy: '#D9574A',
-		parchment: '#EFE2CC',
-		parchmentInk: '#2B2219',
-		wine: '#4E1418',
-		smoke: '#2A1F17',
-		smokeDeep: '#1A130E',
-		/** Фон оверлея итога матча */
-		matchResultBg: '#17110C',
+		appBg: '#080706',
+		appSurface: '#120F0D',
+		appSurfaceMuted: '#1B1613',
+		appSurfaceElevated: '#251E18',
+		appGlass: 'rgba(18, 15, 13, 0.84)',
+		appText: '#F2E6CE',
+		appTextMuted: '#A5957D',
+		appBorder: 'rgba(200, 155, 75, 0.24)',
+		electrum: '#C89B4B',
+		electrumBright: '#F0D28A',
+		aether: '#D9A85B',
+		aetherDeep: '#2A1D12',
+		crimson: '#C42B32',
+		verdant: '#4E9E68',
+		/* Семантические токены во всех слайсах */
+		brass: '#C89B4B',
+		copper: '#F0D28A',
+		enemy: '#C42B32',
+		parchment: '#E6D4B2',
+		parchmentInk: '#0D0A08',
+		wine: '#381315',
+		smoke: '#1B1613',
+		smokeDeep: '#120F0D',
+		matchResultBg: '#0D0A08',
 	},
 	components: {
 		Button: {
 			defaultProps: {
-				radius: 0,
+				radius: 'xs',
 				autoContrast: true,
 			},
 			styles: {
 				root: {
-					fontFamily: '"Alegreya SC", "Times New Roman", serif',
-					fontWeight: 700,
-					letterSpacing: '0.04em',
-					textTransform: 'uppercase',
+					fontFamily: SANS_FONT,
+					fontWeight: 600,
+					letterSpacing: '0.015em',
+					transition: 'transform 160ms ease, box-shadow 180ms ease, background-color 160ms ease',
 				},
 			},
 		},
 		TextInput: {
 			defaultProps: {
-				radius: 0,
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
+			},
+		},
+		PasswordInput: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
+			},
+		},
+		Select: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+				},
+				dropdown: {
+					backgroundColor: '#15110E',
+					borderColor: 'rgba(200, 155, 75, 0.3)',
+					backdropFilter: 'blur(16px)',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
+			},
+		},
+		NumberInput: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+					fontVariantNumeric: 'tabular-nums',
+				},
+			},
+		},
+		Textarea: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+				},
 			},
 		},
 		ActionIcon: {
 			defaultProps: {
-				radius: 0,
+				radius: 'xs',
 				autoContrast: true,
+			},
+		},
+		Modal: {
+			defaultProps: {
+				radius: 'xs',
+				overlayProps: {
+					backgroundOpacity: 0.78,
+					blur: 8,
+				},
+			},
+			styles: {
+				content: {
+					backgroundColor: '#15110E',
+					border: '1px solid rgba(200, 155, 75, 0.32)',
+					boxShadow: '0 28px 80px rgba(0, 0, 0, 0.82)',
+				},
+				header: {
+					backgroundColor: 'transparent',
+				},
+			},
+		},
+		Menu: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				dropdown: {
+					backgroundColor: 'rgba(20, 16, 13, 0.96)',
+					borderColor: 'rgba(200, 155, 75, 0.32)',
+					backdropFilter: 'blur(18px)',
+					boxShadow: '0 22px 54px rgba(0, 0, 0, 0.78)',
+				},
+			},
+		},
+		Tooltip: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				tooltip: {
+					backgroundColor: '#1C1612',
+					color: '#F2E6CE',
+					border: '1px solid rgba(200, 155, 75, 0.36)',
+					boxShadow: '0 14px 36px rgba(0, 0, 0, 0.7)',
+				},
 			},
 		},
 	},
@@ -117,6 +287,39 @@ export const theme = createTheme({
 
 export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
 	variables: {
+		/* Новая палитра Larian (Baldur's Gate 3): Золото, Пергамент и Алая Печать */
+		'--bg-abyss': '#080706',
+		'--bg-stone': '#120F0D',
+		'--bg-leather': '#1B1613',
+		'--bg-parchment-dark': '#251E18',
+		'--text-vellum': '#F2E6CE',
+		'--text-sand': '#C7B79C',
+		'--text-ash': '#8D7E68',
+		'--gold-bright': '#F0D28A',
+		'--gold-brass': '#C89B4B',
+		'--gold-bronze': '#6B4E24',
+		'--crimson-seal': '#9E1F24',
+		'--crimson-bright': '#C42B32',
+		'--emerald-life': '#4E9E68',
+		'--amethyst-weave': '#8D6BB8',
+		'--font-display': DISPLAY_FONT,
+		'--font-serif': SERIF_FONT,
+		'--font-sans': SANS_FONT,
+		'--font-mono': MONO_FONT,
+		/* Обратная совместимость существующих токенов на внутренних страницах */
+		'--void-obsidian': theme.other.appBg,
+		'--basalt-surface': theme.other.appSurface,
+		'--steel-elevated': theme.other.appSurfaceMuted,
+		'--steel-high': theme.other.appSurfaceElevated,
+		'--obsidian-glass': theme.other.appGlass,
+		'--electrum': theme.other.electrum,
+		'--electrum-bright': theme.other.electrumBright,
+		'--aether-cyan': theme.other.electrum,
+		'--aether-deep': theme.other.aetherDeep,
+		'--crimson-vow': theme.other.crimson,
+		'--verdant-sigil': theme.other.verdant,
+		'--ivory-ash': theme.other.appText,
+		'--slate-mist': theme.other.appTextMuted,
 		'--brass': theme.other.brass,
 		'--copper': theme.other.copper,
 		'--enemy': theme.other.enemy,
@@ -126,19 +329,17 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
 		'--wine': theme.other.wine,
 		'--smoke': theme.other.smoke,
 		'--smoke-deep': theme.other.smokeDeep,
-		/* Общий горизонтальный край хедера, страниц и подвала. */
-		'--page-inline': 'clamp(1rem, 3.5vw, 3rem)',
-		'--page-max': '88rem',
-		/* Motion tokens (лендинг / reveal). */
+		'--page-inline': 'clamp(1.25rem, 4vw, 4rem)',
+		'--page-max': '92rem',
 		'--motion-fast': '180ms',
-		'--motion-reveal': '640ms',
-		'--motion-stagger': '90ms',
-		'--ease-out-soft': 'cubic-bezier(0.22, 1, 0.36, 1)',
+		'--motion-reveal': '720ms',
+		'--motion-stagger': '85ms',
+		'--ease-out-soft': 'cubic-bezier(0.16, 1, 0.3, 1)',
 	},
 	light: {
 		'--mantine-color-body': theme.other.appBg,
 		'--mantine-color-text': theme.other.appText,
-		'--mantine-color-placeholder': 'rgba(242, 236, 226, 0.78)',
+		'--mantine-color-placeholder': 'rgba(165, 149, 125, 0.7)',
 		'--app-surface': theme.other.appSurface,
 		'--app-surface-muted': theme.other.appSurfaceMuted,
 		'--app-text': theme.other.appText,
@@ -148,7 +349,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
 	dark: {
 		'--mantine-color-body': theme.other.appBg,
 		'--mantine-color-text': theme.other.appText,
-		'--mantine-color-placeholder': 'rgba(242, 236, 226, 0.78)',
+		'--mantine-color-placeholder': 'rgba(165, 149, 125, 0.7)',
 		'--app-surface': theme.other.appSurface,
 		'--app-surface-muted': theme.other.appSurfaceMuted,
 		'--app-text': theme.other.appText,

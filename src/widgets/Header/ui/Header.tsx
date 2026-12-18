@@ -1,8 +1,9 @@
 import { Avatar, Group, Menu, Stack, Text, UnstyledButton } from '@mantine/core';
 import { useWindowScroll } from '@mantine/hooks';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
-import { LogOut, X } from 'lucide-react';
+import { LogOut, Swords, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 import { $player, $sessionChecked, logoutFx, sessionRequested } from '@/entities/player';
@@ -17,10 +18,11 @@ import { SiteMenu } from '@/widgets/SiteMenu';
 import classes from './Header.module.css';
 
 const PRIMARY_NAV = [
-	{ to: '/heroes', label: 'Герои' },
-	{ to: '/lobby', label: 'Лобби' },
-	{ to: '/rating', label: 'Рейтинг' },
-	{ to: '/news', label: 'Новости' },
+	{ to: '/heroes', matchPrefix: '/heroes', excludePrefix: '/heroes/items', label: 'Герои' },
+	{ to: '/heroes/items', matchPrefix: '/heroes/items', excludePrefix: null, label: 'Артефакты' },
+	{ to: '/lobby', matchPrefix: '/lobby', excludePrefix: null, label: 'Зал боёв' },
+	{ to: '/rating', matchPrefix: '/rating', excludePrefix: null, label: 'Зал славы' },
+	{ to: '/news', matchPrefix: '/news', excludePrefix: null, label: 'Новости' },
 ] as const;
 
 const initialsFromName = (name: string): string => {
@@ -37,16 +39,16 @@ const initialsFromName = (name: string): string => {
 export const Header = () => {
 	const player = useUnit($player);
 	const sessionChecked = useUnit($sessionChecked);
+	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [scroll] = useWindowScroll();
-	const compact = scroll.y > 80;
+	const scrolled = scroll.y > 32;
 
 	useEffect(() => {
 		sessionRequested();
 	}, []);
 
-	/** После OAuth приземление на FRONTEND_URL — вернуть на сохранённую ссылку матча. */
 	useEffect(() => {
 		if (!player) {
 			return;
@@ -74,53 +76,84 @@ export const Header = () => {
 	};
 
 	const playTo = player ? '/lobby' : '/sign-in';
-	const playLabel = player ? 'В лобби' : 'Войти и играть';
+	const playLabel = player ? 'В зал боёв' : 'Играть';
 	const showPlayCta = sessionChecked;
 	const avatarSrc = resolveStaticUrl(player?.avatarUrl) ?? player?.avatarUrl ?? undefined;
 
+	const isNavActive = (item: (typeof PRIMARY_NAV)[number]): boolean => {
+		if (item.excludePrefix && pathname.startsWith(item.excludePrefix)) {
+			return false;
+		}
+		return (
+			pathname === item.to ||
+			pathname.startsWith(`${item.matchPrefix}/`) ||
+			pathname === item.matchPrefix
+		);
+	};
+
 	return (
 		<>
-			<div className={classes.header}>
-				<div className={classes.inner}>
-					<div className={classes.left}>
-						<Link
-							to="/"
-							className={[classes.brand, compact ? classes.brandCompact : null]
-								.filter(Boolean)
-								.join(' ')}
-							aria-label={APP_TITLE}
-						>
-							<span className={classes.mark} aria-hidden>
-								<RuneGateIcon size={compact ? 32 : 40} />
-							</span>
-							{!compact ? <span className={classes.wordmark}>{APP_TITLE}</span> : null}
-						</Link>
-						<nav className={classes.nav} aria-label="Основная навигация">
-							{PRIMARY_NAV.map((item) => (
-								<Link key={item.to} to={item.to} className={classes.navLink}>
-									{item.label}
+			<div
+				className={[classes.header, scrolled ? classes.headerScrolled : null]
+					.filter(Boolean)
+					.join(' ')}
+			>
+				<div className={classes.bar}>
+					<Link to="/" className={classes.brand} aria-label={APP_TITLE}>
+						<span className={classes.mark} aria-hidden>
+							<RuneGateIcon size={33} />
+						</span>
+						<span className={classes.brandCopy}>
+							<span className={classes.wordmark}>{APP_TITLE}</span>
+							<span className={classes.submark}>ORIGINS</span>
+						</span>
+					</Link>
+
+					<nav className={classes.nav} aria-label="Разделы игры">
+						{PRIMARY_NAV.map((item) => {
+							const active = isNavActive(item);
+							return (
+								<Link
+									key={item.to}
+									to={item.to}
+									className={[classes.navLink, active ? classes.navLinkActive : null]
+										.filter(Boolean)
+										.join(' ')}
+								>
+									<span className={classes.navLabel}>{item.label}</span>
+									{active ? (
+										<motion.span
+											layoutId="larian-header-underline"
+											className={classes.navUnderline}
+											transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+										>
+											<span className={classes.navDiamond} aria-hidden />
+										</motion.span>
+									) : null}
 								</Link>
-							))}
-						</nav>
-					</div>
+							);
+						})}
+					</nav>
 
 					<div className={classes.right}>
 						{showPlayCta ? (
-							<OrnateLink to={playTo} variant="parchment" size="sm" withDiamonds={false}>
-								{playLabel}
+							<OrnateLink
+								to={playTo}
+								variant="crimson"
+								size="sm"
+								withDiamonds={false}
+								className={classes.ctaBtn}
+							>
+								<Swords size={15} aria-hidden />
+								<span>{playLabel}</span>
 							</OrnateLink>
 						) : null}
+
 						{player ? (
-							<Menu shadow="md" width={240} position="bottom-end" radius={0}>
+							<Menu shadow="md" width={248} position="bottom-end" offset={10}>
 								<Menu.Target>
-									<UnstyledButton aria-label="Меню аккаунта" className={classes.accountBtn}>
-										<Avatar
-											src={avatarSrc}
-											alt=""
-											radius="xl"
-											size={36}
-											color="brand"
-										>
+									<UnstyledButton aria-label="Меню игрока" className={classes.accountBtn}>
+										<Avatar src={avatarSrc} alt="" radius="xl" size={30} color="brand">
 											{initialsFromName(player.displayName)}
 										</Avatar>
 										<span className={classes.accountName}>
@@ -151,25 +184,25 @@ export const Header = () => {
 									</Menu.Item>
 									<Menu.Divider />
 									<Menu.Item component={Link} to="/profile/dossier">
-										Досье
+										Мой профиль
 									</Menu.Item>
 									<Menu.Item component={Link} to="/matches">
-										Мои матчи
+										История боёв
 									</Menu.Item>
 									<Menu.Item component={Link} to="/profile/presets">
-										Пресеты
+										Сохранённые отряды
 									</Menu.Item>
 									<Menu.Item component={Link} to="/profile/settings">
 										Настройки
 									</Menu.Item>
 									{isStaffRole(player.role) ? (
 										<Menu.Item component={Link} to="/admin/news">
-											Новости (админ)
+											Управление новостями
 										</Menu.Item>
 									) : null}
 									{isCreatorRole(player.role) ? (
 										<Menu.Item component={Link} to="/creator/matches">
-											Матчи (креатор)
+											Редактор боёв
 										</Menu.Item>
 									) : null}
 									<Menu.Divider />
@@ -179,17 +212,18 @@ export const Header = () => {
 										disabled={isLoggingOut}
 										onClick={() => void handleLogout()}
 									>
-										Выйти
+										Выйти из аккаунта
 									</Menu.Item>
 								</Menu.Dropdown>
 							</Menu>
 						) : null}
+
 						<button
 							type="button"
 							className={[classes.burger, menuOpen ? classes.burgerOpen : null]
 								.filter(Boolean)
 								.join(' ')}
-							aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+							aria-label={menuOpen ? 'Закрыть меню разделов' : 'Открыть все разделы'}
 							aria-expanded={menuOpen}
 							onClick={() => setMenuOpen((open) => !open)}
 						>
@@ -199,13 +233,16 @@ export const Header = () => {
 								<>
 									<span />
 									<span />
-									<span />
 								</>
 							)}
 						</button>
 					</div>
 				</div>
+				<div className={classes.bottomRule} aria-hidden>
+					<span className={classes.bottomJewel} />
+				</div>
 			</div>
+
 			<SiteMenu
 				opened={menuOpen}
 				onClose={() => setMenuOpen(false)}

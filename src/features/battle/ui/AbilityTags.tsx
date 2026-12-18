@@ -1,13 +1,5 @@
 import { Tooltip } from '@mantine/core';
-import {
-	Crosshair,
-	Heart,
-	Skull,
-	Sparkles,
-	Sword,
-	Users,
-	type LucideIcon,
-} from 'lucide-react';
+import { Crosshair, Heart, type LucideIcon, Skull, Sparkles, Sword, Users } from 'lucide-react';
 
 import { ABILITY_TAG_LABELS, type AbilityTag } from '@/entities/hero/model/abilityTags';
 

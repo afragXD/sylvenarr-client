@@ -2,9 +2,8 @@ import { useDraggable } from '@dnd-kit/core';
 import { Box } from '@mantine/core';
 
 import type { MatchDraftPick } from '@/entities/match';
-
-import { DraftUnitChipView } from './DraftUnitChipView';
 import styles from './DraftUnitChip.module.css';
+import { DraftUnitChipView } from './DraftUnitChipView';
 
 type DraftUnitChipProps = {
 	pick: MatchDraftPick;

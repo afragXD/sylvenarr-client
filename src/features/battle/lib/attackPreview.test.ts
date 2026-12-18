@@ -105,12 +105,10 @@ describe('attackPreview AC-13', () => {
 	test('previewHealFromAbilityParts: null parts не падает', () => {
 		expect(previewHealFromAbilityParts(null)).toBeNull();
 		expect(previewHealFromAbilityParts([{ kind: 'damage', value: 10 }])).toBeNull();
-		expect(previewHealFromAbilityParts([{ kind: 'heal', value: 25 }])).toEqual(
-			previewHeal(25, 25),
+		expect(previewHealFromAbilityParts([{ kind: 'heal', value: 25 }])).toEqual(previewHeal(25, 25));
+		expect(previewHealFromAbilityParts([{ kind: 'healRange', min: 10, max: 40 }])).toEqual(
+			previewHeal(10, 40),
 		);
-		expect(
-			previewHealFromAbilityParts([{ kind: 'healRange', min: 10, max: 40 }]),
-		).toEqual(previewHeal(10, 40));
 	});
 
 	test('ability damage mult', () => {
@@ -180,9 +178,9 @@ describe('attackPreview AC-13', () => {
 			effects: [{ id: 'INVISIBLE', rounds: 2, power: 0 }],
 		});
 		expect(concealedTargetLabel(actor, hidden)).toBe('Нельзя: цель невидима');
-		expect(concealedTargetLabel(actor, unit({ id: 'me', effects: [{ id: 'INVISIBLE', rounds: 2 }] }))).toBe(
-			null,
-		);
+		expect(
+			concealedTargetLabel(actor, unit({ id: 'me', effects: [{ id: 'INVISIBLE', rounds: 2 }] })),
+		).toBe(null);
 		expect(concealedTargetLabel(actor, unit())).toBeNull();
 	});
 });

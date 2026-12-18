@@ -11,6 +11,7 @@ import {
 	type MatchRules,
 	validateMatchRules,
 } from '@/entities/match';
+import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { LevelSlider } from '@/shared/ui/LevelSlider';
 
 import styles from './LobbyRulesForm.module.css';
@@ -49,9 +50,14 @@ const RowColumn = ({ label, slotCount, front = false }: RowColumnProps) => (
 	<div className={styles.rowColumn}>
 		<span className={styles.rowColumnLabel}>{label}</span>
 		<div className={front ? `${styles.rowSlots} ${styles.rowSlotsFront}` : styles.rowSlots}>
-			{Array.from({ length: slotCount }, (_, index) => (
-				<span key={index} className={front ? `${styles.slot} ${styles.slotFront}` : styles.slot} />
-			))}
+			{Array.from({ length: slotCount }, (_, slotNumber) => `${label}-${slotNumber}`).map(
+				(slotKey) => (
+					<span
+						key={slotKey}
+						className={front ? `${styles.slot} ${styles.slotFront}` : styles.slot}
+					/>
+				),
+			)}
 		</div>
 	</div>
 );
@@ -107,32 +113,37 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 	};
 
 	return (
-		<div className={`sylvenarr-panel ${styles.panel}`}>
+		<FiligreePlaque contentClassName={styles.panel}>
 			<Stack gap={4}>
-				<Text fw={650}>Правила матча</Text>
-				<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.45 }}>
-					Влияют на этот матч. Последние значения запоминаются.
+				<Text
+					fw={700}
+					style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.45rem', lineHeight: 1.1 }}
+				>
+					Правила поединка
+				</Text>
+				<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.45 }}>
+					Действуют для создаваемой комнаты. Ваш выбор сохраняется для следующих боёв.
 				</Text>
 			</Stack>
 
 			<div className={styles.field}>
-				<span className={styles.fieldLabel}>Режим</span>
+				<span className={styles.fieldLabel}>Формат боя</span>
 				<SegmentedControl fullWidth value={preset} onChange={setPreset} data={[...PRESET_DATA]} />
 			</div>
 
 			<div className={styles.field}>
 				<Switch
-					label="Товарищеский матч"
-					description="Без изменения рейтинга (ПТС)"
+					label="Товарищеский поединок"
+					description="Дружеский бой без изменения очков рейтинга"
 					checked={!rules.rated}
 					onChange={(event) => patch({ rated: !event.currentTarget.checked })}
 				/>
 			</div>
 
-			<Stack gap={6}>
-				<p className={styles.sectionTitle}>Отряд</p>
+			<Stack gap={8}>
+				<p className={styles.sectionTitle}>Построение отряда</p>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Стартовая квота</span>
+					<span className={styles.fieldLabel}>Героев на старте</span>
 					<SegmentedControl
 						fullWidth
 						value={String(rules.initialTeamSize)}
@@ -144,7 +155,7 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 					/>
 				</div>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Максимум команды</span>
+					<span className={styles.fieldLabel}>Предел размера отряда (с призывами)</span>
 					<SegmentedControl
 						fullWidth
 						value={String(rules.maxTeamSize)}
@@ -153,28 +164,28 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 					/>
 				</div>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Юнитов в ряду</span>
+					<span className={styles.fieldLabel}>Клеток в одном ряду</span>
 					<SegmentedControl
 						fullWidth
 						value={String(rules.maxRowSize)}
 						onChange={(value) => patch({ maxRowSize: Number(value) })}
 						data={intSeg(MATCH_RULES_LIMITS.maxRowSize.min, MATCH_RULES_LIMITS.maxRowSize.max)}
 					/>
-					<div className={styles.rowsPreview} aria-hidden>
-						<SidePreview title="Вы" mirror slotCount={rules.maxRowSize} />
+					<div className={styles.rowsPreview} aria-hidden="true">
+						<SidePreview title="Ваш отряд" mirror slotCount={rules.maxRowSize} />
 						<SidePreview title="Соперник" mirror={false} slotCount={rules.maxRowSize} />
 					</div>
 				</div>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Повтор класса</span>
+					<span className={styles.fieldLabel}>Одинаковые герои</span>
 					<SegmentedControl
 						fullWidth
 						value={rules.heroDupes}
 						onChange={(value) => patch({ heroDupes: value as HeroDupesMode })}
 						data={HERO_DUPES_DATA}
 					/>
-					<Text size="sm" c="var(--app-text-muted)" style={{ lineHeight: 1.4 }}>
-						Только при наборе отряда. Призывы и эволюции в бою не ограничиваются.
+					<Text size="sm" c="var(--text-ash)" style={{ lineHeight: 1.4 }}>
+						Ограничивает только начальный набор отряда. Призывы и боевые облики не ограничиваются.
 					</Text>
 				</div>
 				{!validation.ok && (
@@ -185,9 +196,9 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 			</Stack>
 
 			<Stack gap={14}>
-				<p className={styles.sectionTitle}>Бой</p>
+				<p className={styles.sectionTitle}>Ход битвы</p>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Стартовое здоровье</span>
+					<span className={styles.fieldLabel}>Запас здоровья героев</span>
 					<div className={styles.sliderRow}>
 						<Slider
 							style={{ flex: 1 }}
@@ -207,7 +218,7 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 					</div>
 				</div>
 				<div className={styles.field}>
-					<span className={styles.fieldLabel}>Лимит раундов</span>
+					<span className={styles.fieldLabel}>Максимум раундов</span>
 					<div className={styles.sliderRow}>
 						<Slider
 							style={{ flex: 1 }}
@@ -226,7 +237,7 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 					</div>
 				</div>
 				<LevelSlider
-					label="Стартовый уровень"
+					label="Начальный уровень героев"
 					min={MATCH_RULES_LIMITS.startingLevel.min}
 					max={MATCH_RULES_LIMITS.startingLevel.max}
 					step={MATCH_RULES_LIMITS.startingLevel.step}
@@ -237,15 +248,15 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 
 			<div className={styles.fairBlock}>
 				<Switch
-					label="Ярмарка, перки и предметы"
-					description="Перки за раунд до ярмарки; торговля каждые N раундов; инвентарь отряда"
+					label="Лавка артефактов и особые навыки"
+					description="Выбор навыков и покупка снаряжения за золото между раундами боя"
 					checked={rules.fairEnabled}
 					onChange={(event) => patch({ fairEnabled: event.currentTarget.checked })}
 				/>
 				{rules.fairEnabled && (
 					<Stack gap={14} className={styles.fairSliders}>
 						<div className={styles.field}>
-							<span className={styles.fieldLabel}>Ярмарка раз в N раундов</span>
+							<span className={styles.fieldLabel}>Открытие лавки каждые N раундов</span>
 							<div className={styles.sliderRow}>
 								<Slider
 									style={{ flex: 1 }}
@@ -264,7 +275,7 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 							</div>
 						</div>
 						<div className={styles.field}>
-							<span className={styles.fieldLabel}>Товаров на прилавке</span>
+							<span className={styles.fieldLabel}>Артефактов на прилавке</span>
 							<div className={styles.sliderRow}>
 								<Slider
 									style={{ flex: 1 }}
@@ -283,7 +294,7 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 							</div>
 						</div>
 						<div className={styles.field}>
-							<span className={styles.fieldLabel}>Стартовое золото</span>
+							<span className={styles.fieldLabel}>Добыча золота</span>
 							<div className={styles.sliderRow}>
 								<Slider
 									style={{ flex: 1 }}
@@ -306,6 +317,6 @@ export const LobbyRulesForm = ({ rules, onChange }: LobbyRulesFormProps) => {
 					</Stack>
 				)}
 			</div>
-		</div>
+		</FiligreePlaque>
 	);
 };

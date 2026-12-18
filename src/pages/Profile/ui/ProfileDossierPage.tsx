@@ -78,9 +78,9 @@ export const ProfileDossierPage = () => {
 				>
 					<Table.Thead>
 						<Table.Tr>
-							<Table.Th w={64}>#</Table.Th>
+							<Table.Th w={64}>Место</Table.Th>
 							<Table.Th>Герой</Table.Th>
-							<Table.Th>Выборы</Table.Th>
+							<Table.Th>Взято в бой</Table.Th>
 						</Table.Tr>
 					</Table.Thead>
 					<Table.Tbody>

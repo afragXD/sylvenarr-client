@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import classes from './OrnateButton.module.css';
 
-type OrnateButtonVariant = 'outline' | 'parchment';
-type OrnateButtonSize = 'sm' | 'md' | 'lg';
+export type OrnateButtonVariant = 'outline' | 'parchment' | 'crimson';
+export type OrnateButtonSize = 'sm' | 'md' | 'lg';
 
 type StyleProps = {
 	children: ReactNode;
@@ -43,14 +43,15 @@ type OrnateButtonProps = StyleProps &
 	Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>;
 
 /**
- * Кнопка в стиле BG3: контурная или пергаментная.
- * clip-path на внутреннем .face — focus-ring на .root не срезается (AC-8).
+ * Кнопка в эстетике Larian (Baldur's Gate 3):
+ * - crimson / parchment: алая сургучная печать в чеканной золотой оправе
+ * - outline: тёмная кованая бронза с пергаментной надписью
  */
 export const OrnateButton = ({
 	children,
 	variant = 'outline',
 	size = 'md',
-	withDiamonds = variant === 'outline',
+	withDiamonds = true,
 	className,
 	type = 'button',
 	...rest
@@ -66,21 +67,22 @@ export const OrnateButton = ({
 
 type OrnateLinkProps = StyleProps & {
 	to: string;
+	hash?: string;
+	onClick?: () => void;
 };
 
-/**
- * Ссылка, оформленная как OrnateButton.
- */
 export const OrnateLink = ({
 	to,
+	hash,
+	onClick,
 	children,
 	variant = 'outline',
 	size = 'md',
-	withDiamonds = variant === 'outline',
+	withDiamonds = true,
 	className,
 }: OrnateLinkProps) => {
 	return (
-		<Link to={to} className={buildClass(variant, size, className)}>
+		<Link to={to} hash={hash} onClick={onClick} className={buildClass(variant, size, className)}>
 			<Face variant={variant} withDiamonds={withDiamonds}>
 				{children}
 			</Face>

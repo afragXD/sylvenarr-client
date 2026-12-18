@@ -1,0 +1,169 @@
+.section {
+	position: relative;
+	scroll-margin-top: 5.25rem;
+	padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+	background:
+		radial-gradient(ellipse 65% 42% at 72% 52%, rgba(200, 155, 75, 0.08), transparent 68%),
+		linear-gradient(180deg, #080706 0%, #0e0b09 50%, #080706 100%);
+}
+
+.topDivider {
+	margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.shell {
+	width: min(100%, var(--page-max, 92rem));
+	margin-inline: auto;
+	padding-inline: var(--page-inline, clamp(1.25rem, 4vw, 4rem));
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.5rem, 2.8vw, 2.25rem);
+}
+
+.headerBlock {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.4rem;
+}
+
+.chapterTitle {
+	margin: 0;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: clamp(2rem, 3.6vw, 3.1rem);
+	font-weight: 600;
+	line-height: 1.06;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.theaterGrid {
+	display: grid;
+	grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+	gap: clamp(1.75rem, 3.6vw, 3.5rem);
+	align-items: start;
+}
+
+.stepsList {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.stepItem {
+	position: relative;
+	display: grid;
+	grid-template-columns: 2.35rem minmax(0, 1fr);
+	gap: 0.9rem;
+	align-items: start;
+	text-align: left;
+	padding: 1.05rem 1.25rem;
+	background: rgba(20, 16, 13, 0.58);
+	border: 1px solid rgba(200, 155, 75, 0.18);
+	color: var(--text-sand, #c7b79c);
+	cursor: pointer;
+	transition:
+		background-color 200ms ease,
+		border-color 200ms ease;
+}
+
+.stepItem:hover {
+	border-color: rgba(240, 210, 138, 0.42);
+	background: rgba(28, 22, 18, 0.82);
+}
+
+.stepItemActive {
+	background: linear-gradient(90deg, rgba(158, 31, 36, 0.24) 0%, rgba(28, 22, 18, 0.94) 55%);
+	border-color: rgba(240, 210, 138, 0.65);
+	box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+}
+
+.activeBar {
+	position: absolute;
+	left: -1px;
+	top: -1px;
+	bottom: -1px;
+	width: 3px;
+	background: linear-gradient(180deg, #f0d28a 0%, #c89b4b 50%, #9e1f24 100%);
+	box-shadow: 0 0 10px rgba(240, 210, 138, 0.55);
+}
+
+.stepRoman {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.2rem;
+	height: 2.2rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.12rem;
+	font-weight: 700;
+	color: var(--gold-brass, #c89b4b);
+	border: 1px solid rgba(200, 155, 75, 0.32);
+	background: rgba(12, 10, 8, 0.85);
+}
+
+.stepItemActive .stepRoman {
+	color: #fff6e0;
+	background: linear-gradient(180deg, #9e1f24 0%, #5e0f12 100%);
+	border-color: var(--gold-bright, #f0d28a);
+}
+
+.stepCopy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.stepPhase {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--gold-brass, #c89b4b);
+}
+
+.stepTitle {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.38rem;
+	font-weight: 600;
+	line-height: 1.15;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.stepBodyWrap {
+	overflow: hidden;
+}
+
+.stepBody {
+	margin: 0.55rem 0 0;
+	font-size: 0.92rem;
+	line-height: 1.58;
+	color: var(--text-sand, #c7b79c);
+}
+
+.highlightsRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin-top: 0.75rem;
+}
+
+.highlightBadge {
+	padding: 0.24rem 0.62rem;
+	font-size: 0.76rem;
+	font-weight: 500;
+	color: var(--gold-bright, #f0d28a);
+	background: rgba(12, 10, 8, 0.76);
+	border: 1px solid rgba(200, 155, 75, 0.3);
+}
+
+.boardPlaque {
+	min-height: 410px;
+}
+
+@media (max-width: 62em) {
+	.theaterGrid {
+		grid-template-columns: 1fr;
+	}
+}

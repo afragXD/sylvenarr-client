@@ -29,47 +29,47 @@
 	opacity: 0.92;
 }
 
-.logDmg[data-src='fire'] {
+.logDmg[data-src="fire"] {
 	color: color-mix(in srgb, var(--mantine-color-accent-3) 75%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='holy'] {
+.logDmg[data-src="holy"] {
 	color: color-mix(in srgb, var(--brass) 80%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='water'] {
+.logDmg[data-src="water"] {
 	color: color-mix(in srgb, var(--copper) 85%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='death'] {
+.logDmg[data-src="death"] {
 	color: color-mix(in srgb, var(--wine) 55%, var(--parchment));
 	font-weight: 700;
 }
 
-.logDmg[data-src='weapon'] {
+.logDmg[data-src="weapon"] {
 	color: var(--app-text);
 	font-weight: 700;
 }
 
-.logDmg[data-src='air'] {
+.logDmg[data-src="air"] {
 	color: color-mix(in srgb, #7eb6d9 70%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='earth'] {
+.logDmg[data-src="earth"] {
 	color: color-mix(in srgb, #8b7355 75%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='arrows'] {
+.logDmg[data-src="arrows"] {
 	color: color-mix(in srgb, var(--brass) 55%, var(--app-text));
 	font-weight: 700;
 }
 
-.logDmg[data-src='mind'] {
+.logDmg[data-src="mind"] {
 	color: color-mix(in srgb, #9b7bb8 65%, var(--app-text));
 	font-weight: 700;
 }

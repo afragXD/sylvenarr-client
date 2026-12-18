@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-
-import type { HeroClass } from '../model/types';
 import { getAbilityPreview } from '../model/abilityPreview';
+import type { HeroClass } from '../model/types';
 
 import { expectedMean } from './expectedValue';
 import { heroStatsAtLevel } from './heroStatsAtLevel';
@@ -152,9 +151,7 @@ describe('heroStatsAtLevel AC-14', () => {
 				power: 0,
 			});
 			expect(
-				preview.some(
-					(p) => p.kind === 'text' && p.value.includes(`−(${lo}…${hi}) морали`),
-				),
+				preview.some((p) => p.kind === 'text' && p.value.includes(`−(${lo}…${hi}) морали`)),
 			).toBe(true);
 		}
 		expect(heroStatsAtLevel(gw, 1).damage).toBe(23);

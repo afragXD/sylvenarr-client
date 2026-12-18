@@ -52,12 +52,7 @@ export const PresetCallsign = ({
 	}
 
 	return (
-		<div
-			className={styles.callsign}
-			data-phase={phase}
-			data-align={align}
-			aria-live="polite"
-		>
+		<div className={styles.callsign} data-phase={phase} data-align={align} aria-live="polite">
 			<span className={styles.nick}>{playerName}</span>
 			<span className={styles.preset}>{presetName}</span>
 		</div>

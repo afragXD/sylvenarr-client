@@ -41,6 +41,7 @@ import {
 import { ApiError } from '@/shared/api/http';
 import { API_BASE_URL, absoluteUrl } from '@/shared/constants';
 import { takePendingLobbyDraftPresetId } from '@/shared/lib/lobbyDraftPreset';
+import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { InviteCodeChip } from '@/shared/ui/InviteCodeChip';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
@@ -779,9 +780,10 @@ export const MatchRoomPage = () => {
 		return (
 			<PageFrame
 				width="wide"
-				eyebrow="Арена"
-				title="Матч"
-				lead={isGuest ? 'Войдите, чтобы посмотреть матч.' : undefined}
+				eyebrow="Боевая арена"
+				title="Поединок"
+				lead={isGuest ? 'Войдите в игру, чтобы открыть комнату поединка.' : undefined}
+				scene={getSceneUrl('larian-colosseum.webp')}
 			>
 				<Stack
 					gap="md"
@@ -797,7 +799,7 @@ export const MatchRoomPage = () => {
 							to="/sign-in"
 							search={{ redirect: returnPath } as never}
 						>
-							Войти и играть
+							Войти в игру
 						</Button>
 					) : (
 						<>
@@ -805,7 +807,7 @@ export const MatchRoomPage = () => {
 								{bootError}
 							</Text>
 							<Anchor component={Link} to="/lobby" c="brand" fw={600}>
-								← К лобби
+								← В Зал поединков
 							</Anchor>
 						</>
 					)}
@@ -903,9 +905,10 @@ export const MatchRoomPage = () => {
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Арена"
-			title="Матч"
-			lead={`Статус: ${statusLabel(match.status)}`}
+			eyebrow="Боевая арена"
+			title="Поединок"
+			lead={`Состояние комнаты: ${statusLabel(match.status)}`}
+			scene={getSceneUrl('larian-colosseum.webp')}
 		>
 			{squadsReadyVisible && squadsSnapshot ? (
 				<output className={draftStyles.squadsReady} aria-live="polite">
@@ -937,10 +940,10 @@ export const MatchRoomPage = () => {
 					<Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
 						<Stack gap={6} maw={560}>
 							<Anchor component={Link} to="/lobby" c="brand" fw={600} size="sm">
-								← Лобби
+								← В Зал поединков
 							</Anchor>
 							<Text c="var(--app-text-muted)">
-								Код: <InviteCodeChip code={match.inviteCode} compact />
+								Код приглашения: <InviteCodeChip code={match.inviteCode} compact />
 							</Text>
 							{match.rules ? (
 								<Text size="sm" c="var(--app-text-muted)">
@@ -1018,9 +1021,9 @@ export const MatchRoomPage = () => {
 								>
 									<Text fw={600}>
 										{lockedByPreset
-											? 'Отряд зафиксирован пресетом. Ждём соперника…'
+											? 'Ваш отряд выставлен по готовому составу. Ждём соперника…'
 											: isMyTurn
-												? `Ваш ход · квота ${quotaLabel}. Выберите героя кнопкой ряда или Enter.`
+												? `Ваш ход · места в отряде: ${quotaLabel}. Выберите героя в передний или задний ряд.`
 												: 'Ход соперника…'}
 									</Text>
 									<Group gap="sm">
@@ -1031,12 +1034,12 @@ export const MatchRoomPage = () => {
 												disabled={isBusy}
 												onClick={() => setPresetModalOpen(true)}
 											>
-												Пресет
+												Готовый отряд
 											</Button>
 										) : null}
 										<Button
 											variant="light"
-											color="accent"
+											color="crimson"
 											loading={isBusy}
 											disabled={!isMyTurn || lockedByPreset}
 											onClick={() => void handleRandom()}
@@ -1117,9 +1120,9 @@ export const MatchRoomPage = () => {
 
 					{match.status === 'cancelled' && (
 						<Box className="sylvenarr-panel" maw={480}>
-							<Text>Матч отменён.</Text>
+							<Text>Комната отменена.</Text>
 							<Button mt="md" component={Link} to="/lobby" color="brand">
-								К лобби
+								В Зал поединков
 							</Button>
 						</Box>
 					)}
@@ -1205,7 +1208,7 @@ const TeamPanel = ({
 			style={{
 				flex: '1 1 280px',
 				minWidth: 260,
-				outline: isTurn ? '2px solid var(--copper, #E9C08F)' : undefined,
+				outline: isTurn ? '2px solid var(--gold-bright, #F0D28A)' : undefined,
 			}}
 		>
 			<Stack gap="sm">
