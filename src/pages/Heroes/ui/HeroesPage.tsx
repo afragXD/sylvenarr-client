@@ -1,5 +1,5 @@
 import { Box, Group, Loader, Text, TextInput } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { Link, useLoaderData } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
 import { LayoutGrid, Search, TableProperties } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -28,12 +28,19 @@ type ViewMode = 'gallery' | 'table';
 type RosterScope = 'all' | 'playable' | 'summons';
 
 export const HeroesPage = () => {
-	const { heroes, error, isPending, isReady } = useUnit({
+	const loaderHeroes = useLoaderData({ from: '/heroes/' });
+	const {
+		heroes: storeHeroes,
+		error,
+		isPending,
+		isReady,
+	} = useUnit({
 		heroes: $heroes,
 		error: $heroesError,
 		isPending: $heroesPending,
 		isReady: $heroesReady,
 	});
+	const heroes = storeHeroes.length > 0 ? storeHeroes : loaderHeroes;
 	const [query, setQuery] = useState('');
 	const [viewMode, setViewMode] = useState<ViewMode>('gallery');
 	const [scope, setScope] = useState<RosterScope>('all');

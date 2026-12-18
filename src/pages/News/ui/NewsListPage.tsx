@@ -1,5 +1,5 @@
 import { Group, Loader, Text } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { Link, useLoaderData } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -23,9 +23,10 @@ const formatDate = (iso: string | null): string => {
 };
 
 export const NewsListPage = () => {
-	const [items, setItems] = useState<NewsSummary[]>([]);
-	const [cursor, setCursor] = useState<string | null>(null);
-	const [loading, setLoading] = useState(true);
+	const loaderData = useLoaderData({ from: '/news/' });
+	const [items, setItems] = useState<NewsSummary[]>(loaderData.items);
+	const [cursor, setCursor] = useState<string | null>(loaderData.nextCursor);
+	const [loading, setLoading] = useState(loaderData.items.length === 0);
 	const [error, setError] = useState<string | null>(null);
 
 	const load = useCallback(async (next?: string | null, append = false) => {
@@ -43,8 +44,11 @@ export const NewsListPage = () => {
 	}, []);
 
 	useEffect(() => {
+		if (loaderData.items.length > 0) {
+			return;
+		}
 		void load();
-	}, [load]);
+	}, [load, loaderData.items.length]);
 
 	const [feature, ...rest] = items;
 
@@ -75,7 +79,7 @@ export const NewsListPage = () => {
 								<div className={classes.featureCoverWrap}>
 									<img
 										src={resolveStaticUrl(feature.coverUrl) ?? feature.coverUrl}
-										alt=""
+										alt={feature.title}
 										className={classes.featureCover}
 									/>
 								</div>
@@ -111,7 +115,7 @@ export const NewsListPage = () => {
 									<div className={classes.cardCoverWrap}>
 										<img
 											src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
-											alt=""
+											alt={item.title}
 											className={classes.cardCover}
 											loading="lazy"
 										/>

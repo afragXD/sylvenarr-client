@@ -1,4 +1,5 @@
 import { Group, Loader, Select, Stack, Text, TextInput } from '@mantine/core';
+import { useLoaderData } from '@tanstack/react-router';
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -17,13 +18,17 @@ const KIND_OPTIONS = [
 ];
 
 export const PerksCodexPage = () => {
-	const [perks, setPerks] = useState<PerkBrief[]>([]);
-	const [pending, setPending] = useState(true);
+	const loaderPerks = useLoaderData({ from: '/heroes/perks' });
+	const [perks, setPerks] = useState<PerkBrief[]>(loaderPerks);
+	const [pending, setPending] = useState(loaderPerks.length === 0);
 	const [error, setError] = useState<string | null>(null);
 	const [query, setQuery] = useState('');
 	const [kind, setKind] = useState<string | null>(null);
 
 	useEffect(() => {
+		if (loaderPerks.length > 0) {
+			return;
+		}
 		let cancelled = false;
 		setPending(true);
 		setError(null);
@@ -46,7 +51,7 @@ export const PerksCodexPage = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [loaderPerks.length]);
 
 	const filteredPerks = useMemo(() => {
 		const q = query.trim().toLocaleLowerCase('ru');

@@ -1,18 +1,28 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { fetchHeroes } from '@/entities/hero';
 import { HeroesPage } from '@/pages/Heroes';
 import { absoluteUrl } from '@/shared/constants';
-import { seo } from '@/shared/lib/seo/seo';
+import { breadcrumbJsonLd, seo } from '@/shared/lib/seo';
+
+const url = absoluteUrl('/heroes');
 
 export const Route = createFileRoute('/heroes/')({
+	loader: () => fetchHeroes().catch(() => []),
 	head: () => ({
 		meta: seo({
 			title: 'Герои',
 			description:
-				'Каталог героев Sylvenarr: Origins — роли, сильные стороны и карточки классов для арены.',
-			url: absoluteUrl('/heroes'),
+				'Каталог героев Sylvenarr: Origins — роли, характеристики, способности и карточки классов для арены.',
+			url,
 		}),
-		links: [{ rel: 'canonical', href: absoluteUrl('/heroes') }],
+		links: [{ rel: 'canonical', href: url }],
+		scripts: [
+			breadcrumbJsonLd([
+				{ name: 'Главная', url: absoluteUrl('/') },
+				{ name: 'Герои', url },
+			]),
+		],
 	}),
 	component: HeroesPage,
 });

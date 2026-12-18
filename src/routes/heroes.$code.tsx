@@ -1,12 +1,22 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import { fetchHeroByCode, getHeroPortraitUrl } from '@/entities/hero';
 import { HeroDetailPage } from '@/pages/HeroDetail';
+import { ApiError } from '@/shared/api/http';
 import { absoluteUrl } from '@/shared/constants';
 import { breadcrumbJsonLd, heroJsonLd, seo } from '@/shared/lib/seo';
 
 export const Route = createFileRoute('/heroes/$code')({
-	loader: ({ params }) => fetchHeroByCode(params.code),
+	loader: async ({ params }) => {
+		try {
+			return await fetchHeroByCode(params.code);
+		} catch (err: unknown) {
+			if (err instanceof ApiError && err.status === 404) {
+				throw notFound();
+			}
+			return null;
+		}
+	},
 	head: ({ loaderData, params }) => {
 		const title = loaderData?.displayName ?? params.code;
 		const description =
@@ -22,6 +32,7 @@ export const Route = createFileRoute('/heroes/$code')({
 				description,
 				url,
 				image,
+				imageAlt: title,
 			}),
 			links: [{ rel: 'canonical', href: url }],
 			scripts: [

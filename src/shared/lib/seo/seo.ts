@@ -12,9 +12,15 @@ export type SeoInput = {
 	description?: string;
 	keywords?: string;
 	image?: string;
+	imageAlt?: string;
+	imageWidth?: number;
+	imageHeight?: number;
 	url?: string;
 	type?: 'website' | 'article';
 	noIndex?: boolean;
+	publishedTime?: string | null;
+	modifiedTime?: string | null;
+	section?: string;
 };
 
 type MetaTag =
@@ -28,23 +34,45 @@ export const OG_IMAGE_HEIGHT = 630 as const;
 
 const defaultImage = () => absoluteUrl(OG_IMAGE_PATH);
 
+const formatTitle = (title: string): string => {
+	const trimmed = title.trim();
+	if (!trimmed) {
+		return APP_TITLE;
+	}
+	if (trimmed.toLocaleLowerCase('en').includes(APP_TITLE.toLocaleLowerCase('en'))) {
+		return trimmed;
+	}
+	return `${trimmed} · ${APP_TITLE}`;
+};
+
 export const seo = ({
 	title = APP_TITLE,
 	description = APP_DESCRIPTION,
 	keywords = APP_KEYWORDS,
-	image = defaultImage(),
+	image,
+	imageAlt,
+	imageWidth,
+	imageHeight,
 	url = SITE_URL,
 	type = 'website',
 	noIndex = false,
+	publishedTime,
+	modifiedTime,
+	section,
 }: SeoInput = {}): MetaTag[] => {
-	const fullTitle = title === APP_TITLE ? title : `${title} · ${APP_TITLE}`;
+	const fullTitle = formatTitle(title);
+	const fallbackImg = defaultImage();
+	const resolvedImage = image ?? fallbackImg;
+	const isDefaultImage = resolvedImage === fallbackImg;
+	const resolvedWidth = imageWidth ?? (isDefaultImage ? OG_IMAGE_WIDTH : undefined);
+	const resolvedHeight = imageHeight ?? (isDefaultImage ? OG_IMAGE_HEIGHT : undefined);
+	const resolvedAlt = imageAlt ?? fullTitle;
 
-	return [
+	const tags: MetaTag[] = [
 		{ title: fullTitle },
 		{ name: 'description', content: description },
 		{ name: 'keywords', content: keywords },
 		{ name: 'author', content: APP_AUTHORS },
-		{ name: 'theme-color', content: '#C4A35A' },
 		{
 			name: 'robots',
 			content: noIndex ? 'noindex, nofollow' : 'index, follow',
@@ -55,15 +83,38 @@ export const seo = ({
 		{ property: 'og:title', content: fullTitle },
 		{ property: 'og:description', content: description },
 		{ property: 'og:url', content: url },
-		{ property: 'og:image', content: image },
-		{ property: 'og:image:alt', content: fullTitle },
-		{ property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
-		{ property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
+		{ property: 'og:image', content: resolvedImage },
+		{ property: 'og:image:alt', content: resolvedAlt },
+	];
+
+	if (resolvedWidth) {
+		tags.push({ property: 'og:image:width', content: String(resolvedWidth) });
+	}
+	if (resolvedHeight) {
+		tags.push({ property: 'og:image:height', content: String(resolvedHeight) });
+	}
+
+	if (type === 'article') {
+		if (publishedTime) {
+			tags.push({ property: 'article:published_time', content: publishedTime });
+		}
+		if (modifiedTime) {
+			tags.push({ property: 'article:modified_time', content: modifiedTime });
+		}
+		if (section) {
+			tags.push({ property: 'article:section', content: section });
+		}
+	}
+
+	tags.push(
 		{ name: 'twitter:card', content: 'summary_large_image' },
 		{ name: 'twitter:title', content: fullTitle },
 		{ name: 'twitter:description', content: description },
-		{ name: 'twitter:image', content: image },
-	];
+		{ name: 'twitter:image', content: resolvedImage },
+		{ name: 'twitter:image:alt', content: resolvedAlt },
+	);
+
+	return tags;
 };
 
 type JsonLdScript = {
@@ -76,7 +127,7 @@ const jsonLd = (data: Record<string, unknown>): JsonLdScript => ({
 	children: JSON.stringify(data),
 });
 
-/** Site-wide Organization + WebSite + WebApplication graph for the document root. */
+/** Site-wide Organization + WebSite + WebApplication/VideoGame graph for the document root. */
 export const websiteJsonLd = (): JsonLdScript =>
 	jsonLd({
 		'@context': 'https://schema.org',
@@ -86,7 +137,12 @@ export const websiteJsonLd = (): JsonLdScript =>
 				'@id': `${SITE_URL}/#organization`,
 				name: APP_TITLE,
 				url: SITE_URL,
-				logo: absoluteUrl('/favicon.svg'),
+				logo: {
+					'@type': 'ImageObject',
+					url: absoluteUrl('/apple-touch-icon.png'),
+					width: 180,
+					height: 180,
+				},
 				image: defaultImage(),
 			},
 			{
@@ -99,15 +155,24 @@ export const websiteJsonLd = (): JsonLdScript =>
 				publisher: { '@id': `${SITE_URL}/#organization` },
 			},
 			{
-				'@type': 'WebApplication',
+				'@type': ['WebApplication', 'VideoGame'],
 				'@id': `${SITE_URL}/#app`,
-				name: APP_TITLE,
+				name: `${APP_TITLE}: Origins`,
 				url: SITE_URL,
 				description: APP_DESCRIPTION,
 				applicationCategory: 'GameApplication',
 				operatingSystem: 'Web',
+				gamePlatform: 'Web Browser',
+				genre: ['Turn-Based Strategy', 'Tactical RPG', 'PvP Arena'],
+				playMode: 'MultiPlayer',
 				inLanguage: 'ru-RU',
 				image: defaultImage(),
+				offers: {
+					'@type': 'Offer',
+					price: '0',
+					priceCurrency: 'RUB',
+				},
+				publisher: { '@id': `${SITE_URL}/#organization` },
 				isPartOf: { '@id': `${SITE_URL}/#website` },
 			},
 		],
@@ -146,9 +211,67 @@ export const heroJsonLd = ({ name, description, url, image }: HeroJsonLdInput): 
 		description,
 		url,
 		image,
+		mainEntityOfPage: {
+			'@type': 'WebPage',
+			'@id': url,
+		},
 		isPartOf: {
 			'@type': 'WebSite',
+			'@id': `${SITE_URL}/#website`,
 			name: APP_TITLE,
 			url: SITE_URL,
+		},
+	});
+
+export type NewsArticleJsonLdInput = {
+	headline: string;
+	description: string;
+	url: string;
+	image?: string;
+	datePublished?: string | null;
+	dateModified?: string | null;
+	section?: string;
+};
+
+/** NewsArticle structured data for `/news/$slug`. */
+export const newsArticleJsonLd = ({
+	headline,
+	description,
+	url,
+	image,
+	datePublished,
+	dateModified,
+	section,
+}: NewsArticleJsonLdInput): JsonLdScript =>
+	jsonLd({
+		'@context': 'https://schema.org',
+		'@type': 'NewsArticle',
+		headline,
+		description,
+		url,
+		image: image ? [image] : [defaultImage()],
+		inLanguage: 'ru-RU',
+		...(datePublished ? { datePublished } : {}),
+		...(dateModified ? { dateModified } : {}),
+		...(section ? { articleSection: section } : {}),
+		author: {
+			'@type': 'Organization',
+			'@id': `${SITE_URL}/#organization`,
+			name: APP_TITLE,
+		},
+		publisher: {
+			'@type': 'Organization',
+			'@id': `${SITE_URL}/#organization`,
+			name: APP_TITLE,
+			logo: {
+				'@type': 'ImageObject',
+				url: absoluteUrl('/apple-touch-icon.png'),
+				width: 180,
+				height: 180,
+			},
+		},
+		mainEntityOfPage: {
+			'@type': 'WebPage',
+			'@id': url,
 		},
 	});

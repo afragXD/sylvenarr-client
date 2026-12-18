@@ -1,4 +1,5 @@
 import { Group, Loader, Select, Stack, Table, Text, TextInput } from '@mantine/core';
+import { useLoaderData } from '@tanstack/react-router';
 import { Coins, LayoutGrid, Search, TableProperties } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -39,9 +40,10 @@ function formatRomanRank(tier: number): string {
 }
 
 export const ItemsCodexPage = () => {
-	const [items, setItems] = useState<ItemBrief[]>([]);
+	const loaderItems = useLoaderData({ from: '/heroes/items' });
+	const [items, setItems] = useState<ItemBrief[]>(loaderItems);
 	const reduced = useReducedMotion();
-	const [pending, setPending] = useState(true);
+	const [pending, setPending] = useState(loaderItems.length === 0);
 	const [error, setError] = useState<string | null>(null);
 	const [query, setQuery] = useState('');
 	const [category, setCategory] = useState<string | null>(null);
@@ -51,6 +53,9 @@ export const ItemsCodexPage = () => {
 	const [selectedCode, setSelectedCode] = useState<number | null>(null);
 
 	useEffect(() => {
+		if (loaderItems.length > 0) {
+			return;
+		}
 		let cancelled = false;
 		setPending(true);
 		setError(null);
@@ -73,7 +78,7 @@ export const ItemsCodexPage = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [loaderItems.length]);
 
 	const tierOptions = useMemo(() => {
 		const set = new Set(items.map((item) => item.tier));

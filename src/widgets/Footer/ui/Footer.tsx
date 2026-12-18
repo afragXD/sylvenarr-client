@@ -84,7 +84,7 @@ export const Footer = () => {
 					<nav className={classes.columns} aria-label="Навигация в подвале">
 						{columns.map((column) => (
 							<div key={column.title}>
-								<h3 className={classes.columnTitle}>{column.title}</h3>
+								<p className={classes.columnTitle}>{column.title}</p>
 								<ul className={classes.list}>
 									{column.links.map((link) => (
 										<li key={`${link.to}-${'hash' in link ? link.hash : ''}`}>

@@ -12,8 +12,15 @@ export const Route = createFileRoute('/robots.txt')({
 Allow: /
 Disallow: /matches
 Disallow: /lobby
+Disallow: /profile
+Disallow: /admin
+Disallow: /creator
 Disallow: /sign-in
 Disallow: /sign-up
+Disallow: /me
+Disallow: /account
+
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term /
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
@@ -21,6 +28,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 					return new Response(body, {
 						headers: {
 							'Content-Type': 'text/plain; charset=utf-8',
+							'Cache-Control': 'public, max-age=86400',
 						},
 					});
 				},

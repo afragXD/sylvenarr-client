@@ -1,17 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { fetchRating } from '@/entities/rating';
 import { RatingPage } from '@/pages/Rating';
 import { absoluteUrl } from '@/shared/constants';
-import { seo } from '@/shared/lib/seo/seo';
+import { breadcrumbJsonLd, seo } from '@/shared/lib/seo';
+
+const url = absoluteUrl('/rating');
 
 export const Route = createFileRoute('/rating')({
+	loader: () => fetchRating().catch(() => []),
 	head: () => ({
 		meta: seo({
 			title: 'Зал славы',
 			description: 'Зал славы Sylvenarr: Origins — лучшие игроки арены и их очки рейтинга.',
-			url: absoluteUrl('/rating'),
+			url,
 		}),
-		links: [{ rel: 'canonical', href: absoluteUrl('/rating') }],
+		links: [{ rel: 'canonical', href: url }],
+		scripts: [
+			breadcrumbJsonLd([
+				{ name: 'Главная', url: absoluteUrl('/') },
+				{ name: 'Зал славы', url },
+			]),
+		],
 	}),
 	component: RatingPage,
 });

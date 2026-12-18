@@ -1,10 +1,14 @@
 export const APP_TITLE = 'Sylvenarr' as const;
 
 export const APP_DESCRIPTION =
-	'Sylvenarr: Origins — пошаговые тактические дуэли в мире тёмного фэнтези прямо в браузере: двадцать семь героев, построение в два ряда, богатая лавка артефактов и честный бой без платных усилителей.' as const;
+	'Sylvenarr: Origins — пошаговая тактическая PvP-арена в браузере: 27 героев, построение в два ряда, 115 артефактов и честные дуэли без платных усилителей.' as const;
 
 export const APP_KEYWORDS =
-	'sylvenarr, origins, пошаговый pvp, герои, арена, набор отряда' as const;
+	'sylvenarr, origins, пошаговый pvp, тактическая арена, браузерная игра, герои, набор отряда' as const;
+
+/** Опциональные коды верификации поисковых систем (Яндекс Вебмастер, Google Search Console). */
+export const YANDEX_VERIFICATION = String(import.meta.env.VITE_YANDEX_VERIFICATION ?? '').trim();
+export const GOOGLE_VERIFICATION = String(import.meta.env.VITE_GOOGLE_VERIFICATION ?? '').trim();
 
 /** Автор веб-версии. */
 export const AUTHOR_NAME = 'Wormgod' as const;

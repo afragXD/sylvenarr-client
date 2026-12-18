@@ -1,5 +1,5 @@
 import { Stack, Text } from '@mantine/core';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useLoaderData, useParams } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -24,16 +24,22 @@ const formatDate = (iso: string | null): string => {
 
 export const NewsDetailPage = () => {
 	const { slug } = useParams({ from: '/news/$slug' });
-	const [item, setItem] = useState<NewsItem | null>(null);
+	const loaderItem = useLoaderData({ from: '/news/$slug' });
+	const [item, setItem] = useState<NewsItem | null>(loaderItem);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
+		if (loaderItem && loaderItem.slug === slug) {
+			setItem(loaderItem);
+			setError(null);
+			return;
+		}
 		void fetchNewsBySlug(slug)
 			.then(setItem)
 			.catch((err: unknown) => {
 				setError(err instanceof Error ? err.message : 'Статья не найдена');
 			});
-	}, [slug]);
+	}, [loaderItem, slug]);
 
 	if (error) {
 		return (
@@ -65,20 +71,27 @@ export const NewsDetailPage = () => {
 					<span>Ко всем новостям</span>
 				</Link>
 
-				<FiligreePlaque>
-					{item.coverUrl ? (
-						<div className={classes.coverWrap}>
-							<img
-								src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
-								alt=""
-								className={classes.coverImg}
-							/>
-						</div>
+				<article>
+					{item.publishedAt ? (
+						<time dateTime={item.publishedAt} hidden>
+							{formatDate(item.publishedAt)}
+						</time>
 					) : null}
-					<div className={classes.articleBody}>
-						<MarkdownBody>{item.body}</MarkdownBody>
-					</div>
-				</FiligreePlaque>
+					<FiligreePlaque>
+						{item.coverUrl ? (
+							<div className={classes.coverWrap}>
+								<img
+									src={resolveStaticUrl(item.coverUrl) ?? item.coverUrl}
+									alt={item.title}
+									className={classes.coverImg}
+								/>
+							</div>
+						) : null}
+						<div className={classes.articleBody}>
+							<MarkdownBody>{item.body}</MarkdownBody>
+						</div>
+					</FiligreePlaque>
+				</article>
 			</Stack>
 		</PageFrame>
 	);

@@ -30,24 +30,40 @@ const BANNER_TITLES: Record<1 | 2 | 3, string> = {
 	3: '3-е место · Бронзовый призёр',
 };
 
-export const NewsSection = () => {
-	const [news, setNews] = useState<NewsSummary[]>([]);
-	const [leaders, setLeaders] = useState<RatingRow[]>([]);
-	const [popularHeroes, setPopularHeroes] = useState<FavoriteHeroStat[]>([]);
+type NewsSectionProps = {
+	initialNews?: NewsSummary[];
+	initialLeaders?: RatingRow[];
+	initialPopularHeroes?: FavoriteHeroStat[];
+};
+
+export const NewsSection = ({
+	initialNews = [],
+	initialLeaders = [],
+	initialPopularHeroes = [],
+}: NewsSectionProps) => {
+	const [news, setNews] = useState<NewsSummary[]>(initialNews);
+	const [leaders, setLeaders] = useState<RatingRow[]>(initialLeaders);
+	const [popularHeroes, setPopularHeroes] = useState<FavoriteHeroStat[]>(initialPopularHeroes);
 
 	useEffect(() => {
-		void fetchNewsList({ limit: 4 })
-			.then((result) => setNews(result.items))
-			.catch(() => setNews([]));
+		if (initialNews.length === 0) {
+			void fetchNewsList({ limit: 4 })
+				.then((result) => setNews(result.items))
+				.catch(() => setNews([]));
+		}
 
-		void fetchRating()
-			.then((rows) => setLeaders(rows.slice(0, 7)))
-			.catch(() => setLeaders([]));
+		if (initialLeaders.length === 0) {
+			void fetchRating()
+				.then((rows) => setLeaders(rows.slice(0, 7)))
+				.catch(() => setLeaders([]));
+		}
 
-		void fetchFavoriteHeroes(4)
-			.then((items) => setPopularHeroes(items.slice(0, 4)))
-			.catch(() => setPopularHeroes([]));
-	}, []);
+		if (initialPopularHeroes.length === 0) {
+			void fetchFavoriteHeroes(4)
+				.then((items) => setPopularHeroes(items.slice(0, 4)))
+				.catch(() => setPopularHeroes([]));
+		}
+	}, [initialLeaders.length, initialNews.length, initialPopularHeroes.length]);
 
 	if (news.length === 0 && leaders.length === 0) {
 		return null;

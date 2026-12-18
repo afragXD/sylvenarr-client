@@ -9,7 +9,7 @@ import {
 	Table,
 	Text,
 } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { Link, useLoaderData } from '@tanstack/react-router';
 import { Crown, type LucideIcon, Medal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -27,11 +27,15 @@ const TOP_RANK_META: Record<number, { Icon: LucideIcon; color: string; title: st
 };
 
 export const PopularHeroesPage = () => {
-	const [rows, setRows] = useState<FavoriteHeroStat[]>([]);
+	const loaderRows = useLoaderData({ from: '/heroes/popular' });
+	const [rows, setRows] = useState<FavoriteHeroStat[]>(loaderRows);
 	const [error, setError] = useState<string | null>(null);
-	const [isLoading, setIsLoading] = useState(true);
+	const [isLoading, setIsLoading] = useState(loaderRows.length === 0);
 
 	useEffect(() => {
+		if (loaderRows.length > 0) {
+			return;
+		}
 		let mounted = true;
 		void fetchFavoriteHeroes(24)
 			.then((items) => {
@@ -53,7 +57,7 @@ export const PopularHeroesPage = () => {
 		return () => {
 			mounted = false;
 		};
-	}, []);
+	}, [loaderRows.length]);
 
 	const maxPicks = rows[0]?.pickCount ?? 1;
 	const totalPicks = rows.reduce((sum, item) => sum + item.pickCount, 0);

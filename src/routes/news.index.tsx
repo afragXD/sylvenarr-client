@@ -1,12 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { fetchNewsList } from '@/entities/news';
 import { NewsListPage } from '@/pages/News';
 import { absoluteUrl } from '@/shared/constants';
-import { seo } from '@/shared/lib/seo';
+import { breadcrumbJsonLd, seo } from '@/shared/lib/seo';
 
 const url = absoluteUrl('/news');
 
 export const Route = createFileRoute('/news/')({
+	loader: () => fetchNewsList({ limit: 9 }).catch(() => ({ items: [], nextCursor: null })),
 	head: () => ({
 		meta: seo({
 			title: 'Новости',
@@ -14,6 +16,12 @@ export const Route = createFileRoute('/news/')({
 			url,
 		}),
 		links: [{ rel: 'canonical', href: url }],
+		scripts: [
+			breadcrumbJsonLd([
+				{ name: 'Главная', url: absoluteUrl('/') },
+				{ name: 'Новости', url },
+			]),
+		],
 	}),
 	component: NewsListPage,
 });

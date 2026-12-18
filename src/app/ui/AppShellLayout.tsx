@@ -32,13 +32,14 @@ export const AppShellLayout = ({ children }: AppShellLayoutProps) => {
 				</AppShell.Header>
 				<AppShell.Main
 					style={{
-						paddingBottom: 'var(--cookie-notice-offset, 0px)',
 						background: 'transparent',
 					}}
 				>
 					{children}
-					<Footer />
 				</AppShell.Main>
+				<div style={{ paddingBottom: 'var(--cookie-notice-offset, 0px)' }}>
+					<Footer />
+				</div>
 				<CookieNotice />
 			</AppShell>
 		</>

@@ -1,4 +1,5 @@
 import { Box, Group, Loader, Stack, Table, Text, UnstyledButton } from '@mantine/core';
+import { useLoaderData } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
 import { Crown, type LucideIcon, Medal } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -28,10 +29,11 @@ const TOP_RANK_META: Record<number, { Icon: LucideIcon; color: string; title: st
 const SELF_ATTR = 'data-rating-self';
 
 export const RatingPage = () => {
+	const loaderRows = useLoaderData({ from: '/rating' });
 	const storePlayer = useUnit($player);
-	const [rows, setRows] = useState<RatingRow[]>([]);
+	const [rows, setRows] = useState<RatingRow[]>(loaderRows);
 	const [error, setError] = useState<string | null>(null);
-	const [isLoading, setIsLoading] = useState(true);
+	const [isLoading, setIsLoading] = useState(loaderRows.length === 0);
 	const [myRowVisible, setMyRowVisible] = useState(true);
 	const myRowRef = useRef<HTMLTableRowElement | null>(null);
 	const myListRef = useRef<HTMLLIElement | null>(null);
@@ -39,6 +41,9 @@ export const RatingPage = () => {
 	const myId = storePlayer?.id ?? null;
 
 	useEffect(() => {
+		if (loaderRows.length > 0) {
+			return;
+		}
 		let isMounted = true;
 		const load = async () => {
 			try {
@@ -62,7 +67,7 @@ export const RatingPage = () => {
 		return () => {
 			isMounted = false;
 		};
-	}, []);
+	}, [loaderRows.length]);
 
 	const myRank = myId ? rows.findIndex((row) => row.playerId === myId) + 1 : 0;
 	const myPts = myRank > 0 ? rows[myRank - 1]?.pts : undefined;

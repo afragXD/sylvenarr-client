@@ -20,6 +20,8 @@ type HeroImageProps = {
 	fit?: 'contain' | 'cover';
 	/** CSS object-position; по умолчанию center (как у Mantine Image). */
 	objectPosition?: string;
+	/** Стратегия загрузки изображения (по умолчанию `lazy`). */
+	loading?: 'lazy' | 'eager';
 };
 
 /**
@@ -35,6 +37,7 @@ export const HeroImage = ({
 	bg = 'var(--app-surface)',
 	fit = 'contain',
 	objectPosition,
+	loading = 'lazy',
 }: HeroImageProps) => {
 	const primary = variant === 'character' ? getHeroCharacterUrl(code) : getHeroPortraitUrl(code);
 
@@ -60,6 +63,8 @@ export const HeroImage = ({
 			radius={radius}
 			fit={fit}
 			bg={bg}
+			loading={loading}
+			decoding="async"
 			style={objectPosition ? { objectPosition } : undefined}
 			onError={handleError}
 		/>

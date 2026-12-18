@@ -181,11 +181,11 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 							<motion.span
 								key={line}
 								className={styles.headlineLine}
-								initial={reduced ? false : { opacity: 0, y: 20 }}
-								animate={{ opacity: 1, y: 0 }}
+								initial={reduced ? false : { y: 12 }}
+								animate={{ y: 0 }}
 								transition={{
-									duration: 0.72,
-									delay: 0.08 + index * 0.09,
+									duration: 0.62,
+									delay: 0.04 + index * 0.07,
 									ease: EASE_HERO,
 								}}
 							>
@@ -196,9 +196,9 @@ export const HeroBanner = ({ heroes = [], heroCount = null }: HeroBannerProps) =
 
 					<motion.p
 						className={styles.lead}
-						initial={reduced ? false : { opacity: 0, y: 14 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.68, delay: 0.34, ease: EASE_HERO }}
+						initial={reduced ? false : { y: 10 }}
+						animate={{ y: 0 }}
+						transition={{ duration: 0.58, delay: 0.16, ease: EASE_HERO }}
 					>
 						Живые дуэли один на один в мире тёмного фэнтези: двадцать семь самобытных героев,
 						построение в два ряда и честная битва умов, где исход решает только ваш расчёт.
