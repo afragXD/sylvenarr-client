@@ -228,6 +228,11 @@ body {
 	text-decoration-color: var(--gold-bright, #f0d28a);
 }
 
+.mantine-Popover-dropdown,
+.mantine-Popover-dropdown .mantine-ScrollArea-viewport {
+	overscroll-behavior: contain;
+}
+
 :focus-visible {
 	outline: 2px solid var(--gold-bright, #f0d28a);
 	outline-offset: 2px;

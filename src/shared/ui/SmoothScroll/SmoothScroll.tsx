@@ -45,6 +45,13 @@ export const smoothScrollToElement = (
 	});
 };
 
+const isOverlayScrollContainer = (node: HTMLElement): boolean =>
+	node.classList.contains('mantine-Popover-dropdown') ||
+	node.classList.contains('mantine-Combobox-dropdown') ||
+	node.classList.contains('mantine-Select-dropdown') ||
+	node.classList.contains('mantine-Modal-content') ||
+	node.classList.contains('mantine-Drawer-content');
+
 const isScrollBypassedRoute = (pathname: string): boolean => {
 	if (pathname.startsWith('/lobby/') && pathname.length > '/lobby/'.length) {
 		return true;
@@ -80,6 +87,8 @@ export const SmoothScroll = () => {
 			smoothWheel: true,
 			syncTouch: false,
 			wheelMultiplier: 0.95,
+			allowNestedScroll: true,
+			prevent: isOverlayScrollContainer,
 			anchors: {
 				offset: -80,
 			},
