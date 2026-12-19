@@ -1,33 +1,35 @@
 .grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-	gap: 0.9rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+	gap: 0.95rem;
 }
 
 .card {
 	display: flex;
 	flex-direction: column;
-	gap: 0.65rem;
-	padding: 0.95rem 1rem;
-	background: linear-gradient(180deg, rgba(22, 26, 38, 0.88), rgba(14, 17, 26, 0.94));
-	border: 1px solid rgba(214, 180, 108, 0.22);
+	gap: 0.7rem;
+	padding: 1rem 1.05rem;
+	background: linear-gradient(180deg, #1d1713 0%, #120e0b 100%);
+	border: 1px solid rgba(200, 155, 75, 0.26);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
 	transition:
 		border-color 180ms ease,
 		transform 180ms ease;
 }
 
 .card:hover {
-	border-color: rgba(214, 180, 108, 0.55);
+	border-color: rgba(240, 210, 138, 0.62);
 	transform: translateY(-1px);
 }
 
 .liveDot {
 	display: inline-block;
-	width: 7px;
-	height: 7px;
+	width: 8px;
+	height: 8px;
 	border-radius: 50%;
-	background: #e04f5f;
-	box-shadow: 0 0 8px rgba(224, 79, 95, 0.85);
+	background: #d83b43;
+	box-shadow: 0 0 10px rgba(216, 59, 67, 0.85);
+	flex-shrink: 0;
 }
 
 .vsRow {
@@ -35,12 +37,15 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.5rem;
+	min-width: 0;
 }
 
 .vsMark {
-	font-family: var(--font-display, serif);
-	font-size: 0.78rem;
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 0.8rem;
+	font-weight: 700;
 	letter-spacing: 0.14em;
-	color: var(--gold-ink, #d6b46c);
-	opacity: 0.8;
+	color: var(--gold-bright, #f0d28a);
+	opacity: 0.85;
+	flex-shrink: 0;
 }

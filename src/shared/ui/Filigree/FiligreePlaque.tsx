@@ -10,6 +10,8 @@ type FiligreePlaqueProps = {
 	borderColor?: string;
 	className?: string;
 	contentClassName?: string;
+	/** Стандартные внутренние отступы плашки, чтобы контент не наезжал на угловые розетки. */
+	padded?: boolean;
 	/** Плавное появление плашки и прорисовка угловой филиграни при входе во вьюпорт. */
 	animated?: boolean;
 };
@@ -49,6 +51,7 @@ export const FiligreePlaque = ({
 	borderColor,
 	className,
 	contentClassName,
+	padded = false,
 	animated = true,
 }: FiligreePlaqueProps) => {
 	const plaqueRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +82,14 @@ export const FiligreePlaque = ({
 		.filter(Boolean)
 		.join(' ');
 
+	const innerClassName = [
+		classes.plaqueContent,
+		padded ? classes.plaqueContentPadded : null,
+		contentClassName,
+	]
+		.filter(Boolean)
+		.join(' ');
+
 	if (!shouldAnimate) {
 		return (
 			<div ref={plaqueRef} data-opened="true" className={rootClassName} style={style}>
@@ -87,9 +98,7 @@ export const FiligreePlaque = ({
 				<CornerOrnament positionClass={classes.cornerTr} />
 				<CornerOrnament positionClass={classes.cornerBl} />
 				<CornerOrnament positionClass={classes.cornerBr} />
-				<div className={[classes.plaqueContent, contentClassName].filter(Boolean).join(' ')}>
-					{children}
-				</div>
+				<div className={innerClassName}>{children}</div>
 			</div>
 		);
 	}
@@ -110,9 +119,7 @@ export const FiligreePlaque = ({
 			<CornerOrnament positionClass={classes.cornerTr} />
 			<CornerOrnament positionClass={classes.cornerBl} />
 			<CornerOrnament positionClass={classes.cornerBr} />
-			<div className={[classes.plaqueContent, contentClassName].filter(Boolean).join(' ')}>
-				{children}
-			</div>
+			<div className={innerClassName}>{children}</div>
 		</motion.div>
 	);
 };

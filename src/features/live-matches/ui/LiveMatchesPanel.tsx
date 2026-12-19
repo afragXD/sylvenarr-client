@@ -71,7 +71,7 @@ export const LiveMatchesPanel = ({
 	}, [onlyTournament, limit]);
 
 	return (
-		<FiligreePlaque>
+		<FiligreePlaque padded>
 			<Stack gap="md">
 				<Group justify="space-between" align="center" wrap="wrap">
 					<Group gap="xs" align="center">
@@ -121,7 +121,7 @@ export const LiveMatchesPanel = ({
 											size="xs"
 											radius="xs"
 											variant="filled"
-											color={item.status === 'fighting' ? 'red' : 'brand'}
+											color={item.status === 'fighting' ? 'crimson' : 'brand'}
 										>
 											{item.status === 'fighting'
 												? item.stage
@@ -134,7 +134,7 @@ export const LiveMatchesPanel = ({
 												size="xs"
 												radius="xs"
 												variant="light"
-												color="yellow"
+												color="brand"
 												leftSection={<Trophy size={11} aria-hidden />}
 											>
 												Турнир

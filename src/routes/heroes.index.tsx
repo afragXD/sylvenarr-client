@@ -8,7 +8,7 @@ import { breadcrumbJsonLd, seo } from '@/shared/lib/seo';
 const url = absoluteUrl('/heroes');
 
 export const Route = createFileRoute('/heroes/')({
-	loader: () => fetchHeroes().catch(() => []),
+	loader: () => fetchHeroes({ playableOnly: false }).catch(() => []),
 	head: () => ({
 		meta: seo({
 			title: 'Герои',

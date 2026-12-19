@@ -228,15 +228,15 @@
 	min-width: 0;
 	height: 7px;
 	border-radius: 999px;
-	border: 1px solid rgba(148, 155, 176, 0.28);
-	background: rgba(6, 7, 11, 0.85);
+	border: 1px solid rgba(200, 155, 75, 0.26);
+	background: rgba(10, 8, 6, 0.9);
 	overflow: hidden;
 }
 
 .hpBarFill {
 	height: 100%;
 	border-radius: inherit;
-	background: linear-gradient(90deg, #35ad74, #4cc38a);
+	background: linear-gradient(90deg, #3c8653, #58a870);
 	transition: width 240ms ease;
 }
 
@@ -358,21 +358,38 @@
 .opponentTurn {
 	display: flex;
 	align-items: center;
-	gap: 0.7rem;
-	flex: 1 1 12rem;
-	min-height: 3.25rem;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid rgba(200, 155, 75, 0.26);
-	background: #14100d;
+	gap: 0.75rem;
+	flex: 1 1 17rem;
+	min-height: 3.35rem;
+	padding: 0.55rem 0.85rem;
+	border: 1px solid rgba(200, 155, 75, 0.3);
+	background: linear-gradient(180deg, #1a1410 0%, #120e0b 100%);
+}
+
+.opponentPortrait {
+	flex-shrink: 0;
+	line-height: 0;
+	border: 1px solid rgba(200, 155, 75, 0.35);
+}
+
+.opponentCopy {
+	flex: 1;
+	min-width: 0;
 }
 
 .opponentWait {
-	width: 0.9rem;
-	height: 0.9rem;
-	border: 2px solid rgba(200, 155, 75, 0.3);
+	flex-shrink: 0;
+	display: inline-block;
+	width: 1.1rem;
+	height: 1.1rem;
+	aspect-ratio: 1 / 1;
+	box-sizing: border-box;
+	margin-left: auto;
+	border: 2px solid rgba(200, 155, 75, 0.26);
 	border-top-color: var(--gold-bright, #f0d28a);
+	border-right-color: rgba(240, 210, 138, 0.65);
 	border-radius: 50%;
-	animation: opponentSpin 0.8s linear infinite;
+	animation: opponentSpin 0.85s linear infinite;
 }
 
 @keyframes opponentSpin {
@@ -389,6 +406,7 @@
 }
 
 .targetHint {
+	display: block;
 	width: 100%;
 	padding: 0.45rem 0.7rem;
 	border: 1px solid rgba(240, 210, 138, 0.42);
@@ -411,11 +429,70 @@
 	font-size: 0.8rem;
 }
 
+.abilityBtn {
+	background: linear-gradient(180deg, #241b14 0%, #16110d 100%);
+	border: 1px solid rgba(200, 155, 75, 0.34);
+	color: var(--text-vellum, #f2e6ce);
+	box-shadow: inset 0 1px 0 rgba(255, 236, 196, 0.06);
+}
+
+.abilityBtn:hover:not(:disabled) {
+	background: linear-gradient(180deg, #31241a 0%, #1e1711 100%);
+	border-color: rgba(240, 210, 138, 0.68);
+	color: #fff7e6;
+}
+
+.abilityBtnPrimary {
+	background: linear-gradient(180deg, #8b1e23 0%, #561114 100%);
+	border: 1px solid rgba(240, 210, 138, 0.55);
+	color: #fff6e4;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 232, 188, 0.2),
+		0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.abilityBtnPrimary:hover:not(:disabled) {
+	background: linear-gradient(180deg, #a3242a 0%, #681519 100%);
+	border-color: var(--gold-bright, #f0d28a);
+	color: #fffaf0;
+}
+
+.abilityBtnSelecting {
+	border-color: var(--gold-bright, #f0d28a);
+	box-shadow:
+		0 0 0 1px rgba(240, 210, 138, 0.58),
+		0 0 18px rgba(200, 155, 75, 0.28);
+}
+
+.abilityBtn:disabled,
+.abilityBtnPrimary:disabled {
+	background: rgba(22, 17, 14, 0.65);
+	border-color: rgba(200, 155, 75, 0.16);
+	color: rgba(199, 183, 156, 0.48);
+	box-shadow: none;
+}
+
+.tacticalBtn {
+	background: linear-gradient(180deg, #1b1613 0%, #120e0c 100%);
+	border: 1px solid rgba(199, 183, 156, 0.26);
+	color: var(--text-sand, #c7b79c);
+}
+
+.tacticalBtn:hover:not(:disabled) {
+	background: linear-gradient(180deg, #27201b 0%, #181310 100%);
+	border-color: rgba(240, 210, 138, 0.52);
+	color: var(--text-vellum, #f2e6ce);
+}
+
 .abilityBtnReason {
-	display: block;
-	font-size: 0.7rem;
+	display: inline-block;
+	margin-left: 0.45rem;
+	padding-left: 0.45rem;
+	border-left: 1px solid rgba(200, 155, 75, 0.28);
+	font-size: 0.72rem;
 	font-weight: 500;
-	opacity: 0.88;
+	color: #e2a79a;
+	opacity: 0.92;
 	line-height: 1.2;
 }
 
@@ -458,9 +535,9 @@
 	font-size: 0.64rem;
 	font-variant-numeric: tabular-nums;
 	line-height: 1;
-	color: var(--slate-mist, #949bb0);
-	border: 1px solid rgba(148, 155, 176, 0.22);
-	background: rgba(12, 15, 23, 0.85);
+	color: var(--text-sand, #c7b79c);
+	border: 1px solid rgba(200, 155, 75, 0.24);
+	background: rgba(18, 14, 11, 0.9);
 }
 
 .effectTag[data-kind="buff"] {
@@ -489,7 +566,7 @@
 }
 
 .unit[data-summon="true"] {
-	border-color: rgba(141, 107, 184, 0.48);
+	border-color: rgba(217, 168, 91, 0.46);
 }
 
 .log {
@@ -552,7 +629,7 @@
 }
 
 .logDmg[data-src="death"] {
-	color: #c8a4f8;
+	color: #d6b69e;
 	font-weight: 600;
 }
 
@@ -577,11 +654,12 @@
 }
 
 .logDmg[data-src="mind"] {
-	color: #d69df2;
+	color: #e4a595;
 	font-weight: 600;
 }
 
 .confirm {
+	display: block;
 	padding: 0.85rem 1rem;
 	border: 1px solid rgba(240, 210, 138, 0.42);
 	background: #18130f;

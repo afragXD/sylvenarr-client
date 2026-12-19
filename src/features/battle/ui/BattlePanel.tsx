@@ -45,14 +45,14 @@ import { UnitInspectModal } from './UnitInspectModal';
 
 const ABILITY_TOOLTIP_STYLES = {
 	tooltip: {
-		background: '#0E121C',
-		color: '#EDEAE4',
+		background: '#1A1410',
+		color: '#F2E6CE',
 		fontSize: 13.5,
-		lineHeight: 1.42,
-		padding: '0.6rem 0.78rem',
-		border: '1px solid rgba(214, 180, 108, 0.3)',
-		borderRadius: 5,
-		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.65)',
+		lineHeight: 1.44,
+		padding: '0.62rem 0.82rem',
+		border: '1px solid rgba(200, 155, 75, 0.38)',
+		borderRadius: 2,
+		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.72)',
 	},
 } as const;
 
@@ -175,11 +175,10 @@ export const BattlePanel = ({
 	const isMyTurn =
 		!isSpectator &&
 		Boolean(playerId) &&
-		Boolean(battle) &&
-		battle!.outcome === 'ongoing' &&
+		battle?.outcome === 'ongoing' &&
 		(phase === 'perks'
-			? Boolean(battle!.perkOffers?.some((o) => o.playerId === playerId && !o.done))
-			: battle!.turnPlayerId === playerId);
+			? Boolean(battle.perkOffers?.some((o) => o.playerId === playerId && !o.done))
+			: battle.turnPlayerId === playerId);
 
 	useEffect(() => {
 		if (isSpectator) {
@@ -380,12 +379,20 @@ export const BattlePanel = ({
 
 	const myTeam: 0 | 1 = match.host.id === playerId ? 0 : 1;
 	const myInventory = battle.teams?.[myTeam]?.inventory ?? [];
-	const fairActor =
-		phase === 'fair' && battle.fair
-			? (battle.units.find((u) => u.id === battle.fair!.traderIds[myTeam]) ??
-				battle.units.find((u) => u.playerId === playerId && u.alive) ??
-				null)
-			: null;
+	const activeFair = phase === 'fair' ? battle.fair : null;
+	const fairActor = activeFair
+		? (battle.units.find((u) => u.id === activeFair.traderIds[myTeam]) ??
+			battle.units.find((u) => (u.enslavedOriginTeam ?? u.team) === myTeam && u.alive) ??
+			null)
+		: null;
+	const logEntries = (() => {
+		const seen = new Map<string, number>();
+		return battle.log.map((line) => {
+			const count = (seen.get(line) ?? 0) + 1;
+			seen.set(line, count);
+			return { line, key: `${count}-${line}` };
+		});
+	})();
 
 	const highlightTargets = (() => {
 		if (!pendingMode) {
@@ -831,8 +838,8 @@ export const BattlePanel = ({
 							<Text size="sm" c="var(--app-text-muted)" mb={6}>
 								Журнал
 							</Text>
-							{battle.log.map((line, index) => (
-								<span key={`${index}-${line}`}>{renderBattleLogLine(line)}</span>
+							{logEntries.map(({ line, key }) => (
+								<span key={key}>{renderBattleLogLine(line)}</span>
 							))}
 						</div>
 					</div>
@@ -846,6 +853,7 @@ export const BattlePanel = ({
 				<BattleFairBar
 					fair={battle.fair}
 					units={battle.units}
+					myInventory={myInventory}
 					hostGold={battle.teams?.[0]?.gold ?? 0}
 					guestGold={battle.teams?.[1]?.gold ?? 0}
 					myTeam={isSpectator ? 0 : myTeam}
@@ -866,14 +874,14 @@ export const BattlePanel = ({
 
 			{battle.outcome === 'ongoing' && phase === 'perks' ? (
 				isSpectator ? (
-					<div className={styles.confirm} role="status">
+					<output className={styles.confirm}>
 						<Text size="sm" fw={600}>
 							Фаза выбора особых навыков
 						</Text>
 						<Text size="sm" c="var(--app-text-muted)">
 							Бойцы втайне выбирают усиления для своих героев. Бой продолжится автоматически.
 						</Text>
-					</div>
+					</output>
 				) : (
 					<BattlePerksPanel
 						offers={battle.perkOffers ?? []}
@@ -895,7 +903,7 @@ export const BattlePanel = ({
 						{confirm.detail}
 					</Text>
 					<Group gap="sm" mt={8}>
-						<Button color="accent" loading={busy} onClick={commitConfirm}>
+						<Button color="crimson" loading={busy} onClick={commitConfirm}>
 							Подтвердить
 						</Button>
 						<Button variant="default" disabled={busy} onClick={() => setConfirm(null)}>
@@ -916,7 +924,9 @@ export const BattlePanel = ({
 							return (
 								<div key={option.id} className={styles.promptOption}>
 									<Button
-										color="accent"
+										color="brand"
+										variant="light"
+										className={styles.abilityBtn}
 										loading={busy}
 										onClick={() => handlePromptChoice(option.id)}
 										onMouseEnter={() => {
@@ -948,20 +958,20 @@ export const BattlePanel = ({
 				!confirm && (
 					<div className={styles.actions} data-opponent={isMyTurn ? undefined : 'true'}>
 						{pendingMode && isMyTurn ? (
-							<div className={styles.targetHint} role="status">
-								Выберите цель · Esc — отмена
-							</div>
+							<output className={styles.targetHint}>Выберите цель · Esc — отмена</output>
 						) : null}
 						{!isMyTurn && active ? (
 							<div className={styles.opponentTurn}>
-								<HeroImage
-									code={active.heroClassCode}
-									alt={active.displayName}
-									w={40}
-									h={40}
-									radius={0}
-								/>
-								<div>
+								<span className={styles.opponentPortrait}>
+									<HeroImage
+										code={active.heroClassCode}
+										alt={active.displayName}
+										w={40}
+										h={40}
+										radius={0}
+									/>
+								</span>
+								<div className={styles.opponentCopy}>
 									<Text size="sm" fw={600}>
 										Ходит соперник: {active.displayName}
 									</Text>
@@ -969,7 +979,7 @@ export const BattlePanel = ({
 										Ожидание хода
 									</Text>
 								</div>
-								<span className={styles.opponentWait} aria-label="Ожидание" />
+								<span className={styles.opponentWait} role="img" aria-label="Ожидание" />
 							</div>
 						) : null}
 						{isMyTurn && active ? (
@@ -1021,8 +1031,13 @@ export const BattlePanel = ({
 										);
 										const button = (
 											<Button
-												variant={ability.slot === 1 ? 'filled' : 'light'}
-												color="accent"
+												variant="default"
+												className={[
+													ability.slot === 1 ? styles.abilityBtnPrimary : styles.abilityBtn,
+													selecting ? styles.abilityBtnSelecting : null,
+												]
+													.filter(Boolean)
+													.join(' ')}
 												loading={busy}
 												disabled={Boolean(ability.disabledReason)}
 												onClick={() => handleAbilityClick(ability)}
@@ -1044,14 +1059,20 @@ export const BattlePanel = ({
 												events={{ hover: true, focus: true, touch: true }}
 												styles={ABILITY_TOOLTIP_STYLES}
 											>
-												<span tabIndex={0}>{button}</span>
+												<span>{button}</span>
 											</Tooltip>
 										);
 									})
 								) : (
 									<>
 										<Button
-											color="accent"
+											variant="default"
+											className={[
+												styles.abilityBtnPrimary,
+												pendingMode?.kind === 'attack' ? styles.abilityBtnSelecting : null,
+											]
+												.filter(Boolean)
+												.join(' ')}
 											loading={busy}
 											onClick={handleAttackClick}
 											disabled={battle.legalTargetIds.length === 0}
@@ -1061,8 +1082,13 @@ export const BattlePanel = ({
 										</Button>
 										{skillLabel && (
 											<Button
-												variant="light"
-												color="accent"
+												variant="default"
+												className={[
+													styles.abilityBtn,
+													pendingMode?.kind === 'skill' ? styles.abilityBtnSelecting : null,
+												]
+													.filter(Boolean)
+													.join(' ')}
 												loading={busy}
 												onClick={handleSkillClick}
 												disabled={skillNeedsTarget && battle.legalSkillTargetIds.length === 0}
@@ -1074,8 +1100,8 @@ export const BattlePanel = ({
 									</>
 								)}
 								<Button
-									variant="light"
-									color="brand"
+									variant="default"
+									className={styles.tacticalBtn}
 									loading={busy}
 									onClick={() => {
 										setPendingMode(null);
@@ -1086,8 +1112,8 @@ export const BattlePanel = ({
 									Защита
 								</Button>
 								<Button
-									variant="light"
-									color="brand"
+									variant="default"
+									className={styles.tacticalBtn}
 									loading={busy}
 									onClick={() => {
 										setPendingMode(null);
@@ -1099,6 +1125,7 @@ export const BattlePanel = ({
 								</Button>
 								<Button
 									variant="default"
+									className={styles.tacticalBtn}
 									loading={busy}
 									onClick={() => {
 										setPendingMode(null);
@@ -1135,8 +1162,8 @@ export const BattlePanel = ({
 								return (
 									<Button
 										key={`opp-${ability.slot}`}
-										variant={ability.slot === 1 ? 'filled' : 'light'}
-										color="accent"
+										variant="default"
+										className={ability.slot === 1 ? styles.abilityBtnPrimary : styles.abilityBtn}
 										disabled
 									>
 										[{ability.slot}] {label}
@@ -1331,6 +1358,7 @@ const RowColumn = ({
 						const hpBand = ratio >= 0.5 ? 'high' : ratio >= 0.25 ? 'mid' : 'low';
 						const floats = damageFloats.filter((item) => item.unitId === unit.id);
 						const button = (
+							// biome-ignore lint/a11y/noStaticElementInteractions: карточка юнита содержит вложенную кнопку сведений и получает role="button" только в режиме выбора цели
 							<div
 								key={unit.id}
 								className={styles.unit}
@@ -1385,11 +1413,7 @@ const RowColumn = ({
 											</span>
 											<span className={styles.unitHeadSpacer} />
 											{typeof unit.lvl === 'number' ? (
-												<span
-													className={styles.lvl}
-													title="Уровень"
-													aria-label={`Уровень ${unit.lvl}`}
-												>
+												<span className={styles.lvl} title={`Уровень ${unit.lvl}`}>
 													Ур.{unit.lvl}
 												</span>
 											) : null}
@@ -1426,7 +1450,7 @@ const RowColumn = ({
 										))}
 									</div>
 								) : null}
-								<div className={styles.hpBar} aria-label={`ОЗ: ${unit.health} из ${unit.maxHp}`}>
+								<div className={styles.hpBar} title={`ОЗ: ${unit.health} из ${unit.maxHp}`}>
 									<div className={styles.hpBarTrack}>
 										<div
 											className={styles.hpBarFill}

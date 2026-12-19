@@ -97,7 +97,7 @@ const COLUMNS = [
 		links: [
 			{
 				to: '/lobby' as const,
-				label: 'Зал поединков',
+				label: 'Зал боёв',
 				note: 'Начать бой, войти по коду или смотреть живые бои',
 				preview: 'warhall' as MenuPreviewKey,
 			},

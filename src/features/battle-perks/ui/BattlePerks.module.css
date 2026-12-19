@@ -70,12 +70,17 @@
 .optionName {
 	font-weight: 600;
 	font-size: 0.88rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .optionDesc {
 	font-size: 0.76rem;
 	color: var(--slate-mist, #949bb0);
 	line-height: 1.4;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .actions {

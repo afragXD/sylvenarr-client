@@ -43,7 +43,7 @@ export const MyInvitesList = ({ invites, onAccepted }: MyInvitesListProps) => {
 
 	if (invites.length === 0) {
 		return (
-			<FiligreePlaque>
+			<FiligreePlaque padded>
 				<Text size="sm" c="var(--app-text-muted)">
 					У вас пока нет приглашений в закрытые турниры.
 				</Text>
@@ -62,7 +62,7 @@ export const MyInvitesList = ({ invites, onAccepted }: MyInvitesListProps) => {
 				const isPending = invite.status === 'pending';
 				const canAccept = isPending && invite.tournament.status === 'registration';
 				return (
-					<FiligreePlaque key={invite.id}>
+					<FiligreePlaque key={invite.id} padded>
 						<Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
 							<Stack gap={6} style={{ flex: 1, minWidth: 220 }}>
 								<Group gap="xs" wrap="wrap">
@@ -81,10 +81,10 @@ export const MyInvitesList = ({ invites, onAccepted }: MyInvitesListProps) => {
 										variant="light"
 										color={
 											invite.status === 'accepted'
-												? 'teal'
+												? 'moss'
 												: invite.status === 'pending'
-													? 'yellow'
-													: 'gray'
+													? 'brand'
+													: 'dark'
 										}
 									>
 										{TOURNAMENT_INVITE_STATUS_LABELS[invite.status]}

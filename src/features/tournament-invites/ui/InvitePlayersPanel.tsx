@@ -162,16 +162,25 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 	return (
 		<Stack gap="lg">
 			{tournament.visibility === 'closed' && tournament.inviteCode ? (
-				<FiligreePlaque>
+				<FiligreePlaque padded>
 					<Stack gap="sm">
-						<Text fw={700} style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.2rem' }}>
+						<Text
+							fw={700}
+							style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.3rem' }}
+						>
 							Инвайт-код и ссылка закрытого турнира
 						</Text>
 						<Text size="sm" c="var(--app-text-muted)">
 							Любой игрок с этим кодом или ссылкой сможет вступить в турнир, пока открыт набор.
 						</Text>
 						<Group gap="sm" wrap="wrap" align="center">
-							<Badge size="lg" radius="xs" variant="light" color="brand">
+							<Badge
+								size="lg"
+								radius="xs"
+								variant="light"
+								color="brand"
+								style={{ fontFamily: 'var(--font-mono, monospace)', letterSpacing: '0.1em' }}
+							>
 								{tournament.inviteCode}
 							</Badge>
 							<Button
@@ -186,7 +195,7 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 							<Button
 								size="xs"
 								variant="light"
-								color="accent"
+								color="brand"
 								leftSection={copiedKind === 'link' ? <Check size={14} /> : <Copy size={14} />}
 								onClick={() => void handleCopy('link', inviteLink)}
 							>
@@ -195,7 +204,7 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 							<Button
 								size="xs"
 								variant="subtle"
-								color="gray"
+								color="brand"
 								leftSection={<RefreshCw size={14} />}
 								loading={busy}
 								onClick={() => void handleRegenerateCode()}
@@ -208,9 +217,12 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 			) : null}
 
 			{canModify ? (
-				<FiligreePlaque>
+				<FiligreePlaque padded>
 					<Stack gap="md">
-						<Text fw={700} style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.2rem' }}>
+						<Text
+							fw={700}
+							style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.3rem' }}
+						>
 							Пригласить игроков по нику
 						</Text>
 						{error ? (
@@ -254,71 +266,76 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 								Игроки не найдены
 							</Text>
 						) : (
-							<Table striped highlightOnHover withTableBorder>
-								<Table.Thead>
-									<Table.Tr>
-										<Table.Th>Игрок</Table.Th>
-										<Table.Th>ПТС</Table.Th>
-										<Table.Th ta="right">Действия</Table.Th>
-									</Table.Tr>
-								</Table.Thead>
-								<Table.Tbody>
-									{results.map((item) => {
-										const isMember = participantIds.has(item.id);
-										const isSelected = selectedIds.includes(item.id);
-										return (
-											<Table.Tr key={item.id}>
-												<Table.Td>
-													<PlayerIdentity
-														name={item.displayName}
-														avatarUrl={item.avatarUrl}
-														size={26}
-													/>
-												</Table.Td>
-												<Table.Td>{item.pts}</Table.Td>
-												<Table.Td>
-													<Group justify="flex-end" gap="xs">
-														{isMember ? (
-															<Badge color="teal" variant="light" radius="xs">
-																Уже участвует
-															</Badge>
-														) : (
-															<>
-																<Button
-																	size="compact-xs"
-																	variant={isSelected ? 'filled' : 'light'}
-																	color="brand"
-																	onClick={() => handleToggleSelect(item.id)}
-																>
-																	{isSelected ? 'Выбран' : 'В приглашение'}
-																</Button>
-																<Button
-																	size="compact-xs"
-																	variant="subtle"
-																	color="gray"
-																	leftSection={<UserPlus size={13} />}
-																	disabled={busy}
-																	onClick={() => void handleDirectAdd(item.id)}
-																>
-																	Добавить сразу
-																</Button>
-															</>
-														)}
-													</Group>
-												</Table.Td>
-											</Table.Tr>
-										);
-									})}
-								</Table.Tbody>
-							</Table>
+							<Table.ScrollContainer minWidth={500}>
+								<Table striped highlightOnHover withTableBorder>
+									<Table.Thead>
+										<Table.Tr>
+											<Table.Th>Игрок</Table.Th>
+											<Table.Th>ПТС</Table.Th>
+											<Table.Th ta="right">Действия</Table.Th>
+										</Table.Tr>
+									</Table.Thead>
+									<Table.Tbody>
+										{results.map((item) => {
+											const isMember = participantIds.has(item.id);
+											const isSelected = selectedIds.includes(item.id);
+											return (
+												<Table.Tr key={item.id}>
+													<Table.Td>
+														<PlayerIdentity
+															name={item.displayName}
+															avatarUrl={item.avatarUrl}
+															size={26}
+														/>
+													</Table.Td>
+													<Table.Td>{item.pts}</Table.Td>
+													<Table.Td>
+														<Group justify="flex-end" gap="xs">
+															{isMember ? (
+																<Badge color="moss" variant="light" radius="xs">
+																	Уже участвует
+																</Badge>
+															) : (
+																<>
+																	<Button
+																		size="compact-xs"
+																		variant={isSelected ? 'filled' : 'light'}
+																		color="brand"
+																		onClick={() => handleToggleSelect(item.id)}
+																	>
+																		{isSelected ? 'Выбран' : 'В приглашение'}
+																	</Button>
+																	<Button
+																		size="compact-xs"
+																		variant="subtle"
+																		color="gray"
+																		leftSection={<UserPlus size={13} />}
+																		disabled={busy}
+																		onClick={() => void handleDirectAdd(item.id)}
+																	>
+																		Добавить сразу
+																	</Button>
+																</>
+															)}
+														</Group>
+													</Table.Td>
+												</Table.Tr>
+											);
+										})}
+									</Table.Tbody>
+								</Table>
+							</Table.ScrollContainer>
 						)}
 					</Stack>
 				</FiligreePlaque>
 			) : null}
 
-			<FiligreePlaque>
+			<FiligreePlaque padded>
 				<Stack gap="sm">
-					<Text fw={700} style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.2rem' }}>
+					<Text
+						fw={700}
+						style={{ fontFamily: 'var(--font-display, Georgia, serif)', fontSize: '1.3rem' }}
+					>
 						Отправленные приглашения ({tournament.invites.length})
 					</Text>
 					{tournament.invites.length === 0 ? (
@@ -326,72 +343,74 @@ export const InvitePlayersPanel = ({ tournament, onUpdated }: InvitePlayersPanel
 							Персональные приглашения ещё не отправлялись.
 						</Text>
 					) : (
-						<Table striped withTableBorder>
-							<Table.Thead>
-								<Table.Tr>
-									<Table.Th>Игрок</Table.Th>
-									<Table.Th>Статус</Table.Th>
-									<Table.Th>Заметка</Table.Th>
-									<Table.Th>Отправлено</Table.Th>
-									<Table.Th ta="right">Действие</Table.Th>
-								</Table.Tr>
-							</Table.Thead>
-							<Table.Tbody>
-								{tournament.invites.map((inv) => (
-									<Table.Tr key={inv.id}>
-										<Table.Td>
-											<PlayerIdentity
-												name={inv.player.displayName}
-												avatarUrl={inv.player.avatarUrl}
-												size={24}
-											/>
-										</Table.Td>
-										<Table.Td>
-											<Badge
-												size="sm"
-												radius="xs"
-												variant="light"
-												color={
-													inv.status === 'accepted'
-														? 'teal'
-														: inv.status === 'pending'
-															? 'brand'
-															: 'gray'
-												}
-											>
-												{TOURNAMENT_INVITE_STATUS_LABELS[inv.status]}
-											</Badge>
-										</Table.Td>
-										<Table.Td>
-											<Text size="xs" c="var(--app-text-muted)" lineClamp={1}>
-												{inv.message ?? '—'}
-											</Text>
-										</Table.Td>
-										<Table.Td>
-											<Text size="xs" c="var(--app-text-muted)">
-												{formatTournamentDateShort(inv.createdAt)}
-											</Text>
-										</Table.Td>
-										<Table.Td>
-											<Group justify="flex-end">
-												{inv.status === 'pending' ? (
-													<Button
-														size="compact-xs"
-														variant="subtle"
-														color="red"
-														leftSection={<Trash2 size={13} />}
-														disabled={busy}
-														onClick={() => void handleRevoke(inv.id)}
-													>
-														Отозвать
-													</Button>
-												) : null}
-											</Group>
-										</Table.Td>
+						<Table.ScrollContainer minWidth={560}>
+							<Table striped withTableBorder>
+								<Table.Thead>
+									<Table.Tr>
+										<Table.Th>Игрок</Table.Th>
+										<Table.Th>Статус</Table.Th>
+										<Table.Th>Заметка</Table.Th>
+										<Table.Th>Отправлено</Table.Th>
+										<Table.Th ta="right">Действие</Table.Th>
 									</Table.Tr>
-								))}
-							</Table.Tbody>
-						</Table>
+								</Table.Thead>
+								<Table.Tbody>
+									{tournament.invites.map((inv) => (
+										<Table.Tr key={inv.id}>
+											<Table.Td>
+												<PlayerIdentity
+													name={inv.player.displayName}
+													avatarUrl={inv.player.avatarUrl}
+													size={24}
+												/>
+											</Table.Td>
+											<Table.Td>
+												<Badge
+													size="sm"
+													radius="xs"
+													variant="light"
+													color={
+														inv.status === 'accepted'
+															? 'moss'
+															: inv.status === 'pending'
+																? 'brand'
+																: 'dark'
+													}
+												>
+													{TOURNAMENT_INVITE_STATUS_LABELS[inv.status]}
+												</Badge>
+											</Table.Td>
+											<Table.Td>
+												<Text size="xs" c="var(--app-text-muted)" lineClamp={1}>
+													{inv.message ?? '—'}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												<Text size="xs" c="var(--app-text-muted)">
+													{formatTournamentDateShort(inv.createdAt)}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												<Group justify="flex-end">
+													{inv.status === 'pending' ? (
+														<Button
+															size="compact-xs"
+															variant="subtle"
+															color="red"
+															leftSection={<Trash2 size={13} />}
+															disabled={busy}
+															onClick={() => void handleRevoke(inv.id)}
+														>
+															Отозвать
+														</Button>
+													) : null}
+												</Group>
+											</Table.Td>
+										</Table.Tr>
+									))}
+								</Table.Tbody>
+							</Table>
+						</Table.ScrollContainer>
 					)}
 				</Stack>
 			</FiligreePlaque>

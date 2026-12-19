@@ -403,7 +403,7 @@ export const AdminTournamentManagePage = () => {
 				</Group>
 
 				{notice ? (
-					<Text size="sm" c="teal" role="status">
+					<Text size="sm" c="var(--emerald-life, #4E9E68)" role="status">
 						{notice}
 					</Text>
 				) : null}
@@ -418,7 +418,7 @@ export const AdminTournamentManagePage = () => {
 						<Tabs.Tab value="invites">
 							Приглашения и доступ
 							{tournament.visibility === 'closed' ? (
-								<Badge size="xs" color="yellow" variant="light" ml={6} radius="xs">
+								<Badge size="xs" color="brand" variant="light" ml={6} radius="xs">
 									Закрытый
 								</Badge>
 							) : null}
@@ -435,12 +435,15 @@ export const AdminTournamentManagePage = () => {
 					</Tabs.Panel>
 
 					<Tabs.Panel value="participants">
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							<Stack gap="md">
 								<Group justify="space-between" wrap="wrap">
 									<Text
 										fw={700}
-										style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.2rem' }}
+										style={{
+											fontFamily: 'var(--font-display, Georgia, serif)',
+											fontSize: '1.3rem',
+										}}
 									>
 										Список участников ({tournament.participantsCount} / {tournament.maxParticipants}
 										)
@@ -463,72 +466,74 @@ export const AdminTournamentManagePage = () => {
 										откройте набор.
 									</Text>
 								) : (
-									<Table striped withTableBorder>
-										<Table.Thead>
-											<Table.Tr>
-												<Table.Th w={110}>Посев</Table.Th>
-												<Table.Th>Игрок</Table.Th>
-												<Table.Th>ПТС</Table.Th>
-												<Table.Th ta="right">Действия</Table.Th>
-											</Table.Tr>
-										</Table.Thead>
-										<Table.Tbody>
-											{tournament.participants.map((item, idx) => (
-												<Table.Tr key={item.id}>
-													<Table.Td>
-														{canEditRoster ? (
-															<NumberInput
-																size="xs"
-																min={1}
-																max={64}
-																value={seedDraft[item.player.id] ?? idx + 1}
-																onChange={(val) =>
-																	setSeedDraft((prev) => ({
-																		...prev,
-																		[item.player.id]: Number(val) || 1,
-																	}))
-																}
-															/>
-														) : (
-															<span>#{item.seed ?? idx + 1}</span>
-														)}
-													</Table.Td>
-													<Table.Td>
-														<PlayerIdentity
-															name={item.player.displayName}
-															avatarUrl={item.player.avatarUrl}
-															size={26}
-														/>
-													</Table.Td>
-													<Table.Td>{item.player.pts}</Table.Td>
-													<Table.Td ta="right">
-														{canEditRoster ? (
-															<Button
-																size="compact-xs"
-																variant="subtle"
-																color="red"
-																leftSection={<UserMinus size={13} />}
-																disabled={busy}
-																onClick={() =>
-																	void runAction(
-																		() =>
-																			removeTournamentParticipant(tournament.id, item.player.id),
-																		'Участник удалён.',
-																	)
-																}
-															>
-																Снять
-															</Button>
-														) : item.finalPlacement ? (
-															<Badge color="brand" radius="xs">
-																{item.finalPlacement} место
-															</Badge>
-														) : null}
-													</Table.Td>
+									<Table.ScrollContainer minWidth={520}>
+										<Table striped withTableBorder>
+											<Table.Thead>
+												<Table.Tr>
+													<Table.Th w={110}>Посев</Table.Th>
+													<Table.Th>Игрок</Table.Th>
+													<Table.Th>ПТС</Table.Th>
+													<Table.Th ta="right">Действия</Table.Th>
 												</Table.Tr>
-											))}
-										</Table.Tbody>
-									</Table>
+											</Table.Thead>
+											<Table.Tbody>
+												{tournament.participants.map((item, idx) => (
+													<Table.Tr key={item.id}>
+														<Table.Td>
+															{canEditRoster ? (
+																<NumberInput
+																	size="xs"
+																	min={1}
+																	max={64}
+																	value={seedDraft[item.player.id] ?? idx + 1}
+																	onChange={(val) =>
+																		setSeedDraft((prev) => ({
+																			...prev,
+																			[item.player.id]: Number(val) || 1,
+																		}))
+																	}
+																/>
+															) : (
+																<span>#{item.seed ?? idx + 1}</span>
+															)}
+														</Table.Td>
+														<Table.Td>
+															<PlayerIdentity
+																name={item.player.displayName}
+																avatarUrl={item.player.avatarUrl}
+																size={26}
+															/>
+														</Table.Td>
+														<Table.Td>{item.player.pts}</Table.Td>
+														<Table.Td ta="right">
+															{canEditRoster ? (
+																<Button
+																	size="compact-xs"
+																	variant="subtle"
+																	color="red"
+																	leftSection={<UserMinus size={13} />}
+																	disabled={busy}
+																	onClick={() =>
+																		void runAction(
+																			() =>
+																				removeTournamentParticipant(tournament.id, item.player.id),
+																			'Участник удалён.',
+																		)
+																	}
+																>
+																	Снять
+																</Button>
+															) : item.finalPlacement ? (
+																<Badge color="brand" radius="xs">
+																	{item.finalPlacement} место
+																</Badge>
+															) : null}
+														</Table.Td>
+													</Table.Tr>
+												))}
+											</Table.Tbody>
+										</Table>
+									</Table.ScrollContainer>
 								)}
 							</Stack>
 						</FiligreePlaque>
@@ -537,84 +542,89 @@ export const AdminTournamentManagePage = () => {
 					<Tabs.Panel value="bracket">
 						<Stack gap="lg">
 							{tournament.rounds.length > 0 ? (
-								<FiligreePlaque>
+								<FiligreePlaque padded>
 									<Stack gap="md">
 										<Text
 											fw={700}
-											style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.2rem' }}
+											style={{
+												fontFamily: 'var(--font-display, Georgia, serif)',
+												fontSize: '1.3rem',
+											}}
 										>
 											Расписание раундов
 										</Text>
-										<Table striped withTableBorder>
-											<Table.Thead>
-												<Table.Tr>
-													<Table.Th>Раунд</Table.Th>
-													<Table.Th>Время начала раунда</Table.Th>
-													<Table.Th w={140}>Серия</Table.Th>
-													<Table.Th ta="right">Сохранить</Table.Th>
-												</Table.Tr>
-											</Table.Thead>
-											<Table.Tbody>
-												{tournament.rounds.map((round) => {
-													const draft = roundDraft[round.id] ?? {
-														scheduledAt: '',
-														bestOf: String(round.bestOf),
-													};
-													return (
-														<Table.Tr key={round.id}>
-															<Table.Td fw={600}>{round.name}</Table.Td>
-															<Table.Td>
-																<TextInput
-																	size="xs"
-																	type="datetime-local"
-																	value={draft.scheduledAt}
-																	onChange={(event) => {
-																		const val = event.currentTarget.value;
-																		setRoundDraft((prev) => ({
-																			...prev,
-																			[round.id]: { ...draft, scheduledAt: val },
-																		}));
-																	}}
-																/>
-															</Table.Td>
-															<Table.Td>
-																<Select
-																	size="xs"
-																	value={draft.bestOf}
-																	onChange={(val) =>
-																		setRoundDraft((prev) => ({
-																			...prev,
-																			[round.id]: { ...draft, bestOf: val ?? '1' },
-																		}))
-																	}
-																	data={[
-																		{ value: '1', label: 'Bo1' },
-																		{ value: '3', label: 'Bo3' },
-																		{ value: '5', label: 'Bo5' },
-																	]}
-																/>
-															</Table.Td>
-															<Table.Td ta="right">
-																<Button
-																	size="compact-xs"
-																	variant="light"
-																	color="brand"
-																	loading={busy}
-																	onClick={() => void handleSaveRound(round)}
-																>
-																	Сохранить
-																</Button>
-															</Table.Td>
-														</Table.Tr>
-													);
-												})}
-											</Table.Tbody>
-										</Table>
+										<Table.ScrollContainer minWidth={580}>
+											<Table striped withTableBorder>
+												<Table.Thead>
+													<Table.Tr>
+														<Table.Th>Раунд</Table.Th>
+														<Table.Th>Время начала раунда</Table.Th>
+														<Table.Th w={140}>Серия</Table.Th>
+														<Table.Th ta="right">Сохранить</Table.Th>
+													</Table.Tr>
+												</Table.Thead>
+												<Table.Tbody>
+													{tournament.rounds.map((round) => {
+														const draft = roundDraft[round.id] ?? {
+															scheduledAt: '',
+															bestOf: String(round.bestOf),
+														};
+														return (
+															<Table.Tr key={round.id}>
+																<Table.Td fw={600}>{round.name}</Table.Td>
+																<Table.Td>
+																	<TextInput
+																		size="xs"
+																		type="datetime-local"
+																		value={draft.scheduledAt}
+																		onChange={(event) => {
+																			const val = event.currentTarget.value;
+																			setRoundDraft((prev) => ({
+																				...prev,
+																				[round.id]: { ...draft, scheduledAt: val },
+																			}));
+																		}}
+																	/>
+																</Table.Td>
+																<Table.Td>
+																	<Select
+																		size="xs"
+																		value={draft.bestOf}
+																		onChange={(val) =>
+																			setRoundDraft((prev) => ({
+																				...prev,
+																				[round.id]: { ...draft, bestOf: val ?? '1' },
+																			}))
+																		}
+																		data={[
+																			{ value: '1', label: 'Bo1' },
+																			{ value: '3', label: 'Bo3' },
+																			{ value: '5', label: 'Bo5' },
+																		]}
+																	/>
+																</Table.Td>
+																<Table.Td ta="right">
+																	<Button
+																		size="compact-xs"
+																		variant="light"
+																		color="brand"
+																		loading={busy}
+																		onClick={() => void handleSaveRound(round)}
+																	>
+																		Сохранить
+																	</Button>
+																</Table.Td>
+															</Table.Tr>
+														);
+													})}
+												</Table.Tbody>
+											</Table>
+										</Table.ScrollContainer>
 									</Stack>
 								</FiligreePlaque>
 							) : null}
 
-							<FiligreePlaque>
+							<FiligreePlaque padded>
 								<TournamentBracket
 									tournament={tournament}
 									currentPlayerId={player?.id ?? null}

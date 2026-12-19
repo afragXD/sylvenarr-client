@@ -14,18 +14,18 @@ const brand: MantineColorsTuple = [
 	'#583f15',
 ];
 
-/** Аметистовое плетение магии и маны (accent) */
+/** Кованая медь и тёмный янтарь — боевые слоты, навыки и ремесло (accent) */
 const accent: MantineColorsTuple = [
-	'#f5f0fa',
-	'#e5dbf2',
-	'#cbb7e4',
-	'#af91d4',
-	'#9875c4',
-	'#8D6BB8',
-	'#7654a1',
-	'#5d4083',
-	'#452e63',
-	'#2d1c42',
+	'#fdf4e7',
+	'#f7e4c8',
+	'#ecc795',
+	'#dea45f',
+	'#cf8739',
+	'#bc7124',
+	'#A45D18',
+	'#854810',
+	'#653409',
+	'#442104',
 ];
 
 /** Изумруд жизни — победы, исцеление, прирост рейтинга (moss) */
@@ -217,6 +217,11 @@ export const theme = createTheme({
 					color: '#F2E6CE',
 					fontVariantNumeric: 'tabular-nums',
 				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
 			},
 		},
 		Textarea: {
@@ -228,6 +233,111 @@ export const theme = createTheme({
 					backgroundColor: 'rgba(27, 22, 19, 0.88)',
 					borderColor: 'rgba(200, 155, 75, 0.24)',
 					color: '#F2E6CE',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
+			},
+		},
+		MultiSelect: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				input: {
+					backgroundColor: 'rgba(27, 22, 19, 0.88)',
+					borderColor: 'rgba(200, 155, 75, 0.24)',
+					color: '#F2E6CE',
+				},
+				dropdown: {
+					backgroundColor: '#15110E',
+					borderColor: 'rgba(200, 155, 75, 0.3)',
+					backdropFilter: 'blur(16px)',
+				},
+				pill: {
+					backgroundColor: 'rgba(200, 155, 75, 0.16)',
+					border: '1px solid rgba(200, 155, 75, 0.35)',
+					color: '#F2E6CE',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#D6C6AA',
+					marginBottom: '0.3rem',
+				},
+			},
+		},
+		SegmentedControl: {
+			defaultProps: {
+				radius: 'xs',
+			},
+			styles: {
+				root: {
+					backgroundColor: '#120E0B',
+					border: '1px solid rgba(200, 155, 75, 0.26)',
+					padding: '3px',
+				},
+				indicator: {
+					background: 'linear-gradient(180deg, #5d1519 0%, #380c0f 100%)',
+					border: '1px solid rgba(240, 210, 138, 0.48)',
+					boxShadow: '0 4px 12px rgba(0, 0, 0, 0.45)',
+				},
+				label: {
+					fontFamily: SANS_FONT,
+					fontWeight: 500,
+					color: '#C7B79C',
+				},
+			},
+		},
+		Switch: {
+			defaultProps: {
+				color: 'crimson',
+			},
+			styles: {
+				track: {
+					cursor: 'pointer',
+				},
+				label: {
+					fontWeight: 500,
+					color: '#F2E6CE',
+					cursor: 'pointer',
+				},
+				description: {
+					color: '#A5957D',
+				},
+			},
+		},
+		Tabs: {
+			styles: {
+				list: {
+					borderColor: 'rgba(200, 155, 75, 0.26)',
+				},
+				tab: {
+					fontFamily: DISPLAY_FONT,
+					fontSize: '0.98rem',
+					fontWeight: 600,
+					letterSpacing: '0.04em',
+					padding: '0.62rem 1rem',
+				},
+			},
+		},
+		Table: {
+			defaultProps: {
+				borderColor: 'rgba(200, 155, 75, 0.22)',
+				stripedColor: 'rgba(200, 155, 75, 0.04)',
+				highlightOnHoverColor: 'rgba(200, 155, 75, 0.08)',
+				verticalSpacing: 'sm',
+				horizontalSpacing: 'md',
+			},
+			styles: {
+				th: {
+					fontFamily: DISPLAY_FONT,
+					fontSize: '0.84rem',
+					fontWeight: 600,
+					letterSpacing: '0.06em',
+					textTransform: 'uppercase',
+					color: '#D6C6AA',
 				},
 			},
 		},
@@ -301,7 +411,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => ({
 		'--crimson-seal': '#9E1F24',
 		'--crimson-bright': '#C42B32',
 		'--emerald-life': '#4E9E68',
-		'--amethyst-weave': '#8D6BB8',
+		'--amethyst-weave': '#B87333',
 		'--font-display': DISPLAY_FONT,
 		'--font-serif': SERIF_FONT,
 		'--font-sans': SANS_FONT,

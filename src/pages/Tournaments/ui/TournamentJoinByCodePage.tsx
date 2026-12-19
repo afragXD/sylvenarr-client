@@ -54,7 +54,7 @@ export const TournamentJoinByCodePage = () => {
 			lead={`Код приглашения: ${inviteCode.toUpperCase()}`}
 			scene={getSceneUrl('larian-colosseum.webp')}
 		>
-			<FiligreePlaque>
+			<FiligreePlaque padded>
 				<Stack gap="md">
 					{!sessionChecked ? (
 						<Text c="var(--app-text-muted)">Проверка сессии…</Text>

@@ -320,12 +320,12 @@ export const TournamentDetailPage = () => {
 							variant="filled"
 							color={
 								tournament.status === 'running'
-									? 'red'
+									? 'crimson'
 									: tournament.status === 'registration'
 										? 'brand'
 										: tournament.status === 'finished'
-											? 'teal'
-											: 'gray'
+											? 'moss'
+											: 'dark'
 							}
 						>
 							{TOURNAMENT_STATUS_LABELS[tournament.status]}
@@ -334,7 +334,7 @@ export const TournamentDetailPage = () => {
 							size="sm"
 							radius="xs"
 							variant="light"
-							color={tournament.visibility === 'closed' ? 'yellow' : 'gray'}
+							color={tournament.visibility === 'closed' ? 'brand' : 'dark'}
 							leftSection={
 								tournament.visibility === 'closed' ? <Lock size={12} /> : <Globe size={12} />
 							}
@@ -405,7 +405,7 @@ export const TournamentDetailPage = () => {
 										: 'Принять участие'}
 								</Button>
 							) : (
-								<Badge variant="light" color="yellow" size="lg" radius="xs">
+								<Badge variant="light" color="brand" size="lg" radius="xs">
 									Вход только по приглашению или коду
 								</Badge>
 							)
@@ -430,7 +430,7 @@ export const TournamentDetailPage = () => {
 				</Group>
 
 				{notice ? (
-					<Text size="sm" c="teal" role="status">
+					<Text size="sm" c="var(--emerald-life, #4E9E68)" role="status">
 						{notice}
 					</Text>
 				) : null}
@@ -441,11 +441,11 @@ export const TournamentDetailPage = () => {
 				) : null}
 
 				{tournament.winner ? (
-					<FiligreePlaque>
+					<FiligreePlaque padded tone="crimson">
 						<Group gap="md" align="center" wrap="wrap">
-							<Trophy size={26} color="var(--gold-ink, #d6b46c)" aria-hidden />
+							<Trophy size={26} color="var(--gold-bright, #f0d28a)" aria-hidden />
 							<Stack gap={2}>
-								<Text size="xs" tt="uppercase" c="var(--app-text-muted)" fw={600}>
+								<Text size="xs" tt="uppercase" c="var(--gold-brass, #c89b4b)" fw={700}>
 									Чемпион турнира
 								</Text>
 								<PlayerIdentity
@@ -458,27 +458,23 @@ export const TournamentDetailPage = () => {
 					</FiligreePlaque>
 				) : null}
 
-				<FiligreePlaque>
-					<Group gap="xl" wrap="wrap">
-						<Group gap="xs">
-							<Calendar size={16} color="var(--gold-ink, #d6b46c)" aria-hidden />
-							<Stack gap={0}>
-								<Text size="xs" c="var(--app-text-muted)">
-									Старт турнира
-								</Text>
-								<Text size="sm" fw={600}>
+				<FiligreePlaque padded>
+					<div className={styles.summaryStrip}>
+						<div className={styles.summaryItem}>
+							<Calendar size={17} color="var(--gold-bright, #f0d28a)" aria-hidden />
+							<div>
+								<div className={styles.summaryLabel}>Старт турнира</div>
+								<div className={styles.summaryValue}>
 									{formatTournamentDateTime(tournament.startsAt)}
-								</Text>
-							</Stack>
-						</Group>
+								</div>
+							</div>
+						</div>
 						{tournament.registrationStartsAt || tournament.registrationEndsAt ? (
-							<Group gap="xs">
-								<Clock size={16} color="var(--gold-ink, #d6b46c)" aria-hidden />
-								<Stack gap={0}>
-									<Text size="xs" c="var(--app-text-muted)">
-										Окно регистрации
-									</Text>
-									<Text size="sm" fw={600}>
+							<div className={styles.summaryItem}>
+								<Clock size={17} color="var(--gold-bright, #f0d28a)" aria-hidden />
+								<div>
+									<div className={styles.summaryLabel}>Окно регистрации</div>
+									<div className={styles.summaryValue}>
 										{tournament.registrationStartsAt
 											? formatTournamentDateTime(tournament.registrationStartsAt)
 											: 'Открыта'}{' '}
@@ -486,28 +482,28 @@ export const TournamentDetailPage = () => {
 										{tournament.registrationEndsAt
 											? formatTournamentDateTime(tournament.registrationEndsAt)
 											: 'до старта'}
-									</Text>
-								</Stack>
-							</Group>
+									</div>
+								</div>
+							</div>
 						) : null}
-						<Stack gap={0}>
-							<Text size="xs" c="var(--app-text-muted)">
-								Формат и серии
-							</Text>
-							<Text size="sm" fw={600}>
-								Выбывание · Bo{tournament.bestOf} / Финал Bo{tournament.finalBestOf}
-								{tournament.hasThirdPlaceMatch ? ' · Матч за 3-е место' : ''}
-							</Text>
-						</Stack>
-						<Stack gap={0}>
-							<Text size="xs" c="var(--app-text-muted)">
-								Окно явки
-							</Text>
-							<Text size="sm" fw={600}>
-								{tournament.checkInWindowMinutes} мин.
-							</Text>
-						</Stack>
-					</Group>
+						<div className={styles.summaryItem}>
+							<Trophy size={17} color="var(--gold-bright, #f0d28a)" aria-hidden />
+							<div>
+								<div className={styles.summaryLabel}>Формат и серии</div>
+								<div className={styles.summaryValue}>
+									Выбывание · Bo{tournament.bestOf} / Финал Bo{tournament.finalBestOf}
+									{tournament.hasThirdPlaceMatch ? ' · Матч за 3-е место' : ''}
+								</div>
+							</div>
+						</div>
+						<div className={styles.summaryItem}>
+							<Clock size={17} color="var(--gold-bright, #f0d28a)" aria-hidden />
+							<div>
+								<div className={styles.summaryLabel}>Окно явки</div>
+								<div className={styles.summaryValue}>{tournament.checkInWindowMinutes} мин.</div>
+							</div>
+						</div>
+					</div>
 				</FiligreePlaque>
 
 				<Tabs defaultValue={tournament.rounds.length > 0 ? 'bracket' : 'participants'}>
@@ -519,7 +515,7 @@ export const TournamentDetailPage = () => {
 					</Tabs.List>
 
 					<Tabs.Panel value="bracket">
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							<TournamentBracket
 								tournament={tournament}
 								currentPlayerId={player?.id ?? null}
@@ -530,7 +526,7 @@ export const TournamentDetailPage = () => {
 					</Tabs.Panel>
 
 					<Tabs.Panel value="schedule">
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							{tournament.rounds.length === 0 ? (
 								<Stack gap="xs">
 									<Text size="sm" c="var(--app-text-muted)">
@@ -563,58 +559,64 @@ export const TournamentDetailPage = () => {
 														Время раунда: {formatTournamentDateTime(round.scheduledAt)}
 													</Text>
 												</Group>
-												<Table striped withTableBorder>
-													<Table.Thead>
-														<Table.Tr>
-															<Table.Th>Пара</Table.Th>
-															<Table.Th>Время боя</Table.Th>
-															<Table.Th>Счёт</Table.Th>
-															<Table.Th>Статус</Table.Th>
-															<Table.Th ta="right">Трансляция</Table.Th>
-														</Table.Tr>
-													</Table.Thead>
-													<Table.Tbody>
-														{roundMatches.map((match) => (
-															<Table.Tr key={match.id}>
-																<Table.Td>
-																	<Text size="sm" fw={500}>
-																		{match.player1?.displayName ?? 'Ожидание'} vs{' '}
-																		{match.player2?.displayName ?? 'Ожидание'}
-																	</Text>
-																</Table.Td>
-																<Table.Td>
-																	<Text size="xs" c="var(--app-text-muted)">
-																		{formatTournamentDateTime(match.effectiveScheduledAt)}
-																	</Text>
-																</Table.Td>
-																<Table.Td>
-																	{match.player1Score} : {match.player2Score}
-																</Table.Td>
-																<Table.Td>
-																	<Badge size="xs" radius="xs" variant="light" color="brand">
-																		{TOURNAMENT_MATCH_STATUS_LABELS[match.status]}
-																	</Badge>
-																</Table.Td>
-																<Table.Td ta="right">
-																	{match.status === 'in_progress' &&
-																	match.activeMatchId &&
-																	tournament.rules.spectatorsAllowed !== false ? (
-																		<Button
-																			component={Link}
-																			to={`/watch/${match.activeMatchId}`}
-																			size="compact-xs"
-																			variant="light"
-																			color="red"
-																			leftSection={<Eye size={13} />}
-																		>
-																			Смотреть
-																		</Button>
-																	) : null}
-																</Table.Td>
+												<Table.ScrollContainer minWidth={560}>
+													<Table striped withTableBorder>
+														<Table.Thead>
+															<Table.Tr>
+																<Table.Th>Пара</Table.Th>
+																<Table.Th>Время боя</Table.Th>
+																<Table.Th>Счёт</Table.Th>
+																<Table.Th>Статус</Table.Th>
+																<Table.Th ta="right">Трансляция</Table.Th>
 															</Table.Tr>
-														))}
-													</Table.Tbody>
-												</Table>
+														</Table.Thead>
+														<Table.Tbody>
+															{roundMatches.map((match) => (
+																<Table.Tr key={match.id}>
+																	<Table.Td>
+																		<Text size="sm" fw={500}>
+																			{match.player1?.displayName ?? 'Ожидание'} vs{' '}
+																			{match.player2?.displayName ?? 'Ожидание'}
+																		</Text>
+																	</Table.Td>
+																	<Table.Td>
+																		<Text
+																			size="xs"
+																			c="var(--app-text-muted)"
+																			style={{ fontVariantNumeric: 'tabular-nums' }}
+																		>
+																			{formatTournamentDateTime(match.effectiveScheduledAt)}
+																		</Text>
+																	</Table.Td>
+																	<Table.Td style={{ fontVariantNumeric: 'tabular-nums' }}>
+																		{match.player1Score} : {match.player2Score}
+																	</Table.Td>
+																	<Table.Td>
+																		<Badge size="xs" radius="xs" variant="light" color="brand">
+																			{TOURNAMENT_MATCH_STATUS_LABELS[match.status]}
+																		</Badge>
+																	</Table.Td>
+																	<Table.Td ta="right">
+																		{match.status === 'in_progress' &&
+																		match.activeMatchId &&
+																		tournament.rules.spectatorsAllowed !== false ? (
+																			<Button
+																				component={Link}
+																				to={`/watch/${match.activeMatchId}`}
+																				size="compact-xs"
+																				variant="light"
+																				color="crimson"
+																				leftSection={<Eye size={13} />}
+																			>
+																				Смотреть
+																			</Button>
+																		) : null}
+																	</Table.Td>
+																</Table.Tr>
+															))}
+														</Table.Tbody>
+													</Table>
+												</Table.ScrollContainer>
 											</Stack>
 										);
 									})}
@@ -624,61 +626,67 @@ export const TournamentDetailPage = () => {
 					</Tabs.Panel>
 
 					<Tabs.Panel value="participants">
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							{tournament.participants.length === 0 ? (
 								<Text size="sm" c="var(--app-text-muted)">
 									Список участников пока пуст.
 								</Text>
 							) : (
-								<Table striped highlightOnHover withTableBorder>
-									<Table.Thead>
-										<Table.Tr>
-											<Table.Th>Посев</Table.Th>
-											<Table.Th>Игрок</Table.Th>
-											<Table.Th>ПТС</Table.Th>
-											<Table.Th>Итог</Table.Th>
-										</Table.Tr>
-									</Table.Thead>
-									<Table.Tbody>
-										{tournament.participants.map((item, index) => (
-											<Table.Tr key={item.id}>
-												<Table.Td>#{item.seed ?? index + 1}</Table.Td>
-												<Table.Td>
-													<PlayerIdentity
-														name={item.player.displayName}
-														avatarUrl={item.player.avatarUrl}
-														size={26}
-													/>
-												</Table.Td>
-												<Table.Td>{item.player.pts}</Table.Td>
-												<Table.Td>
-													{item.finalPlacement ? (
-														<Badge
-															color={item.finalPlacement === 1 ? 'yellow' : 'brand'}
-															radius="xs"
-														>
-															{item.finalPlacement} место
-														</Badge>
-													) : item.status === 'eliminated' ? (
-														<Text size="xs" c="var(--app-text-muted)">
-															Выбыл
-														</Text>
-													) : (
-														<Text size="xs" c="teal">
-															В игре
-														</Text>
-													)}
-												</Table.Td>
+								<Table.ScrollContainer minWidth={480}>
+									<Table striped highlightOnHover withTableBorder>
+										<Table.Thead>
+											<Table.Tr>
+												<Table.Th>Посев</Table.Th>
+												<Table.Th>Игрок</Table.Th>
+												<Table.Th>ПТС</Table.Th>
+												<Table.Th>Итог</Table.Th>
 											</Table.Tr>
-										))}
-									</Table.Tbody>
-								</Table>
+										</Table.Thead>
+										<Table.Tbody>
+											{tournament.participants.map((item, index) => (
+												<Table.Tr key={item.id}>
+													<Table.Td style={{ fontVariantNumeric: 'tabular-nums' }}>
+														#{item.seed ?? index + 1}
+													</Table.Td>
+													<Table.Td>
+														<PlayerIdentity
+															name={item.player.displayName}
+															avatarUrl={item.player.avatarUrl}
+															size={26}
+														/>
+													</Table.Td>
+													<Table.Td style={{ fontVariantNumeric: 'tabular-nums' }}>
+														{item.player.pts}
+													</Table.Td>
+													<Table.Td>
+														{item.finalPlacement ? (
+															<Badge
+																color={item.finalPlacement === 1 ? 'brand' : 'moss'}
+																radius="xs"
+															>
+																{item.finalPlacement} место
+															</Badge>
+														) : item.status === 'eliminated' ? (
+															<Text size="xs" c="var(--app-text-muted)">
+																Выбыл
+															</Text>
+														) : (
+															<Text size="xs" c="var(--emerald-life, #4E9E68)" fw={600}>
+																В игре
+															</Text>
+														)}
+													</Table.Td>
+												</Table.Tr>
+											))}
+										</Table.Tbody>
+									</Table>
+								</Table.ScrollContainer>
 							)}
 						</FiligreePlaque>
 					</Tabs.Panel>
 
 					<Tabs.Panel value="rules">
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							<Stack gap="lg">
 								{tournament.description ? (
 									<Stack gap={4}>

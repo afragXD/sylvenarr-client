@@ -64,6 +64,8 @@ export type BattleUnit = {
 	id: string;
 	playerId: string;
 	team: 0 | 1;
+	/** Исходная команда до временного порабощения (ENSLAVED). */
+	enslavedOriginTeam?: 0 | 1 | null;
 	heroClassCode: string;
 	displayName: string;
 	row: number;
@@ -165,6 +167,10 @@ export type FairShopEntry = {
 export type FairSellEntry = {
 	code: number;
 	name: string;
+	description?: string;
+	category?: number;
+	tier?: number;
+	quantity?: number;
 	sellPrice: number;
 };
 

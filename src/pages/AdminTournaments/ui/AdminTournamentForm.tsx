@@ -158,14 +158,24 @@ export const AdminTournamentForm = ({
 	return (
 		<form onSubmit={handleFormSubmit}>
 			<Stack gap="lg">
-				<FiligreePlaque>
-					<Stack gap="md">
-						<Text
-							fw={700}
-							style={{ fontFamily: 'var(--font-display, serif)', fontSize: '1.35rem' }}
-						>
-							Основные параметры и даты
-						</Text>
+				<FiligreePlaque padded>
+					<Stack gap="lg">
+						<Stack gap={4}>
+							<Text
+								fw={700}
+								style={{
+									fontFamily: 'var(--font-display, Georgia, serif)',
+									fontSize: '1.45rem',
+									lineHeight: 1.12,
+									color: 'var(--text-vellum, #f2e6ce)',
+								}}
+							>
+								Основные параметры и даты
+							</Text>
+							<Text size="sm" c="var(--text-sand)" style={{ lineHeight: 1.45 }}>
+								Название, регламент, режим доступа, окно регистрации и формат турнирной сетки.
+							</Text>
+						</Stack>
 
 						<TextInput
 							required
@@ -185,11 +195,12 @@ export const AdminTournamentForm = ({
 						/>
 
 						<SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-							<Stack gap={4}>
-								<Text size="xs" c="var(--app-text-muted)" fw={500}>
+							<Stack gap={5}>
+								<Text size="sm" c="#D6C6AA" fw={500}>
 									Тип доступа
 								</Text>
 								<SegmentedControl
+									fullWidth
 									disabled={lockedBracket}
 									value={visibility}
 									onChange={(value) => setVisibility(value as TournamentVisibility)}
@@ -201,11 +212,12 @@ export const AdminTournamentForm = ({
 							</Stack>
 
 							{!initial ? (
-								<Stack gap={4}>
-									<Text size="xs" c="var(--app-text-muted)" fw={500}>
+								<Stack gap={5}>
+									<Text size="sm" c="#D6C6AA" fw={500}>
 										Начальный статус
 									</Text>
 									<SegmentedControl
+										fullWidth
 										value={status}
 										onChange={(value) => setStatus(value as 'draft' | 'registration')}
 										data={[
@@ -346,8 +358,8 @@ export const AdminTournamentForm = ({
 					</Text>
 				) : null}
 
-				<Group justify="flex-end">
-					<Button type="submit" color="brand" size="md" loading={busy}>
+				<Group justify="flex-end" pt="xs">
+					<Button type="submit" color="crimson" size="md" loading={busy}>
 						{submitLabel}
 					</Button>
 				</Group>

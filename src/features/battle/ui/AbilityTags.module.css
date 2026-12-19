@@ -22,8 +22,8 @@
 }
 
 .tag[data-tag="debuff"] {
-	border-color: color-mix(in srgb, var(--mantine-color-accent-filled) 45%, var(--app-border));
-	color: color-mix(in srgb, var(--mantine-color-accent-filled) 70%, var(--app-text));
+	border-color: rgba(214, 92, 98, 0.48);
+	color: #f4b4b8;
 }
 
 .tag[data-tag="attack"],

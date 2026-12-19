@@ -55,7 +55,7 @@ const ReadOnlyDraftSide = ({
 	const front = picks.filter((pick) => pick.row === 0);
 	const back = picks.filter((pick) => pick.row === 1);
 	return (
-		<FiligreePlaque>
+		<FiligreePlaque padded>
 			<Stack gap="sm">
 				<Group justify="space-between" wrap="wrap">
 					<PlayerIdentity name={title} avatarUrl={avatarUrl} size={28} />

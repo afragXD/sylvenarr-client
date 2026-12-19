@@ -1,13 +1,27 @@
-import { Button } from '@mantine/core';
+import { Button, Tooltip } from '@mantine/core';
+import { ShoppingBag, Store } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { perkName, tierRarity } from '@/entities/item';
-import type { BattleUnit, FairShopEntry, FairSummary } from '@/entities/match';
+import { categoryLabel, perkName, tierRarity, tierRarityTitle } from '@/entities/item';
+import type { BattleUnit, FairShopEntry, FairSummary, InventoryStack } from '@/entities/match';
 import { requiredPerkForCategory, teamHasItemPerk } from '@/features/battle-inventory';
 import { ItemGlyph } from '@/shared/ui/ItemGlyph';
 import { PerkGlyph } from '@/shared/ui/PerkGlyph';
 
 import styles from './BattleFair.module.css';
+
+const FAIR_TOOLTIP_STYLES = {
+	tooltip: {
+		background: '#1A1410',
+		color: '#F2E6CE',
+		fontSize: 13.5,
+		lineHeight: 1.44,
+		padding: '0.62rem 0.82rem',
+		border: '1px solid rgba(200, 155, 75, 0.42)',
+		borderRadius: 2,
+		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.78)',
+	},
+} as const;
 
 type FlyItem = {
 	readonly seq: number;
@@ -20,6 +34,7 @@ type FlyItem = {
 type BattleFairBarProps = {
 	readonly fair: FairSummary;
 	readonly units: readonly BattleUnit[];
+	readonly myInventory?: readonly InventoryStack[];
 	readonly hostGold: number;
 	readonly guestGold: number;
 	readonly myTeam: 0 | 1;
@@ -34,11 +49,12 @@ type BattleFairBarProps = {
 };
 
 /**
- * Прилавок ярмарки: кошельки, очередь, товары, кнопки торговли.
+ * Прилавок ярмарки: кошельки, очередь, разделённые секции витрины и своей сумки, тултипы и торги.
  */
 export function BattleFairBar({
 	fair,
 	units,
+	myInventory = [],
 	hostGold,
 	guestGold,
 	myTeam,
@@ -60,6 +76,16 @@ export function BattleFairBar({
 		shop: fair.shop,
 	});
 	const flySeqRef = useRef(0);
+	const prevTurnKeyRef = useRef(`${fair.index}:${fair.turnTeam}`);
+
+	const shopEntries = useMemo(() => {
+		const seen = new Map<number, number>();
+		return fair.shop.map((item) => {
+			const count = (seen.get(item.code) ?? 0) + 1;
+			seen.set(item.code, count);
+			return { item, key: `${item.code}-${item.buyPrice}-${count}` };
+		});
+	}, [fair.shop]);
 
 	const turnName =
 		fair.turnTeam === 0
@@ -75,8 +101,16 @@ export function BattleFairBar({
 	const canSell = Boolean(isMyTurn && selectedSellEntry);
 
 	const myAllies = useMemo(
-		() => units.filter((unit) => unit.team === myTeam && unit.alive && !unit.isSummon),
+		() =>
+			units.filter(
+				(unit) => (unit.enslavedOriginTeam ?? unit.team) === myTeam && unit.alive && !unit.isSummon,
+			),
 		[units, myTeam],
+	);
+
+	const inventoryByCode = useMemo(
+		() => new Map(myInventory.map((stack) => [stack.code, stack])),
+		[myInventory],
 	);
 
 	useEffect(() => {
@@ -122,9 +156,13 @@ export function BattleFairBar({
 	}, [fly]);
 
 	useEffect(() => {
-		setSelectedShop(null);
-		setSelectedSell(null);
-	}, [fair.turnTeam, fair.index]);
+		const nextKey = `${fair.index}:${fair.turnTeam}`;
+		if (prevTurnKeyRef.current !== nextKey) {
+			prevTurnKeyRef.current = nextKey;
+			setSelectedShop(null);
+			setSelectedSell(null);
+		}
+	}, [fair.index, fair.turnTeam]);
 
 	return (
 		<>
@@ -133,15 +171,17 @@ export function BattleFairBar({
 					<span className={styles.walletSide} title={hostName}>
 						{hostGold}
 					</span>
-					<p className={styles.turn}>Очередь: {turnName}</p>
+					<p className={styles.turn}>
+						Ярмарка #{fair.index} · Очередь: <strong>{turnName}</strong>
+					</p>
 					<span className={styles.walletSide} title={guestName}>
 						{guestGold}
 					</span>
 				</div>
 
 				{myAllies.length > 0 ? (
-					<div className={styles.teamPerks} aria-label="Перки вашего отряда">
-						<p className={styles.teamPerksTitle}>Перки отряда</p>
+					<section className={styles.teamPerks} aria-label="Перки вашего отряда">
+						<p className={styles.teamPerksTitle}>Навыки снаряжения отряда</p>
 						<ul className={styles.teamPerksList}>
 							{myAllies.map((unit) => (
 								<li key={unit.id}>
@@ -159,105 +199,214 @@ export function BattleFairBar({
 								</li>
 							))}
 						</ul>
-					</div>
+					</section>
 				) : null}
 
-				{fair.shop.length === 0 ? (
-					<p className={styles.turn}>Всё распродано</p>
-				) : (
-					<div className={styles.shop}>
-						{fair.shop.map((item) => {
-							const rarity = tierRarity(item.tier);
-							const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
-							const perk = requiredPerkForCategory(item.category);
-							const hasTeamPerk = teamHasItemPerk(myAllies, item.category);
-							const reason = !hasTeamPerk && perk ? `Нужен навык: ${perk.name}` : item.description;
-							return (
-								<button
-									key={`${item.code}-${item.buyPrice}`}
-									type="button"
-									className={`${styles.card}${selectedShop === item.code ? ` ${styles.cardSelected}` : ''}${!hasTeamPerk ? ` ${styles.cardNoPerk}` : ''}`}
-									disabled={!isMyTurn || busy}
-									title={reason}
-									onClick={() => {
-										setSelectedShop(item.code);
-										setSelectedSell(null);
-									}}
-								>
-									<span className={styles.cardTop}>
-										<ItemGlyph
-											code={item.code}
-											category={item.category}
-											tier={item.tier}
-											size={44}
-											title={item.name}
-										/>
-										<span className={styles.cardName} style={rarityStyle}>
-											{item.name}
+				{/* Секция 1: Витрина торговца (покупка) */}
+				<section className={styles.shopZone} aria-label="Прилавок ярмарки — покупка">
+					<div className={styles.zoneHeader}>
+						<div className={styles.zoneTitleWrap}>
+							<Store size={15} className={styles.zoneIconShop} aria-hidden />
+							<span className={styles.zoneTitle}>Прилавок ярмарки</span>
+							<span className={styles.zoneBadgeShop}>Покупка</span>
+						</div>
+						<span className={styles.zoneCount}>
+							{fair.shop.length > 0 ? `Лотов: ${fair.shop.length}` : 'Распродано'}
+						</span>
+					</div>
+
+					{fair.shop.length === 0 ? (
+						<p className={styles.zoneEmpty}>Все товары на прилавке распроданы.</p>
+					) : (
+						<div className={styles.shop}>
+							{shopEntries.map(({ item, key }) => {
+								const rarity = tierRarity(item.tier);
+								const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
+								const perk = requiredPerkForCategory(item.category);
+								const hasTeamPerk = teamHasItemPerk(myAllies, item.category);
+								const tip = (
+									<div className={styles.tip}>
+										<strong style={rarityStyle}>{item.name}</strong>
+										<span className={styles.tipMeta}>
+											{categoryLabel(item.category)} · {tierRarityTitle(item.tier)} (ранг{' '}
+											{item.tier})
 										</span>
-									</span>
-									<span
-										className={`${styles.price}${traderGold < item.buyPrice ? ` ${styles.priceShort}` : ''}`}
+										{item.description ? <span>{item.description}</span> : null}
+										<span className={styles.tipPrice}>Цена покупки: {item.buyPrice} золота</span>
+										{perk ? (
+											<span className={hasTeamPerk ? styles.tipMeta : styles.tipWarn}>
+												{hasTeamPerk
+													? `Навык в отряде есть: ${perk.name}`
+													: `В отряде нет навыка: ${perk.name}`}
+											</span>
+										) : null}
+									</div>
+								);
+								return (
+									<Tooltip
+										key={key}
+										label={tip}
+										multiline
+										maw={310}
+										withArrow
+										events={{ hover: true, focus: true, touch: true }}
+										styles={FAIR_TOOLTIP_STYLES}
 									>
-										{item.buyPrice}
-									</span>
-									{perk ? (
-										<span
-											className={`${styles.cardPerk}${!hasTeamPerk ? ` ${styles.cardPerkMissing}` : ''}`}
-										>
-											{hasTeamPerk ? perk.name : `Нужен: ${perk.name}`}
+										<span className={styles.cardWrap}>
+											<button
+												type="button"
+												className={`${styles.card}${selectedShop === item.code ? ` ${styles.cardSelected}` : ''}${!hasTeamPerk ? ` ${styles.cardNoPerk}` : ''}`}
+												disabled={!isMyTurn || busy}
+												onClick={() => {
+													setSelectedShop(item.code);
+													setSelectedSell(null);
+												}}
+											>
+												<span className={styles.cardTop}>
+													<ItemGlyph
+														code={item.code}
+														category={item.category}
+														tier={item.tier}
+														size={44}
+														title={item.name}
+													/>
+													<span className={styles.cardName} style={rarityStyle}>
+														{item.name}
+													</span>
+												</span>
+												<span
+													className={`${styles.price}${traderGold < item.buyPrice ? ` ${styles.priceShort}` : ''}`}
+												>
+													Купить · {item.buyPrice}
+												</span>
+												{perk ? (
+													<span
+														className={`${styles.cardPerk}${!hasTeamPerk ? ` ${styles.cardPerkMissing}` : ''}`}
+													>
+														{hasTeamPerk ? perk.name : `Нужен: ${perk.name}`}
+													</span>
+												) : null}
+											</button>
 										</span>
-									) : null}
-								</button>
-							);
-						})}
-					</div>
-				)}
+									</Tooltip>
+								);
+							})}
+						</div>
+					)}
+				</section>
 
-				{mySell.length > 0 ? (
-					<fieldset
-						className={`${styles.shop} ${styles.sellList}`}
-						aria-label="Ваши предметы на продажу"
-					>
-						{mySell.map((item) => {
-							const codeStr = String(item.code);
-							const tier = Number(codeStr[0]);
-							const category = Number(codeStr[codeStr.length - 1]);
-							const rarity = tierRarity(tier);
-							const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
-							return (
-								<button
-									key={`sell-${item.code}`}
-									type="button"
-									className={`${styles.card}${selectedSell === item.code ? ` ${styles.cardSelected}` : ''}`}
-									disabled={!isMyTurn || busy}
-									onClick={() => {
-										setSelectedSell(item.code);
-										setSelectedShop(null);
-									}}
-								>
-									<span className={styles.cardTop}>
-										<ItemGlyph
-											code={item.code}
-											category={category}
-											tier={tier}
-											size={44}
-											title={item.name}
-										/>
-										<span className={styles.cardName} style={rarityStyle}>
+				<div className={styles.zoneDivider} aria-hidden>
+					<span className={styles.zoneDividerDiamond} />
+				</div>
+
+				{/* Секция 2: Свои предметы отряда (продажа) */}
+				<section className={styles.ownZone} aria-label="Ваши предметы на продажу">
+					<div className={styles.zoneHeader}>
+						<div className={styles.zoneTitleWrap}>
+							<ShoppingBag size={15} className={styles.zoneIconOwn} aria-hidden />
+							<span className={styles.zoneTitle}>Ваша сумка</span>
+							<span className={styles.zoneBadgeOwn}>Свои предметы · Продажа</span>
+						</div>
+						<span className={styles.zoneCount}>
+							{mySell.length > 0 ? `В сумке: ${mySell.length}` : 'Пусто'}
+						</span>
+					</div>
+
+					{mySell.length === 0 ? (
+						<p className={styles.zoneEmpty}>В сумке вашего отряда сейчас нет предметов.</p>
+					) : (
+						<div className={`${styles.shop} ${styles.sellList}`}>
+							{mySell.map((item) => {
+								const fallbackStack = inventoryByCode.get(item.code);
+								const codeStr = String(item.code);
+								const tier = item.tier ?? fallbackStack?.tier ?? (Number(codeStr[0]) || 1);
+								const category =
+									item.category ??
+									fallbackStack?.category ??
+									(Number(codeStr[codeStr.length - 1]) || 7);
+								const quantity = item.quantity ?? fallbackStack?.quantity ?? 1;
+								const description = item.description ?? fallbackStack?.description ?? '';
+								const sellOnly = fallbackStack?.target === 'sellOnly';
+								const perk = requiredPerkForCategory(category);
+								const hasTeamPerk = teamHasItemPerk(myAllies, category);
+								const rarity = tierRarity(tier);
+								const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
+								const tip = (
+									<div className={styles.tip}>
+										<strong style={rarityStyle}>
 											{item.name}
+											{quantity > 1 ? ` ×${quantity}` : ''}
+										</strong>
+										<span className={styles.tipMeta}>
+											Ваш предмет · {categoryLabel(category)} · {tierRarityTitle(tier)} (ранг {tier}
+											)
 										</span>
-									</span>
-									<span className={styles.price}>прод. {item.sellPrice}</span>
-								</button>
-							);
-						})}
-					</fieldset>
-				) : null}
+										{description ? <span>{description}</span> : null}
+										<span className={styles.tipSell}>
+											Выручка при продаже: +{item.sellPrice} золота
+										</span>
+										{sellOnly ? (
+											<span className={styles.tipMeta}>
+												Ценная бумага / трофей только для продажи на ярмарке
+											</span>
+										) : perk ? (
+											<span className={hasTeamPerk ? styles.tipMeta : styles.tipWarn}>
+												{hasTeamPerk
+													? `Можно применить в бою (${perk.name})`
+													: `Некому применить в бою — нет навыка «${perk.name}»`}
+											</span>
+										) : null}
+									</div>
+								);
+								return (
+									<Tooltip
+										key={`sell-${item.code}`}
+										label={tip}
+										multiline
+										maw={310}
+										withArrow
+										events={{ hover: true, focus: true, touch: true }}
+										styles={FAIR_TOOLTIP_STYLES}
+									>
+										<span className={styles.cardWrap}>
+											<button
+												type="button"
+												className={`${styles.card} ${styles.cardOwn}${selectedSell === item.code ? ` ${styles.cardSelectedOwn}` : ''}`}
+												disabled={!isMyTurn || busy}
+												onClick={() => {
+													setSelectedSell(item.code);
+													setSelectedShop(null);
+												}}
+											>
+												<span className={styles.cardTop}>
+													<ItemGlyph
+														code={item.code}
+														category={category}
+														tier={tier}
+														quantity={quantity}
+														size={44}
+														title={item.name}
+													/>
+													<span className={styles.cardName} style={rarityStyle}>
+														{item.name}
+													</span>
+												</span>
+												<span className={styles.priceOwn}>Продать · +{item.sellPrice}</span>
+												<span className={styles.cardPerk}>
+													{sellOnly ? 'Только продажа' : categoryLabel(category)}
+												</span>
+											</button>
+										</span>
+									</Tooltip>
+								);
+							})}
+						</div>
+					)}
+				</section>
 
 				<div className={styles.actions}>
 					<Button
-						color="accent"
+						color="crimson"
 						loading={busy}
 						disabled={!canBuy}
 						onClick={() => selectedBuy && onBuy(selectedBuy.code)}
@@ -266,12 +415,12 @@ export function BattleFairBar({
 					</Button>
 					<Button
 						variant="light"
-						color="accent"
+						color="moss"
 						loading={busy}
 						disabled={!canSell}
 						onClick={() => selectedSellEntry && onSell(selectedSellEntry.code)}
 					>
-						{selectedSellEntry ? `Продать за ${selectedSellEntry.sellPrice}` : 'Продать'}
+						{selectedSellEntry ? `Продать за +${selectedSellEntry.sellPrice}` : 'Продать'}
 					</Button>
 					<Button
 						variant="light"

@@ -222,6 +222,10 @@
 	z-index: 1;
 }
 
+.plaqueContentPadded {
+	padding: clamp(1.35rem, 2.6vw, 1.95rem);
+}
+
 .corner {
 	position: absolute;
 	width: 30px;

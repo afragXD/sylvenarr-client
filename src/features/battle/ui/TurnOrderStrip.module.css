@@ -59,10 +59,10 @@
 	flex-shrink: 0;
 	margin: 0;
 	padding: 0;
-	border-radius: 4px;
+	border-radius: 3px;
 	overflow: hidden;
-	border: 2px solid rgba(148, 155, 176, 0.26);
-	background: #0b0e16;
+	border: 2px solid rgba(200, 155, 75, 0.28);
+	background: #120e0b;
 	line-height: 0;
 	opacity: 0.9;
 	cursor: pointer;
@@ -133,7 +133,7 @@
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: rgba(6, 7, 11, 0.4);
+	background: rgba(10, 8, 6, 0.46);
 	pointer-events: none;
 }
 

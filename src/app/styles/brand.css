@@ -9,6 +9,21 @@
 	--duration-enter: 240ms;
 	--duration-move: 420ms;
 	color-scheme: dark;
+	accent-color: #c89b4b;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+	cursor: pointer;
+	opacity: 0.78;
+	transition: opacity 150ms ease;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+	opacity: 1;
+}
+
+.mantine-SegmentedControl-label[data-active] {
+	color: #fff6e4;
 }
 
 html,
@@ -226,6 +241,21 @@ body {
 .sylvenarr-inline-link:hover {
 	color: #fff6e0;
 	text-decoration-color: var(--gold-bright, #f0d28a);
+}
+
+.mantine-Switch-track {
+	background-color: #241c16;
+	border: 1px solid rgba(200, 155, 75, 0.42);
+}
+
+.mantine-Switch-input:checked + .mantine-Switch-track {
+	background: linear-gradient(180deg, #8b1e23 0%, #5c1216 100%);
+	border-color: rgba(240, 210, 138, 0.68);
+}
+
+.mantine-Switch-thumb {
+	background-color: #f2e6ce;
+	border-color: rgba(200, 155, 75, 0.55);
 }
 
 .mantine-Popover-dropdown,

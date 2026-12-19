@@ -82,7 +82,7 @@ export const Route = createFileRoute('/sitemap.xml')({
 
 					let heroEntries: string[] = [];
 					try {
-						const heroes = await fetchHeroes();
+						const heroes = await fetchHeroes({ playableOnly: false });
 						heroEntries = heroes.map((hero) =>
 							urlEntry(absoluteUrl(`/heroes/${hero.code}`), '0.7', 'weekly'),
 						);

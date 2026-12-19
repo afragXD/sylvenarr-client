@@ -134,7 +134,7 @@ export const TournamentsPage = () => {
 			<Stack gap="xl">
 				<Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
 					<div style={{ flex: 1, minWidth: 280 }}>
-						<FiligreePlaque>
+						<FiligreePlaque padded>
 							<Group align="flex-end" gap="sm" wrap="wrap">
 								<TextInput
 									style={{ flex: 1, minWidth: 190 }}
@@ -221,7 +221,7 @@ export const TournamentsPage = () => {
 						{loading ? (
 							<Text c="var(--app-text-muted)">Загрузка турниров…</Text>
 						) : filtered.length === 0 ? (
-							<FiligreePlaque>
+							<FiligreePlaque padded>
 								<Text size="sm" c="var(--app-text-muted)">
 									В этой категории пока нет турниров.
 								</Text>
@@ -231,7 +231,11 @@ export const TournamentsPage = () => {
 								{filtered.map((item) => {
 									const coverSrc = resolveStaticUrl(item.coverUrl) ?? item.coverUrl ?? null;
 									return (
-										<FiligreePlaque key={item.id}>
+										<FiligreePlaque
+											key={item.id}
+											className={styles.cardPlaque}
+											contentClassName={styles.cardPlaqueInner}
+										>
 											<Link
 												to="/tournaments/$slug"
 												params={{ slug: item.slug }}
@@ -247,12 +251,12 @@ export const TournamentsPage = () => {
 																variant="filled"
 																color={
 																	item.status === 'running'
-																		? 'red'
+																		? 'crimson'
 																		: item.status === 'registration'
 																			? 'brand'
 																			: item.status === 'finished'
-																				? 'teal'
-																				: 'gray'
+																				? 'moss'
+																				: 'dark'
 																}
 															>
 																{TOURNAMENT_STATUS_LABELS[item.status]}
@@ -261,7 +265,7 @@ export const TournamentsPage = () => {
 																size="xs"
 																radius="xs"
 																variant="light"
-																color={item.visibility === 'closed' ? 'yellow' : 'gray'}
+																color={item.visibility === 'closed' ? 'brand' : 'dark'}
 																leftSection={
 																	item.visibility === 'closed' ? (
 																		<Lock size={11} aria-hidden />
@@ -274,26 +278,17 @@ export const TournamentsPage = () => {
 															</Badge>
 														</Group>
 														{item.isRegistered ? (
-															<Badge size="xs" radius="xs" variant="light" color="teal">
+															<Badge size="xs" radius="xs" variant="light" color="moss">
 																Вы участвуете
 															</Badge>
 														) : item.myInviteStatus === 'pending' ? (
-															<Badge size="xs" radius="xs" variant="filled" color="yellow">
+															<Badge size="xs" radius="xs" variant="filled" color="brand">
 																Есть приглашение
 															</Badge>
 														) : null}
 													</Group>
 
-													<Text
-														fw={700}
-														style={{
-															fontFamily: 'var(--font-display, serif)',
-															fontSize: '1.3rem',
-															lineHeight: 1.15,
-														}}
-													>
-														{item.title}
-													</Text>
+													<div className={styles.cardTitle}>{item.title}</div>
 
 													{item.description ? (
 														<Text size="sm" c="var(--app-text-muted)" lineClamp={2}>

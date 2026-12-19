@@ -2,7 +2,7 @@ import { Avatar, Badge, Group, Menu, Stack, Text, UnstyledButton } from '@mantin
 import { useWindowScroll } from '@mantine/hooks';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
-import { LogOut, Swords, X } from 'lucide-react';
+import { LogIn, LogOut, Swords, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
@@ -21,7 +21,6 @@ import classes from './Header.module.css';
 const PRIMARY_NAV = [
 	{ to: '/heroes', matchPrefix: '/heroes', excludePrefix: '/heroes/items', label: 'Герои' },
 	{ to: '/heroes/items', matchPrefix: '/heroes/items', excludePrefix: null, label: 'Артефакты' },
-	{ to: '/lobby', matchPrefix: '/lobby', excludePrefix: null, label: 'Зал боёв' },
 	{ to: '/tournaments', matchPrefix: '/tournaments', excludePrefix: null, label: 'Турниры' },
 	{ to: '/rating', matchPrefix: '/rating', excludePrefix: null, label: 'Зал славы' },
 	{ to: '/news', matchPrefix: '/news', excludePrefix: null, label: 'Новости' },
@@ -78,9 +77,7 @@ export const Header = () => {
 		}
 	};
 
-	const playTo = player ? '/lobby' : '/sign-in';
-	const playLabel = player ? 'В зал боёв' : 'Играть';
-	const showPlayCta = sessionChecked;
+	const isLobbyActive = pathname === '/lobby' || pathname.startsWith('/lobby/');
 	const avatarSrc = resolveStaticUrl(player?.avatarUrl) ?? player?.avatarUrl ?? undefined;
 
 	const isNavActive = (item: (typeof PRIMARY_NAV)[number]): boolean => {
@@ -146,28 +143,32 @@ export const Header = () => {
 					</nav>
 
 					<div className={classes.right}>
-						{showPlayCta ? (
-							<OrnateLink
-								to={playTo}
-								variant="crimson"
-								size="sm"
-								withDiamonds={false}
-								className={classes.ctaBtn}
-							>
-								<Swords size={15} aria-hidden />
-								<span>{playLabel}</span>
-							</OrnateLink>
-						) : null}
+						<OrnateLink
+							to="/lobby"
+							variant="crimson"
+							size="sm"
+							withDiamonds={false}
+							className={[classes.ctaBtn, isLobbyActive ? classes.ctaBtnActive : null]
+								.filter(Boolean)
+								.join(' ')}
+						>
+							<Swords size={15} aria-hidden />
+							<span>Зал боёв</span>
+						</OrnateLink>
 
 						{player ? (
 							<Menu shadow="md" width={248} position="bottom-end" offset={10}>
 								<Menu.Target>
-									<UnstyledButton aria-label="Меню игрока" className={classes.accountBtn}>
+									<UnstyledButton
+										aria-label={`Меню игрока: ${player.displayName}`}
+										title={player.displayName}
+										className={classes.accountBtn}
+									>
 										<Avatar src={avatarSrc} alt="" radius="xl" size={30} color="brand">
 											{initialsFromName(player.displayName)}
 										</Avatar>
 										<span className={classes.accountName}>
-											{player.displayName}
+											<span className={classes.accountNameText}>{player.displayName}</span>
 											<span className={classes.accountCaret} aria-hidden>
 												▾
 											</span>
@@ -231,6 +232,11 @@ export const Header = () => {
 									</Menu.Item>
 								</Menu.Dropdown>
 							</Menu>
+						) : sessionChecked ? (
+							<Link to="/sign-in" className={classes.signInBtn}>
+								<LogIn size={14} aria-hidden />
+								<span>Войти</span>
+							</Link>
 						) : null}
 
 						<button

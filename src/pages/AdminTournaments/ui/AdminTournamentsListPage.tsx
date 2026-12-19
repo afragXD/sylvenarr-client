@@ -95,7 +95,7 @@ export const AdminTournamentsListPage = () => {
 					</OrnateLink>
 				</Group>
 
-				<FiligreePlaque>
+				<FiligreePlaque padded>
 					{loading ? (
 						<Text c="var(--app-text-muted)">Загрузка…</Text>
 					) : items.length === 0 ? (
@@ -103,79 +103,94 @@ export const AdminTournamentsListPage = () => {
 							Турниры ещё не созданы. Нажмите «Создать турнир», чтобы открыть первый сезон.
 						</Text>
 					) : (
-						<Table striped highlightOnHover withTableBorder>
-							<Table.Thead>
-								<Table.Tr>
-									<Table.Th>Название</Table.Th>
-									<Table.Th>Доступ</Table.Th>
-									<Table.Th>Статус</Table.Th>
-									<Table.Th>Участники</Table.Th>
-									<Table.Th>Старт</Table.Th>
-									<Table.Th ta="right">Действия</Table.Th>
-								</Table.Tr>
-							</Table.Thead>
-							<Table.Tbody>
-								{items.map((item) => (
-									<Table.Tr key={item.id}>
-										<Table.Td>
-											<Text fw={600} size="sm">
-												{item.title}
-											</Text>
-											<Text size="xs" c="var(--app-text-muted)">
-												/{item.slug}
-											</Text>
-										</Table.Td>
-										<Table.Td>
-											<Badge
-												size="xs"
-												radius="xs"
-												variant="light"
-												color={item.visibility === 'closed' ? 'yellow' : 'gray'}
-												leftSection={
-													item.visibility === 'closed' ? <Lock size={11} /> : <Globe size={11} />
-												}
-											>
-												{TOURNAMENT_VISIBILITY_LABELS[item.visibility]}
-											</Badge>
-										</Table.Td>
-										<Table.Td>
-											<Badge size="xs" radius="xs" variant="light" color="brand">
-												{TOURNAMENT_STATUS_LABELS[item.status]}
-											</Badge>
-										</Table.Td>
-										<Table.Td>
-											{item.participantsCount} / {item.maxParticipants}
-										</Table.Td>
-										<Table.Td>
-											<Text size="xs">{formatTournamentDateTime(item.startsAt)}</Text>
-										</Table.Td>
-										<Table.Td>
-											<Group justify="flex-end" gap="xs">
-												<Button
-													component={Link}
-													to={`/tournaments/${item.slug}`}
-													size="compact-xs"
-													variant="subtle"
-													color="gray"
-												>
-													Открыть
-												</Button>
-												<Button
-													component={Link}
-													to={`/admin/tournaments/${item.id}`}
-													size="compact-xs"
-													variant="light"
-													color="brand"
-													leftSection={<Settings size={13} />}
-												>
-													Управлять
-												</Button>
-											</Group>
-										</Table.Td>
+						<Table.ScrollContainer minWidth={640}>
+							<Table striped highlightOnHover withTableBorder>
+								<Table.Thead>
+									<Table.Tr>
+										<Table.Th>Название</Table.Th>
+										<Table.Th>Доступ</Table.Th>
+										<Table.Th>Статус</Table.Th>
+										<Table.Th>Участники</Table.Th>
+										<Table.Th>Старт</Table.Th>
+										<Table.Th ta="right">Действия</Table.Th>
 									</Table.Tr>
-								))}
-							</Table.Tbody>
-						</Table>
+								</Table.Thead>
+								<Table.Tbody>
+									{items.map((item) => (
+										<Table.Tr key={item.id}>
+											<Table.Td>
+												<Text fw={600} size="sm">
+													{item.title}
+												</Text>
+												<Text size="xs" c="var(--app-text-muted)">
+													/{item.slug}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												<Badge
+													size="xs"
+													radius="xs"
+													variant="light"
+													color={item.visibility === 'closed' ? 'brand' : 'dark'}
+													leftSection={
+														item.visibility === 'closed' ? <Lock size={11} /> : <Globe size={11} />
+													}
+												>
+													{TOURNAMENT_VISIBILITY_LABELS[item.visibility]}
+												</Badge>
+											</Table.Td>
+											<Table.Td>
+												<Badge
+													size="xs"
+													radius="xs"
+													variant="light"
+													color={
+														item.status === 'running'
+															? 'crimson'
+															: item.status === 'finished'
+																? 'moss'
+																: 'brand'
+													}
+												>
+													{TOURNAMENT_STATUS_LABELS[item.status]}
+												</Badge>
+											</Table.Td>
+											<Table.Td style={{ fontVariantNumeric: 'tabular-nums' }}>
+												{item.participantsCount} / {item.maxParticipants}
+											</Table.Td>
+											<Table.Td>
+												<Text size="xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
+													{formatTournamentDateTime(item.startsAt)}
+												</Text>
+											</Table.Td>
+											<Table.Td>
+												<Group justify="flex-end" gap="xs" wrap="nowrap">
+													<Button
+														component={Link}
+														to={`/tournaments/${item.slug}`}
+														size="compact-xs"
+														variant="subtle"
+														color="brand"
+													>
+														Открыть
+													</Button>
+													<Button
+														component={Link}
+														to={`/admin/tournaments/${item.id}`}
+														size="compact-xs"
+														variant="light"
+														color="brand"
+														leftSection={<Settings size={13} />}
+													>
+														Управлять
+													</Button>
+												</Group>
+											</Table.Td>
+										</Table.Tr>
+									))}
+								</Table.Tbody>
+							</Table>
+						</Table.ScrollContainer>
 					)}
 				</FiligreePlaque>
 			</Stack>

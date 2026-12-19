@@ -352,6 +352,8 @@
 	font-weight: 700;
 	line-height: 1.12;
 	color: var(--text-vellum, #f2e6ce);
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .tooltipCategory {

@@ -13,11 +13,15 @@ const parseHero = (data: unknown): HeroClass => {
 };
 
 /**
- * Загружает список играбельных героев.
+ * Загружает список героев. По умолчанию возвращает только играбельных (`playableOnly: true`);
+ * для полного реестра книги знаний (включая призывы и боевые облики) передайте `{ playableOnly: false }`.
  */
-export async function fetchHeroes(): Promise<HeroClass[]> {
+export async function fetchHeroes(options?: {
+	readonly playableOnly?: boolean;
+}): Promise<HeroClass[]> {
+	const path = options?.playableOnly === false ? '/heroes?playableOnly=false' : '/heroes';
 	const result = await apiFetchJson(
-		'/heroes',
+		path,
 		undefined,
 		(data) => {
 			if (!isRecord(data) || !Array.isArray(data.items)) {

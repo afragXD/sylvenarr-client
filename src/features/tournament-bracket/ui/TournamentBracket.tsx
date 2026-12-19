@@ -85,7 +85,7 @@ export const TournamentBracket = ({
 						Bo{match.bestOf} · {TOURNAMENT_MATCH_STATUS_LABELS[match.status]}
 					</span>
 					{isLive ? (
-						<Badge size="xs" radius="xs" color="red" variant="filled">
+						<Badge size="xs" radius="xs" color="crimson" variant="filled">
 							LIVE{match.spectatorCount > 0 ? ` · ${match.spectatorCount}` : ''}
 						</Badge>
 					) : match.effectiveScheduledAt ? (
@@ -181,7 +181,7 @@ export const TournamentBracket = ({
 						{canReady && onToggleReady ? (
 							<Button
 								size="compact-xs"
-								color={myReady ? 'teal' : 'brand'}
+								color={myReady ? 'moss' : 'brand'}
 								variant={myReady ? 'light' : 'filled'}
 								leftSection={myReady ? <Check size={13} /> : <Play size={13} />}
 								loading={busyMatchId === match.id}
@@ -198,7 +198,7 @@ export const TournamentBracket = ({
 									component={Link}
 									to={`/lobby/${match.activeMatchId}`}
 									size="compact-xs"
-									color="red"
+									color="crimson"
 									leftSection={<Swords size={13} aria-hidden />}
 									fullWidth
 								>
@@ -210,7 +210,7 @@ export const TournamentBracket = ({
 									to={`/watch/${match.activeMatchId}`}
 									size="compact-xs"
 									variant="light"
-									color="red"
+									color="crimson"
 									leftSection={<Eye size={13} aria-hidden />}
 									fullWidth
 								>

@@ -73,17 +73,16 @@ export const HeroDetailPage = () => {
 		setLevel(1);
 	}, [code]);
 
-	const railItems = useMemo(
-		() =>
-			heroes
-				.filter((item) => item.isPlayable)
-				.map((item) => ({
-					id: item.code,
-					label: item.displayName,
-					src: getHeroPortraitUrl(item.code),
-				})),
-		[heroes],
-	);
+	const railItems = useMemo(() => {
+		const showSummonsRail = hero ? !hero.isPlayable : false;
+		return heroes
+			.filter((item) => (showSummonsRail ? !item.isPlayable : item.isPlayable))
+			.map((item) => ({
+				id: item.code,
+				label: item.displayName,
+				src: getHeroPortraitUrl(item.code),
+			}));
+	}, [heroes, hero]);
 
 	const stats = useMemo(() => (hero ? heroStatsAtLevel(hero, level) : null), [hero, level]);
 

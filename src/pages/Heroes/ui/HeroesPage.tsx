@@ -50,6 +50,19 @@ export const HeroesPage = () => {
 		heroesPageMounted();
 	}, []);
 
+	const counts = useMemo(() => {
+		let playable = 0;
+		let summons = 0;
+		for (const hero of heroes) {
+			if (hero.isPlayable) {
+				playable += 1;
+			} else {
+				summons += 1;
+			}
+		}
+		return { all: heroes.length, playable, summons };
+	}, [heroes]);
+
 	const filtered = useMemo(() => {
 		const q = query.trim().toLocaleLowerCase('ru');
 		return heroes.filter((hero) => {
@@ -85,8 +98,10 @@ export const HeroesPage = () => {
 			eyebrow="Герои Сильвенарра"
 			title="Книга героев и существ"
 			lead={
-				heroes.length > 0
-					? `${heroes.length} героев и существ мира Сильвенарр: основные бойцы для вашего отряда, боевые облики и призываемые существа.`
+				counts.all > 0
+					? counts.summons > 0
+						? `${counts.playable} основных бойцов для вашего отряда и ${counts.summons} призываемых существ и боевых обликов мира Сильвенарр.`
+						: `${counts.all} героев мира Сильвенарр: основные бойцы для вашего отряда, боевые облики и призываемые существа.`
 					: 'Основные бойцы для вашего отряда, боевые облики и призываемые существа.'
 			}
 			scene={getSceneUrl('larian-grimoire.webp')}
@@ -106,9 +121,9 @@ export const HeroesPage = () => {
 					<div className={styles.filterGroup} role="tablist" aria-label="Фильтр героев">
 						{(
 							[
-								['all', 'Все существа'],
-								['playable', 'Основные герои'],
-								['summons', 'Призывы и облики'],
+								['all', `Все существа (${counts.all})`],
+								['playable', `Основные герои (${counts.playable})`],
+								['summons', `Призывы и облики (${counts.summons})`],
 							] as const
 						).map(([id, label]) => (
 							<button
@@ -191,7 +206,11 @@ export const HeroesPage = () => {
 			{showEmpty ? <Text c="var(--app-text-muted)">Список героев пока пуст.</Text> : null}
 
 			{showContent && filtered.length === 0 ? (
-				<Text c="var(--app-text-muted)">По запросу «{query.trim()}» героев не найдено.</Text>
+				<Text c="var(--app-text-muted)">
+					{query.trim()
+						? `По запросу «${query.trim()}» существ не найдено.`
+						: 'В выбранной категории нет существ.'}
+				</Text>
 			) : null}
 
 			{showContent && filtered.length > 0 ? (

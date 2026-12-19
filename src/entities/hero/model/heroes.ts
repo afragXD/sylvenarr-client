@@ -17,7 +17,7 @@ export const heroesPageMounted = createEvent();
 export const heroesRequested = createEvent();
 
 export const fetchHeroesFx = createEffect(async (): Promise<HeroClass[]> => {
-	return fetchHeroes();
+	return fetchHeroes({ playableOnly: false });
 });
 
 export const $heroes = createStore<HeroClass[]>([]).on(

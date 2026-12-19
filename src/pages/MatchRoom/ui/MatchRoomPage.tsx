@@ -278,7 +278,7 @@ export const MatchRoomPage = () => {
 		return () => {
 			isMounted = false;
 		};
-	}, [matchId]);
+	}, [matchId, navigate]);
 
 	const activeMatchId = match?.id;
 	const activeMatchStatus = match?.status;
@@ -1446,7 +1446,7 @@ const WaitingOpponentPanel = ({ match }: { match: Match }) => {
 				<InviteCodeChip code={match.inviteCode} />
 				<Button
 					variant="light"
-					color="accent"
+					color="brand"
 					leftSection={
 						linkCopied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />
 					}

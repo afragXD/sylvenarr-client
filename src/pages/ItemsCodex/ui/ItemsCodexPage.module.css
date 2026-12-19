@@ -157,6 +157,8 @@
 }
 
 .socketName {
+	width: 100%;
+	min-width: 0;
 	font-size: 0.76rem;
 	font-weight: 500;
 	line-height: 1.25;
@@ -164,6 +166,8 @@
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .inspectorSticky {
@@ -208,6 +212,8 @@
 	font-weight: 700;
 	line-height: 1.08;
 	color: var(--text-vellum, #f2e6ce);
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .inspectorCategory {
@@ -269,6 +275,8 @@
 	font-size: 1.2rem;
 	font-weight: 600;
 	line-height: 1.2;
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 .muted {
