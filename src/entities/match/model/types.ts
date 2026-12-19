@@ -92,11 +92,19 @@ export type BattleUnit = {
 	critBank: number;
 	/** Банк уклонений (превью атаки). */
 	dodgeBank?: number;
+	/** Пробитие брони (0…1). */
+	armorPenetration?: number;
+	/** Модификатор входящего лечения (1 = база, +0.25 Мандат небес). */
+	healRate?: number;
+	/** Накопленная ярость Оркхана. */
+	cumRage?: number;
 	ultaCharges: number;
 	/** Патроны ведьмы / детектива. */
 	gun?: number;
 	/** Дротики ассасина. */
 	darts?: number;
+	/** Авторитет Оркхана (вызов гоблинов). */
+	authority?: number;
 	/** Уровень юнита в бою. */
 	lvl?: number;
 	/** Боевой дух. */
@@ -255,6 +263,16 @@ export type MatchMyRating = {
 	ptsDelta: number;
 };
 
+export type MatchTournamentContext = {
+	tournamentId: string;
+	tournamentSlug: string;
+	tournamentTitle: string;
+	tournamentMatchId: string;
+	roundName: string;
+	gameNumber: number;
+	bestOf: number;
+};
+
 export type Match = {
 	id: string;
 	status: MatchStatus;
@@ -268,9 +286,28 @@ export type Match = {
 	durationSeconds?: number | null;
 	/** Рейтинг зрителя; null/отсутствует — «матч без рейтинга». */
 	myRating?: MatchMyRating | null;
+	/** Живое число зрителей в комнате. */
+	spectatorCount?: number;
+	/** Роль текущего клиента в комнате. */
+	viewerRole?: 'participant' | 'spectator';
+	/** Контекст турнирного матча (null для обычных боёв). */
+	tournamentContext?: MatchTournamentContext | null;
 	rules: MatchRules;
 	draft: MatchDraftState;
 	battle: BattleState | null;
+};
+
+export type LiveMatchItem = {
+	id: string;
+	status: 'drafting' | 'fighting';
+	host: MatchPlayerBrief;
+	guest: MatchPlayerBrief | null;
+	stage: number | null;
+	spectatorCount: number;
+	rules: MatchRules;
+	fightingStartedAt: string | null;
+	createdAt: string;
+	tournamentContext: MatchTournamentContext | null;
 };
 
 export type MatchHistoryItem = {

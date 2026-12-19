@@ -98,8 +98,14 @@ const COLUMNS = [
 			{
 				to: '/lobby' as const,
 				label: 'Зал поединков',
-				note: 'Начать бой или войти по коду друга',
+				note: 'Начать бой, войти по коду или смотреть живые бои',
 				preview: 'warhall' as MenuPreviewKey,
+			},
+			{
+				to: '/tournaments' as const,
+				label: 'Турниры',
+				note: 'Открытые и закрытые турниры, сетка и расписание',
+				preview: 'colosseum' as MenuPreviewKey,
 			},
 			{
 				to: '/rating' as const,
@@ -283,15 +289,26 @@ export const SiteMenu = ({
 											</Link>
 										</li>
 										{isAdmin ? (
-											<li>
-												<Link to="/admin/news" className={classes.link} onClick={onClose}>
-													<span className={classes.linkRow}>
-														<span className={classes.linkTitle}>Управление новостями</span>
-														<ArrowUpRight size={15} className={classes.linkArrow} aria-hidden />
-													</span>
-													<span className={classes.linkNote}>Публикация выпусков</span>
-												</Link>
-											</li>
+											<>
+												<li>
+													<Link to="/admin/tournaments" className={classes.link} onClick={onClose}>
+														<span className={classes.linkRow}>
+															<span className={classes.linkTitle}>Управление турнирами</span>
+															<ArrowUpRight size={15} className={classes.linkArrow} aria-hidden />
+														</span>
+														<span className={classes.linkNote}>Сетки, приглашения и судейство</span>
+													</Link>
+												</li>
+												<li>
+													<Link to="/admin/news" className={classes.link} onClick={onClose}>
+														<span className={classes.linkRow}>
+															<span className={classes.linkTitle}>Управление новостями</span>
+															<ArrowUpRight size={15} className={classes.linkArrow} aria-hidden />
+														</span>
+														<span className={classes.linkNote}>Публикация выпусков</span>
+													</Link>
+												</li>
+											</>
 										) : null}
 										{isCreator ? (
 											<li>

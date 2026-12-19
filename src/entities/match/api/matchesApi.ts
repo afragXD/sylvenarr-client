@@ -1,7 +1,13 @@
 import { apiFetchJson } from '@/shared/api/http';
 
 import { DEFAULT_MATCH_RULES } from '../model/matchRules';
-import type { Match, MatchHistoryDetail, MatchHistoryItem, MatchRules } from '../model/types';
+import type {
+	LiveMatchItem,
+	Match,
+	MatchHistoryDetail,
+	MatchHistoryItem,
+	MatchRules,
+} from '../model/types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
@@ -61,6 +67,54 @@ export async function fetchMatchById(id: string): Promise<Match> {
 		undefined,
 		parseMatch,
 		'Матч не найден',
+	);
+}
+
+/**
+ * Загружает матч в режиме зрителя (доступно гостям).
+ */
+export async function fetchMatchForSpectator(id: string): Promise<Match> {
+	return apiFetchJson(
+		`/matches/${encodeURIComponent(id)}/spectate`,
+		undefined,
+		parseMatch,
+		'Бой недоступен для просмотра',
+	);
+}
+
+/**
+ * Список активных публичных боёв в реальном времени.
+ */
+export async function fetchLiveMatches(options?: {
+	readonly onlyTournament?: boolean;
+	readonly limit?: number;
+}): Promise<LiveMatchItem[]> {
+	const params = new URLSearchParams();
+	if (options?.onlyTournament) {
+		params.set('onlyTournament', 'true');
+	}
+	if (options?.limit) {
+		params.set('limit', String(options.limit));
+	}
+	const qs = params.toString();
+	return apiFetchJson(
+		qs ? `/matches/live?${qs}` : '/matches/live',
+		undefined,
+		(data) => {
+			if (!Array.isArray(data)) {
+				throw new Error('Некорректный ответ списка боёв');
+			}
+			return data.map((row) => ({
+				...(row as LiveMatchItem),
+				rules: {
+					...DEFAULT_MATCH_RULES,
+					...(isRecord((row as { rules?: unknown }).rules)
+						? ((row as { rules?: Partial<MatchRules> }).rules ?? {})
+						: {}),
+				},
+			}));
+		},
+		'Не удалось загрузить активные бои',
 	);
 }
 

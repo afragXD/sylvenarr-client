@@ -24,7 +24,9 @@ import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TournamentsRouteImport } from './routes/tournaments'
 import { Route as AdminNewsRouteImport } from './routes/admin.news'
+import { Route as AdminTournamentsRouteImport } from './routes/admin.tournaments'
 import { Route as CreatorMatchesRouteImport } from './routes/creator.matches'
 import { Route as HeroesIndexRouteImport } from './routes/heroes.index'
 import { Route as HeroesCodeRouteImport } from './routes/heroes.$code'
@@ -42,11 +44,18 @@ import { Route as ProfileIndexRouteImport } from './routes/profile.index'
 import { Route as ProfileDossierRouteImport } from './routes/profile.dossier'
 import { Route as ProfilePresetsRouteImport } from './routes/profile.presets'
 import { Route as ProfileSettingsRouteImport } from './routes/profile.settings'
+import { Route as TournamentsIndexRouteImport } from './routes/tournaments.index'
+import { Route as TournamentsSlugRouteImport } from './routes/tournaments.$slug'
+import { Route as WatchMatchIdRouteImport } from './routes/watch.$matchId'
 import { Route as AdminNewsIndexRouteImport } from './routes/admin.news.index'
 import { Route as AdminNewsIdRouteImport } from './routes/admin.news.$id'
 import { Route as AdminNewsNewRouteImport } from './routes/admin.news.new'
+import { Route as AdminTournamentsIndexRouteImport } from './routes/admin.tournaments.index'
+import { Route as AdminTournamentsIdRouteImport } from './routes/admin.tournaments.$id'
+import { Route as AdminTournamentsNewRouteImport } from './routes/admin.tournaments.new'
 import { Route as CreatorMatchesIndexRouteImport } from './routes/creator.matches.index'
 import { Route as CreatorMatchesIdRouteImport } from './routes/creator.matches.$id'
+import { Route as TournamentsJoinInviteCodeRouteImport } from './routes/tournaments.join.$inviteCode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -123,9 +132,19 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TournamentsRoute = TournamentsRouteImport.update({
+  id: '/tournaments',
+  path: '/tournaments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminNewsRoute = AdminNewsRouteImport.update({
   id: '/admin/news',
   path: '/admin/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTournamentsRoute = AdminTournamentsRouteImport.update({
+  id: '/admin/tournaments',
+  path: '/admin/tournaments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CreatorMatchesRoute = CreatorMatchesRouteImport.update({
@@ -213,6 +232,21 @@ const ProfileSettingsRoute = ProfileSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => ProfileRoute,
 } as any)
+const TournamentsIndexRoute = TournamentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TournamentsRoute,
+} as any)
+const TournamentsSlugRoute = TournamentsSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => TournamentsRoute,
+} as any)
+const WatchMatchIdRoute = WatchMatchIdRouteImport.update({
+  id: '/watch/$matchId',
+  path: '/watch/$matchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminNewsIndexRoute = AdminNewsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -228,6 +262,21 @@ const AdminNewsNewRoute = AdminNewsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AdminNewsRoute,
 } as any)
+const AdminTournamentsIndexRoute = AdminTournamentsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminTournamentsRoute,
+} as any)
+const AdminTournamentsIdRoute = AdminTournamentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AdminTournamentsRoute,
+} as any)
+const AdminTournamentsNewRoute = AdminTournamentsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AdminTournamentsRoute,
+} as any)
 const CreatorMatchesIndexRoute = CreatorMatchesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -238,6 +287,12 @@ const CreatorMatchesIdRoute = CreatorMatchesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => CreatorMatchesRoute,
 } as any)
+const TournamentsJoinInviteCodeRoute =
+  TournamentsJoinInviteCodeRouteImport.update({
+    id: '/join/$inviteCode',
+    path: '/join/$inviteCode',
+    getParentRoute: () => TournamentsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -255,7 +310,9 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tournaments': typeof TournamentsRouteWithChildren
   '/admin/news': typeof AdminNewsRouteWithChildren
+  '/admin/tournaments': typeof AdminTournamentsRouteWithChildren
   '/creator/matches': typeof CreatorMatchesRouteWithChildren
   '/heroes/$code': typeof HeroesCodeRoute
   '/heroes/effects': typeof HeroesEffectsRoute
@@ -268,15 +325,22 @@ export interface FileRoutesByFullPath {
   '/profile/dossier': typeof ProfileDossierRoute
   '/profile/presets': typeof ProfilePresetsRoute
   '/profile/settings': typeof ProfileSettingsRoute
+  '/tournaments/$slug': typeof TournamentsSlugRoute
+  '/watch/$matchId': typeof WatchMatchIdRoute
   '/heroes/': typeof HeroesIndexRoute
   '/lobby/': typeof LobbyIndexRoute
   '/matches/': typeof MatchesIndexRoute
   '/news/': typeof NewsIndexRoute
   '/profile/': typeof ProfileIndexRoute
+  '/tournaments/': typeof TournamentsIndexRoute
   '/admin/news/$id': typeof AdminNewsIdRoute
   '/admin/news/new': typeof AdminNewsNewRoute
+  '/admin/tournaments/$id': typeof AdminTournamentsIdRoute
+  '/admin/tournaments/new': typeof AdminTournamentsNewRoute
   '/creator/matches/$id': typeof CreatorMatchesIdRoute
+  '/tournaments/join/$inviteCode': typeof TournamentsJoinInviteCodeRoute
   '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/tournaments/': typeof AdminTournamentsIndexRoute
   '/creator/matches/': typeof CreatorMatchesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -301,15 +365,22 @@ export interface FileRoutesByTo {
   '/profile/dossier': typeof ProfileDossierRoute
   '/profile/presets': typeof ProfilePresetsRoute
   '/profile/settings': typeof ProfileSettingsRoute
+  '/tournaments/$slug': typeof TournamentsSlugRoute
+  '/watch/$matchId': typeof WatchMatchIdRoute
   '/heroes': typeof HeroesIndexRoute
   '/lobby': typeof LobbyIndexRoute
   '/matches': typeof MatchesIndexRoute
   '/news': typeof NewsIndexRoute
   '/profile': typeof ProfileIndexRoute
+  '/tournaments': typeof TournamentsIndexRoute
   '/admin/news/$id': typeof AdminNewsIdRoute
   '/admin/news/new': typeof AdminNewsNewRoute
+  '/admin/tournaments/$id': typeof AdminTournamentsIdRoute
+  '/admin/tournaments/new': typeof AdminTournamentsNewRoute
   '/creator/matches/$id': typeof CreatorMatchesIdRoute
+  '/tournaments/join/$inviteCode': typeof TournamentsJoinInviteCodeRoute
   '/admin/news': typeof AdminNewsIndexRoute
+  '/admin/tournaments': typeof AdminTournamentsIndexRoute
   '/creator/matches': typeof CreatorMatchesIndexRoute
 }
 export interface FileRoutesById {
@@ -329,7 +400,9 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tournaments': typeof TournamentsRouteWithChildren
   '/admin/news': typeof AdminNewsRouteWithChildren
+  '/admin/tournaments': typeof AdminTournamentsRouteWithChildren
   '/creator/matches': typeof CreatorMatchesRouteWithChildren
   '/heroes/$code': typeof HeroesCodeRoute
   '/heroes/effects': typeof HeroesEffectsRoute
@@ -342,15 +415,22 @@ export interface FileRoutesById {
   '/profile/dossier': typeof ProfileDossierRoute
   '/profile/presets': typeof ProfilePresetsRoute
   '/profile/settings': typeof ProfileSettingsRoute
+  '/tournaments/$slug': typeof TournamentsSlugRoute
+  '/watch/$matchId': typeof WatchMatchIdRoute
   '/heroes/': typeof HeroesIndexRoute
   '/lobby/': typeof LobbyIndexRoute
   '/matches/': typeof MatchesIndexRoute
   '/news/': typeof NewsIndexRoute
   '/profile/': typeof ProfileIndexRoute
+  '/tournaments/': typeof TournamentsIndexRoute
   '/admin/news/$id': typeof AdminNewsIdRoute
   '/admin/news/new': typeof AdminNewsNewRoute
+  '/admin/tournaments/$id': typeof AdminTournamentsIdRoute
+  '/admin/tournaments/new': typeof AdminTournamentsNewRoute
   '/creator/matches/$id': typeof CreatorMatchesIdRoute
+  '/tournaments/join/$inviteCode': typeof TournamentsJoinInviteCodeRoute
   '/admin/news/': typeof AdminNewsIndexRoute
+  '/admin/tournaments/': typeof AdminTournamentsIndexRoute
   '/creator/matches/': typeof CreatorMatchesIndexRoute
 }
 export interface FileRouteTypes {
@@ -371,7 +451,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/tournaments'
     | '/admin/news'
+    | '/admin/tournaments'
     | '/creator/matches'
     | '/heroes/$code'
     | '/heroes/effects'
@@ -384,15 +466,22 @@ export interface FileRouteTypes {
     | '/profile/dossier'
     | '/profile/presets'
     | '/profile/settings'
+    | '/tournaments/$slug'
+    | '/watch/$matchId'
     | '/heroes/'
     | '/lobby/'
     | '/matches/'
     | '/news/'
     | '/profile/'
+    | '/tournaments/'
     | '/admin/news/$id'
     | '/admin/news/new'
+    | '/admin/tournaments/$id'
+    | '/admin/tournaments/new'
     | '/creator/matches/$id'
+    | '/tournaments/join/$inviteCode'
     | '/admin/news/'
+    | '/admin/tournaments/'
     | '/creator/matches/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -417,15 +506,22 @@ export interface FileRouteTypes {
     | '/profile/dossier'
     | '/profile/presets'
     | '/profile/settings'
+    | '/tournaments/$slug'
+    | '/watch/$matchId'
     | '/heroes'
     | '/lobby'
     | '/matches'
     | '/news'
     | '/profile'
+    | '/tournaments'
     | '/admin/news/$id'
     | '/admin/news/new'
+    | '/admin/tournaments/$id'
+    | '/admin/tournaments/new'
     | '/creator/matches/$id'
+    | '/tournaments/join/$inviteCode'
     | '/admin/news'
+    | '/admin/tournaments'
     | '/creator/matches'
   id:
     | '__root__'
@@ -444,7 +540,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/sitemap.xml'
+    | '/tournaments'
     | '/admin/news'
+    | '/admin/tournaments'
     | '/creator/matches'
     | '/heroes/$code'
     | '/heroes/effects'
@@ -457,15 +555,22 @@ export interface FileRouteTypes {
     | '/profile/dossier'
     | '/profile/presets'
     | '/profile/settings'
+    | '/tournaments/$slug'
+    | '/watch/$matchId'
     | '/heroes/'
     | '/lobby/'
     | '/matches/'
     | '/news/'
     | '/profile/'
+    | '/tournaments/'
     | '/admin/news/$id'
     | '/admin/news/new'
+    | '/admin/tournaments/$id'
+    | '/admin/tournaments/new'
     | '/creator/matches/$id'
+    | '/tournaments/join/$inviteCode'
     | '/admin/news/'
+    | '/admin/tournaments/'
     | '/creator/matches/'
   fileRoutesById: FileRoutesById
 }
@@ -485,8 +590,11 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TournamentsRoute: typeof TournamentsRouteWithChildren
   AdminNewsRoute: typeof AdminNewsRouteWithChildren
+  AdminTournamentsRoute: typeof AdminTournamentsRouteWithChildren
   CreatorMatchesRoute: typeof CreatorMatchesRouteWithChildren
+  WatchMatchIdRoute: typeof WatchMatchIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -596,11 +704,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tournaments': {
+      id: '/tournaments'
+      path: '/tournaments'
+      fullPath: '/tournaments'
+      preLoaderRoute: typeof TournamentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/news': {
       id: '/admin/news'
       path: '/admin/news'
       fullPath: '/admin/news'
       preLoaderRoute: typeof AdminNewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/tournaments': {
+      id: '/admin/tournaments'
+      path: '/admin/tournaments'
+      fullPath: '/admin/tournaments'
+      preLoaderRoute: typeof AdminTournamentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/creator/matches': {
@@ -722,6 +844,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileSettingsRouteImport
       parentRoute: typeof ProfileRoute
     }
+    '/tournaments/': {
+      id: '/tournaments/'
+      path: '/'
+      fullPath: '/tournaments/'
+      preLoaderRoute: typeof TournamentsIndexRouteImport
+      parentRoute: typeof TournamentsRoute
+    }
+    '/tournaments/$slug': {
+      id: '/tournaments/$slug'
+      path: '/$slug'
+      fullPath: '/tournaments/$slug'
+      preLoaderRoute: typeof TournamentsSlugRouteImport
+      parentRoute: typeof TournamentsRoute
+    }
+    '/watch/$matchId': {
+      id: '/watch/$matchId'
+      path: '/watch/$matchId'
+      fullPath: '/watch/$matchId'
+      preLoaderRoute: typeof WatchMatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/news/': {
       id: '/admin/news/'
       path: '/'
@@ -743,6 +886,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNewsNewRouteImport
       parentRoute: typeof AdminNewsRoute
     }
+    '/admin/tournaments/': {
+      id: '/admin/tournaments/'
+      path: '/'
+      fullPath: '/admin/tournaments/'
+      preLoaderRoute: typeof AdminTournamentsIndexRouteImport
+      parentRoute: typeof AdminTournamentsRoute
+    }
+    '/admin/tournaments/$id': {
+      id: '/admin/tournaments/$id'
+      path: '/$id'
+      fullPath: '/admin/tournaments/$id'
+      preLoaderRoute: typeof AdminTournamentsIdRouteImport
+      parentRoute: typeof AdminTournamentsRoute
+    }
+    '/admin/tournaments/new': {
+      id: '/admin/tournaments/new'
+      path: '/new'
+      fullPath: '/admin/tournaments/new'
+      preLoaderRoute: typeof AdminTournamentsNewRouteImport
+      parentRoute: typeof AdminTournamentsRoute
+    }
     '/creator/matches/': {
       id: '/creator/matches/'
       path: '/'
@@ -756,6 +920,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/creator/matches/$id'
       preLoaderRoute: typeof CreatorMatchesIdRouteImport
       parentRoute: typeof CreatorMatchesRoute
+    }
+    '/tournaments/join/$inviteCode': {
+      id: '/tournaments/join/$inviteCode'
+      path: '/join/$inviteCode'
+      fullPath: '/tournaments/join/$inviteCode'
+      preLoaderRoute: typeof TournamentsJoinInviteCodeRouteImport
+      parentRoute: typeof TournamentsRoute
     }
   }
 }
@@ -835,6 +1006,22 @@ const ProfileRouteChildren: ProfileRouteChildren = {
 const ProfileRouteWithChildren =
   ProfileRoute._addFileChildren(ProfileRouteChildren)
 
+interface TournamentsRouteChildren {
+  TournamentsSlugRoute: typeof TournamentsSlugRoute
+  TournamentsIndexRoute: typeof TournamentsIndexRoute
+  TournamentsJoinInviteCodeRoute: typeof TournamentsJoinInviteCodeRoute
+}
+
+const TournamentsRouteChildren: TournamentsRouteChildren = {
+  TournamentsSlugRoute: TournamentsSlugRoute,
+  TournamentsIndexRoute: TournamentsIndexRoute,
+  TournamentsJoinInviteCodeRoute: TournamentsJoinInviteCodeRoute,
+}
+
+const TournamentsRouteWithChildren = TournamentsRoute._addFileChildren(
+  TournamentsRouteChildren,
+)
+
 interface AdminNewsRouteChildren {
   AdminNewsIdRoute: typeof AdminNewsIdRoute
   AdminNewsNewRoute: typeof AdminNewsNewRoute
@@ -850,6 +1037,21 @@ const AdminNewsRouteChildren: AdminNewsRouteChildren = {
 const AdminNewsRouteWithChildren = AdminNewsRoute._addFileChildren(
   AdminNewsRouteChildren,
 )
+
+interface AdminTournamentsRouteChildren {
+  AdminTournamentsIdRoute: typeof AdminTournamentsIdRoute
+  AdminTournamentsNewRoute: typeof AdminTournamentsNewRoute
+  AdminTournamentsIndexRoute: typeof AdminTournamentsIndexRoute
+}
+
+const AdminTournamentsRouteChildren: AdminTournamentsRouteChildren = {
+  AdminTournamentsIdRoute: AdminTournamentsIdRoute,
+  AdminTournamentsNewRoute: AdminTournamentsNewRoute,
+  AdminTournamentsIndexRoute: AdminTournamentsIndexRoute,
+}
+
+const AdminTournamentsRouteWithChildren =
+  AdminTournamentsRoute._addFileChildren(AdminTournamentsRouteChildren)
 
 interface CreatorMatchesRouteChildren {
   CreatorMatchesIdRoute: typeof CreatorMatchesIdRoute
@@ -881,8 +1083,11 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TournamentsRoute: TournamentsRouteWithChildren,
   AdminNewsRoute: AdminNewsRouteWithChildren,
+  AdminTournamentsRoute: AdminTournamentsRouteWithChildren,
   CreatorMatchesRoute: CreatorMatchesRouteWithChildren,
+  WatchMatchIdRoute: WatchMatchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

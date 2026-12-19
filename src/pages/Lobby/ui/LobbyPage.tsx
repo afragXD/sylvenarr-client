@@ -14,6 +14,7 @@ import {
 } from '@/entities/match';
 import { $player, $sessionChecked } from '@/entities/player';
 import { fetchPresets, type SquadPreset } from '@/entities/presets';
+import { LiveMatchesPanel } from '@/features/live-matches';
 import { ApiError } from '@/shared/api/http';
 import { setPendingLobbyDraftPresetId } from '@/shared/lib/lobbyDraftPreset';
 import { getSceneUrl } from '@/shared/lib/staticUrl';
@@ -314,6 +315,10 @@ export const LobbyPage = () => {
 					</FiligreePlaque>
 				</div>
 			) : null}
+
+			<div style={{ marginTop: '1.75rem' }}>
+				<LiveMatchesPanel />
+			</div>
 		</PageFrame>
 	);
 };

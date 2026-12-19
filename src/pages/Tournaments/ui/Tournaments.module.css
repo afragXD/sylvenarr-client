@@ -1,0 +1,61 @@
+.cardsGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 1.15rem;
+}
+
+.cardLink {
+	text-decoration: none;
+	color: inherit;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.cardInner {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	height: 100%;
+}
+
+.cover {
+	width: 100%;
+	height: 132px;
+	object-fit: cover;
+	border: 1px solid rgba(214, 180, 108, 0.25);
+	background: rgba(14, 17, 26, 0.85);
+}
+
+.metaRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	font-size: 0.82rem;
+	color: var(--app-text-muted);
+}
+
+.rulesGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 0.85rem;
+}
+
+.ruleCard {
+	padding: 0.75rem 0.9rem;
+	background: rgba(14, 17, 26, 0.75);
+	border: 1px solid rgba(214, 180, 108, 0.2);
+}
+
+.ruleLabel {
+	font-size: 0.74rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--app-text-muted);
+}
+
+.ruleValue {
+	margin-top: 0.25rem;
+	font-weight: 600;
+	color: var(--app-text);
+}

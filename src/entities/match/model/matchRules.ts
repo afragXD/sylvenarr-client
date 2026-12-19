@@ -19,6 +19,14 @@ export type MatchRules = {
 	heroDupes: HeroDupesMode;
 	/** false = товарищеский матч без изменения ПТС. */
 	rated: boolean;
+	/** Разрешены ли сохранённые пресеты отряда на драфте. */
+	presetsAllowed: boolean;
+	/** Разрешено ли предложение ничьей по соглашению в бою. */
+	allowDrawOffer: boolean;
+	/** Разрешено ли наблюдение за боем в реальном времени. */
+	spectatorsAllowed: boolean;
+	/** Коды запрещённых классов героев. */
+	bannedHeroCodes: string[];
 };
 
 export const DEFAULT_MATCH_RULES: MatchRules = {
@@ -34,6 +42,10 @@ export const DEFAULT_MATCH_RULES: MatchRules = {
 	goldBonus: 1,
 	heroDupes: 'allow',
 	rated: true,
+	presetsAllowed: true,
+	allowDrawOffer: true,
+	spectatorsAllowed: true,
+	bannedHeroCodes: [],
 };
 
 export const MATCH_RULES_LIMITS = {
@@ -118,6 +130,10 @@ export function validateMatchRules(input: MatchRules): ValidateMatchRulesResult 
 		goldBonus,
 		heroDupes,
 		rated,
+		presetsAllowed,
+		allowDrawOffer,
+		spectatorsAllowed,
+		bannedHeroCodes,
 	} = input;
 
 	if (
@@ -197,6 +213,20 @@ export function validateMatchRules(input: MatchRules): ValidateMatchRulesResult 
 			goldBonus: snapGoldBonus(goldBonus),
 			heroDupes: normalizeHeroDupes(heroDupes),
 			rated: typeof rated === 'boolean' ? rated : DEFAULT_MATCH_RULES.rated,
+			presetsAllowed:
+				typeof presetsAllowed === 'boolean' ? presetsAllowed : DEFAULT_MATCH_RULES.presetsAllowed,
+			allowDrawOffer:
+				typeof allowDrawOffer === 'boolean' ? allowDrawOffer : DEFAULT_MATCH_RULES.allowDrawOffer,
+			spectatorsAllowed:
+				typeof spectatorsAllowed === 'boolean'
+					? spectatorsAllowed
+					: DEFAULT_MATCH_RULES.spectatorsAllowed,
+			bannedHeroCodes: Array.isArray(bannedHeroCodes)
+				? [...new Set(bannedHeroCodes.map((code) => String(code).trim()).filter(Boolean))].slice(
+						0,
+						20,
+					)
+				: [],
 		},
 	};
 }
@@ -249,7 +279,14 @@ export function formatRulesSummary(rules: MatchRules): string {
 	const hp = healthBonusToPercent(rules.healthBonus);
 	const lvl = rules.startingLevel > 1 ? ` · ур. ${rules.startingLevel}` : '';
 	const ratedMark = rules.rated ? '' : ' · товарищеский';
-	const base = `Отряд ${rules.initialTeamSize}/${rules.maxTeamSize} · ряд ${rules.maxRowSize} · ${rules.maxRounds} р. · ОЗ ${hp}%${lvl}${ratedMark}`;
+	const presetsMark = rules.presetsAllowed === false ? ' · без пресетов' : '';
+	const drawMark = rules.allowDrawOffer === false ? ' · без ничьих' : '';
+	const specMark = rules.spectatorsAllowed === false ? ' · без зрителей' : '';
+	const bansMark =
+		rules.bannedHeroCodes && rules.bannedHeroCodes.length > 0
+			? ` · банов: ${rules.bannedHeroCodes.length}`
+			: '';
+	const base = `Отряд ${rules.initialTeamSize}/${rules.maxTeamSize} · ряд ${rules.maxRowSize} · ${rules.maxRounds} р. · ОЗ ${hp}%${lvl}${ratedMark}${presetsMark}${drawMark}${specMark}${bansMark}`;
 	if (rules.heroDupes === 'uniqueTeam') {
 		return `${base} · без дублей`;
 	}
@@ -278,6 +315,18 @@ export function formatRulesPlain(rules: MatchRules): string {
 	}
 	if (!rules.rated) {
 		parts.push('товарищеский');
+	}
+	if (rules.presetsAllowed === false) {
+		parts.push('без пресетов');
+	}
+	if (rules.allowDrawOffer === false) {
+		parts.push('без предложения ничьей');
+	}
+	if (rules.spectatorsAllowed === false) {
+		parts.push('без зрителей');
+	}
+	if (rules.bannedHeroCodes && rules.bannedHeroCodes.length > 0) {
+		parts.push(`запрещено героев: ${rules.bannedHeroCodes.length}`);
 	}
 	if (rules.heroDupes === 'uniqueTeam') {
 		parts.push('без дублей в отряде');

@@ -1,0 +1,46 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 0.9rem;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	padding: 0.95rem 1rem;
+	background: linear-gradient(180deg, rgba(22, 26, 38, 0.88), rgba(14, 17, 26, 0.94));
+	border: 1px solid rgba(214, 180, 108, 0.22);
+	transition:
+		border-color 180ms ease,
+		transform 180ms ease;
+}
+
+.card:hover {
+	border-color: rgba(214, 180, 108, 0.55);
+	transform: translateY(-1px);
+}
+
+.liveDot {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #e04f5f;
+	box-shadow: 0 0 8px rgba(224, 79, 95, 0.85);
+}
+
+.vsRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.vsMark {
+	font-family: var(--font-display, serif);
+	font-size: 0.78rem;
+	letter-spacing: 0.14em;
+	color: var(--gold-ink, #d6b46c);
+	opacity: 0.8;
+}

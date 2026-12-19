@@ -1,4 +1,4 @@
-import { Avatar, Group, Menu, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Avatar, Badge, Group, Menu, Stack, Text, UnstyledButton } from '@mantine/core';
 import { useWindowScroll } from '@mantine/hooks';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 import { $player, $sessionChecked, logoutFx, sessionRequested } from '@/entities/player';
+import { $pendingTournamentInvitesCount } from '@/entities/tournament';
 import { APP_TITLE } from '@/shared/constants';
 import { takeAuthRedirect } from '@/shared/lib/authRedirect';
 import { isCreatorRole, isStaffRole } from '@/shared/lib/staffRole';
@@ -21,6 +22,7 @@ const PRIMARY_NAV = [
 	{ to: '/heroes', matchPrefix: '/heroes', excludePrefix: '/heroes/items', label: 'Герои' },
 	{ to: '/heroes/items', matchPrefix: '/heroes/items', excludePrefix: null, label: 'Артефакты' },
 	{ to: '/lobby', matchPrefix: '/lobby', excludePrefix: null, label: 'Зал боёв' },
+	{ to: '/tournaments', matchPrefix: '/tournaments', excludePrefix: null, label: 'Турниры' },
 	{ to: '/rating', matchPrefix: '/rating', excludePrefix: null, label: 'Зал славы' },
 	{ to: '/news', matchPrefix: '/news', excludePrefix: null, label: 'Новости' },
 ] as const;
@@ -39,6 +41,7 @@ const initialsFromName = (name: string): string => {
 export const Header = () => {
 	const player = useUnit($player);
 	const sessionChecked = useUnit($sessionChecked);
+	const pendingInvitesCount = useUnit($pendingTournamentInvitesCount);
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -120,7 +123,14 @@ export const Header = () => {
 										.filter(Boolean)
 										.join(' ')}
 								>
-									<span className={classes.navLabel}>{item.label}</span>
+									<span className={classes.navLabel}>
+										{item.label}
+										{item.to === '/tournaments' && pendingInvitesCount > 0 ? (
+											<Badge size="xs" color="red" variant="filled" ml={5} radius="xs">
+												{pendingInvitesCount}
+											</Badge>
+										) : null}
+									</span>
 									{active ? (
 										<motion.span
 											layoutId="larian-header-underline"
@@ -196,9 +206,14 @@ export const Header = () => {
 										Настройки
 									</Menu.Item>
 									{isStaffRole(player.role) ? (
-										<Menu.Item component={Link} to="/admin/news">
-											Управление новостями
-										</Menu.Item>
+										<>
+											<Menu.Item component={Link} to="/admin/tournaments">
+												Управление турнирами
+											</Menu.Item>
+											<Menu.Item component={Link} to="/admin/news">
+												Управление новостями
+											</Menu.Item>
+										</>
 									) : null}
 									{isCreatorRole(player.role) ? (
 										<Menu.Item component={Link} to="/creator/matches">

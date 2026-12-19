@@ -1,0 +1,140 @@
+.panel {
+	padding: clamp(1.35rem, 2.8vw, 2rem);
+	display: flex;
+	flex-direction: column;
+	gap: 1.05rem;
+}
+
+.sectionTitle {
+	font-family: var(--font-display, Georgia, serif);
+	font-size: 1.38rem;
+	font-weight: 700;
+	color: var(--gold-bright, #f0d28a);
+	margin: 0.25rem 0 0;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.fieldLabel {
+	font-size: 0.82rem;
+	font-weight: 500;
+	color: var(--text-sand, #c7b79c);
+}
+
+.sliderRow {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding-bottom: 1.15rem;
+}
+
+.sliderValue {
+	min-width: 2.8rem;
+	font-family: var(--font-display, serif);
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	font-size: 1.1rem;
+	text-align: right;
+	color: var(--text-vellum, #f2e6ce);
+}
+
+.sliderValueAccent {
+	min-width: 2.8rem;
+	font-family: var(--font-display, serif);
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	font-size: 1.22rem;
+	text-align: right;
+	color: var(--gold-bright, #f0d28a);
+}
+
+.rowsPreview {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.65rem;
+	margin-top: 0.25rem;
+	padding: 0.75rem;
+	background: #120e0b;
+	border: 1px solid rgba(200, 155, 75, 0.24);
+}
+
+.sidePreview {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.sideTitle {
+	font-family: var(--font-display, serif);
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-ash, #8d7e68);
+	line-height: 1.2;
+}
+
+.sideRows {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.35rem;
+}
+
+.rowColumn {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	min-width: 0;
+}
+
+.rowColumnLabel {
+	font-size: 0.64rem;
+	color: var(--text-sand, #c7b79c);
+	line-height: 1.2;
+	text-align: center;
+}
+
+.rowSlots {
+	display: flex;
+	flex-direction: column;
+	gap: 0.16rem;
+	align-items: stretch;
+	padding: 0.24rem;
+	border: 1px dashed rgba(200, 155, 75, 0.24);
+	background: rgba(24, 19, 15, 0.7);
+	min-height: 1.85rem;
+}
+
+.rowSlotsFront {
+	background: rgba(158, 31, 36, 0.16);
+	border-color: rgba(240, 210, 138, 0.45);
+}
+
+.slot {
+	height: 0.48rem;
+	width: 100%;
+	border: 1px solid rgba(200, 155, 75, 0.28);
+	background: rgba(200, 155, 75, 0.12);
+}
+
+.slotFront {
+	border-color: rgba(240, 210, 138, 0.58);
+	background: rgba(196, 43, 50, 0.38);
+}
+
+.fairBlock {
+	border-top: 1px solid rgba(200, 155, 75, 0.22);
+	padding-top: 0.85rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.fairSliders {
+	padding-left: 0.1rem;
+}

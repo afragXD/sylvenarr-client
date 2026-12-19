@@ -17,9 +17,14 @@ type MatchResultOverlayProps = {
 	/** Пока тянем ПТС/длительность после окончания — не показывать «без рейтинга». */
 	metaLoading?: boolean;
 	busy?: boolean;
-	onRematch: () => void;
-	onLobby: () => void;
-	onMatches: () => void;
+	/** Если передано — режим зрителя (нейтральный заголовок с именем победителя или «Ничья»). */
+	spectatorWinnerName?: string | null;
+	isSpectator?: boolean;
+	tournamentTitle?: string | null;
+	onTournament?: () => void;
+	onRematch?: () => void;
+	onLobby?: () => void;
+	onMatches?: () => void;
 };
 
 const TITLE: Record<MatchResultKind, string> = {
@@ -37,48 +42,79 @@ export const MatchResultOverlay = ({
 	durationSeconds,
 	metaLoading = false,
 	busy = false,
+	spectatorWinnerName = null,
+	isSpectator = false,
+	tournamentTitle = null,
+	onTournament,
 	onRematch,
 	onLobby,
 	onMatches,
 }: MatchResultOverlayProps) => {
-	const color = getMatchResultColor(result) ?? 'var(--app-text-muted)';
+	const color = isSpectator
+		? spectatorWinnerName
+			? MATCH_RESULT_WIN
+			: 'var(--app-text-muted)'
+		: (getMatchResultColor(result) ?? 'var(--app-text-muted)');
+	const headline = isSpectator
+		? spectatorWinnerName
+			? `Победил ${spectatorWinnerName}`
+			: 'Ничья'
+		: TITLE[result];
+	const iconKind: MatchResultKind = isSpectator ? (spectatorWinnerName ? 'win' : 'draw') : result;
 	return (
-		<div className={styles.overlay} role="dialog" aria-label={`Итог матча: ${TITLE[result]}`}>
+		<div className={styles.overlay} role="dialog" aria-label={`Итог матча: ${headline}`}>
 			<div className={styles.card}>
 				<div className={styles.titleRow} style={{ color }}>
-					{resultIcon(result)}
-					<h2 className={styles.title}>{TITLE[result]}</h2>
+					{resultIcon(iconKind)}
+					<h2 className={styles.title}>{headline}</h2>
 				</div>
 				<div className={styles.meta}>
-					<Text size="md" c="var(--app-text)">
-						{metaLoading ? 'Загрузка…' : formatRatingLine(myRating)}
-					</Text>
+					{tournamentTitle ? (
+						<Text size="sm" fw={600} c="var(--gold-ink, #D6B46C)">
+							{tournamentTitle}
+						</Text>
+					) : null}
+					{!isSpectator ? (
+						<Text size="md" c="var(--app-text)">
+							{metaLoading ? 'Загрузка…' : formatRatingLine(myRating)}
+						</Text>
+					) : null}
 					<Text size="sm" c="var(--app-text-muted)">
 						Длительность: {metaLoading ? '…' : formatDuration(durationSeconds ?? null)}
 					</Text>
 				</div>
 				<div className={styles.actions}>
-					<Button className={styles.primaryBtn} radius={0} loading={busy} onClick={onRematch}>
-						Реванш
-					</Button>
-					<Button
-						className={styles.secondaryBtn}
-						radius={0}
-						variant="default"
-						disabled={busy}
-						onClick={onLobby}
-					>
-						В Зал поединков
-					</Button>
-					<Button
-						className={styles.secondaryBtn}
-						radius={0}
-						variant="default"
-						disabled={busy}
-						onClick={onMatches}
-					>
-						История боёв
-					</Button>
+					{onTournament ? (
+						<Button className={styles.primaryBtn} radius={0} disabled={busy} onClick={onTournament}>
+							К сетке турнира
+						</Button>
+					) : !isSpectator && onRematch ? (
+						<Button className={styles.primaryBtn} radius={0} loading={busy} onClick={onRematch}>
+							Реванш
+						</Button>
+					) : null}
+					{onLobby ? (
+						<Button
+							className={styles.secondaryBtn}
+							radius={0}
+							variant="default"
+							disabled={busy}
+							onClick={onLobby}
+						>
+							В Зал поединков
+						</Button>
+					) : null}
+					{!isSpectator && onMatches ? (
+						<Button
+							className={styles.secondaryBtn}
+							radius={0}
+							variant="default"
+							disabled={busy}
+							onClick={onMatches}
+						>
+							История боёв
+						</Button>
+					) : null}
 				</div>
 			</div>
 		</div>

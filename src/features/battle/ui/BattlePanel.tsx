@@ -1,5 +1,6 @@
-import { Button, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
+import { Badge, Button, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { ArrowLeftRight, Eye } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import {
@@ -82,9 +83,11 @@ type BattleActionKind =
 
 type BattlePanelProps = {
 	match: Match;
-	playerId: string;
-	busy: boolean;
-	onAction: (input: {
+	playerId: string | null;
+	mode?: 'player' | 'spectator';
+	spectatorCount?: number;
+	busy?: boolean;
+	onAction?: (input: {
 		unitId: string;
 		action: BattleActionKind;
 		targetId?: string;
@@ -93,14 +96,15 @@ type BattlePanelProps = {
 		itemCode?: number;
 		perkId?: string;
 	}) => void;
-	onSurrender: () => void;
-	onOfferDraw: () => void;
-	onAcceptDraw: () => void;
-	onDeclineDraw: () => void;
+	onSurrender?: () => void;
+	onOfferDraw?: () => void;
+	onAcceptDraw?: () => void;
+	onDeclineDraw?: () => void;
 	/** Итог матча: реванш / навигация (AC-1). */
 	onRematch?: () => void;
 	onLobby?: () => void;
 	onMatches?: () => void;
+	onTournament?: () => void;
 	/** Ждём myRating / durationSeconds после battle:ended. */
 	resultMetaLoading?: boolean;
 };
@@ -133,22 +137,28 @@ type ConfirmState = {
 export const BattlePanel = ({
 	match,
 	playerId,
-	busy,
-	onAction,
-	onSurrender,
-	onOfferDraw,
-	onAcceptDraw,
-	onDeclineDraw,
+	mode = 'player',
+	spectatorCount,
+	busy = false,
+	onAction = () => undefined,
+	onSurrender = () => undefined,
+	onOfferDraw = () => undefined,
+	onAcceptDraw = () => undefined,
+	onDeclineDraw = () => undefined,
 	onRematch,
 	onLobby,
 	onMatches,
+	onTournament,
 	resultMetaLoading = false,
 }: BattlePanelProps) => {
+	const isSpectator = mode === 'spectator';
+	const liveSpectators = spectatorCount ?? match.spectatorCount ?? 0;
 	const battle = match.battle;
 	const [pendingMode, setPendingMode] = useState<PendingMode>(null);
 	const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 	const [promptHoverUnitId, setPromptHoverUnitId] = useState<string | null>(null);
 	const [inspectUnitId, setInspectUnitId] = useState<string | null>(null);
+	const [sidesSwapped, setSidesSwapped] = useState(false);
 	const [bagOpen, setBagOpen] = useState(false);
 	const [surrenderOpened, surrenderHandlers] = useDisclosure(false);
 	const [damageFloats, setDamageFloats] = useState<DamageFloat[]>([]);
@@ -163,6 +173,8 @@ export const BattlePanel = ({
 	const phase = battle?.phase ?? 'combat';
 	const economyEnabled = Boolean(battle?.economyEnabled);
 	const isMyTurn =
+		!isSpectator &&
+		Boolean(playerId) &&
 		Boolean(battle) &&
 		battle!.outcome === 'ongoing' &&
 		(phase === 'perks'
@@ -170,6 +182,9 @@ export const BattlePanel = ({
 			: battle!.turnPlayerId === playerId);
 
 	useEffect(() => {
+		if (isSpectator) {
+			return;
+		}
 		if (isMyTurn && !wasMyTurnRef.current && phase === 'combat') {
 			playYourTurnSound();
 		}
@@ -179,10 +194,10 @@ export const BattlePanel = ({
 			setBagOpen(false);
 		}
 		wasMyTurnRef.current = isMyTurn;
-	}, [isMyTurn, phase]);
+	}, [isMyTurn, isSpectator, phase]);
 
 	useEffect(() => {
-		if (!battle || battle.outcome !== 'ongoing') {
+		if (isSpectator || !battle || battle.outcome !== 'ongoing') {
 			prevPhaseRef.current = phase;
 			return;
 		}
@@ -191,7 +206,7 @@ export const BattlePanel = ({
 		if (prev && prev !== phase && (phase === 'fair' || phase === 'perks')) {
 			playYourTurnSound();
 		}
-	}, [battle, phase]);
+	}, [battle, isSpectator, phase]);
 
 	/** AC-5: Esc отменяет выбор цели. */
 	useEffect(() => {
@@ -299,17 +314,35 @@ export const BattlePanel = ({
 		}
 	}, [logLines]);
 
+	const winnerDisplayName = (() => {
+		const winnerId = battle?.winnerPlayerId ?? match.winnerPlayerId;
+		if (!winnerId) {
+			return null;
+		}
+		if (winnerId === match.host.id) {
+			return match.host.displayName;
+		}
+		if (match.guest && winnerId === match.guest.id) {
+			return match.guest.displayName;
+		}
+		return null;
+	})();
+
 	if (!battle) {
-		if (match.status === 'finished' && onRematch && onLobby && onMatches) {
+		if (match.status === 'finished' && (isSpectator || (onRematch && onLobby && onMatches))) {
 			return (
 				<div className={styles.panel}>
 					<div className={styles.battlefield} style={{ minHeight: '18rem' }}>
 						<MatchResultOverlay
-							result={resultFromMatch(match, playerId)}
+							result={resultFromMatch(match, playerId ?? '')}
 							myRating={match.myRating}
 							durationSeconds={match.durationSeconds}
 							metaLoading={resultMetaLoading}
 							busy={busy}
+							isSpectator={isSpectator}
+							spectatorWinnerName={winnerDisplayName}
+							tournamentTitle={match.tournamentContext?.tournamentTitle ?? null}
+							onTournament={onTournament}
 							onRematch={onRematch}
 							onLobby={onLobby}
 							onMatches={onMatches}
@@ -330,8 +363,9 @@ export const BattlePanel = ({
 			? null
 			: (battle.units.find((unit) => unit.id === inspectUnitId) ?? null);
 	const drawOfferBy = battle.drawOfferByPlayerId ?? null;
-	const myDrawOffer = drawOfferBy === playerId;
-	const opponentDrawOffer = Boolean(drawOfferBy) && drawOfferBy !== playerId;
+	const myDrawOffer = !isSpectator && Boolean(playerId) && drawOfferBy === playerId;
+	const opponentDrawOffer = !isSpectator && Boolean(drawOfferBy) && drawOfferBy !== playerId;
+	const allowDrawOffer = match.rules.allowDrawOffer !== false;
 	const hostUnits = battle.units.filter((unit) => unit.team === 0);
 	const guestUnits = battle.units.filter((unit) => unit.team === 1);
 	const hpByUnitId = new Map(
@@ -364,7 +398,11 @@ export const BattlePanel = ({
 			return battle.legalSkillTargetIds ?? [];
 		}
 		if (pendingMode.kind === 'item' && active) {
-			return legalItemTargetIds(battle.units, active, pendingMode.target);
+			return legalItemTargetIds(battle.units, active, pendingMode.target, {
+				itemCode: pendingMode.itemCode,
+				turnOrder: battle.turnOrder,
+				teams: battle.teams,
+			});
 		}
 		if (pendingMode.kind === 'ability') {
 			const ability = abilities.find((item) => item.slot === pendingMode.slot);
@@ -502,8 +540,12 @@ export const BattlePanel = ({
 		setConfirm(null);
 	};
 
-	/** AC-5: клик по юниту бьёт только в режиме цели; модалка — «i» / ПКМ. */
+	/** AC-5: клик по юниту бьёт только в режиме цели; в режиме зрителя открывает инспектор. */
 	const handleUnitClick = (unit: BattleUnit) => {
+		if (isSpectator) {
+			setInspectUnitId(unit.id);
+			return;
+		}
 		if (pendingMode) {
 			castAtUnitId(unit.id);
 		}
@@ -543,14 +585,16 @@ export const BattlePanel = ({
 			return null;
 		}
 		if (pendingMode.kind === 'attack') {
-			return previewWeaponAttack(active, unit, battle.attackKind ?? 'melee');
+			return previewWeaponAttack(active, unit, battle.attackKind ?? 'melee', {
+				allUnits: battle.units,
+			});
 		}
 		if (pendingMode.kind === 'ability') {
 			const ability = abilities.find((item) => item.slot === pendingMode.slot);
 			if (!ability) {
 				return null;
 			}
-			const fromServer = previewAbilityOnTarget(active, unit, ability);
+			const fromServer = previewAbilityOnTarget(active, unit, ability, battle.units);
 			if (fromServer) {
 				return fromServer;
 			}
@@ -560,11 +604,14 @@ export const BattlePanel = ({
 					...previewCtxFromUnit({
 						...active,
 						gold: battle.teams?.[active.team]?.gold ?? 0,
+						economyEnabled,
 					}),
 					targetHpRatio: unit.maxHp > 0 ? unit.health / unit.maxHp : 1,
 					targetLvl: unit.lvl,
+					targetDamage: unit.damage,
 					targetMana: unit.mana,
 				}),
+				unit,
 			);
 		}
 		return null;
@@ -579,12 +626,46 @@ export const BattlePanel = ({
 			}}
 		>
 			<Group justify="space-between" wrap="wrap">
-				<Text fw={600}>
-					Раунд {battle.stage}
-					{battle.outcome === 'ongoing' ? (isMyTurn ? ' · ваш ход' : ' · ход соперника') : ''}
-				</Text>
+				<Group gap="sm" wrap="wrap">
+					<Text fw={600}>
+						Раунд {battle.stage}
+						{battle.outcome === 'ongoing'
+							? isSpectator
+								? battle.turnPlayerId === match.host.id
+									? ` · ход ${match.host.displayName}`
+									: battle.turnPlayerId === match.guest?.id
+										? ` · ход ${match.guest.displayName}`
+										: ''
+								: isMyTurn
+									? ' · ваш ход'
+									: ' · ход соперника'
+							: ''}
+					</Text>
+					{liveSpectators > 0 ? (
+						<Badge
+							variant="light"
+							color="brand"
+							leftSection={<Eye size={13} aria-hidden />}
+							radius="xs"
+						>
+							{liveSpectators}
+						</Badge>
+					) : null}
+				</Group>
 				<Group gap="sm" wrap="wrap">
 					<BattleSoundControl />
+					{isSpectator ? (
+						<Button
+							variant="subtle"
+							color="brand"
+							radius={0}
+							size="compact-sm"
+							leftSection={<ArrowLeftRight size={14} aria-hidden />}
+							onClick={() => setSidesSwapped((prev) => !prev)}
+						>
+							Поменять стороны
+						</Button>
+					) : null}
 					{active && battle.outcome === 'ongoing' && (
 						<Text size="sm" c="var(--app-text-muted)">
 							Ходит: {active.displayName}
@@ -593,7 +674,7 @@ export const BattlePanel = ({
 								: ''}
 						</Text>
 					)}
-					{battle.outcome === 'ongoing' && !drawOfferBy && (
+					{!isSpectator && battle.outcome === 'ongoing' && allowDrawOffer && !drawOfferBy && (
 						<Button
 							variant="subtle"
 							color="brand"
@@ -605,12 +686,12 @@ export const BattlePanel = ({
 							Предложить ничью
 						</Button>
 					)}
-					{battle.outcome === 'ongoing' && myDrawOffer && (
+					{!isSpectator && battle.outcome === 'ongoing' && myDrawOffer && (
 						<Text size="sm" c="var(--app-text-muted)">
 							Ожидание ответа…
 						</Text>
 					)}
-					{battle.outcome === 'ongoing' && (
+					{!isSpectator && battle.outcome === 'ongoing' && (
 						<Button
 							variant="subtle"
 							color="red"
@@ -652,13 +733,17 @@ export const BattlePanel = ({
 			/>
 
 			<div className={styles.battlefield}>
-				{battle.outcome !== 'ongoing' && onRematch && onLobby && onMatches && (
+				{battle.outcome !== 'ongoing' && (isSpectator || (onRematch && onLobby && onMatches)) && (
 					<MatchResultOverlay
-						result={toMatchResultKind(battle, playerId)}
+						result={toMatchResultKind(battle, playerId ?? '')}
 						myRating={match.myRating}
 						durationSeconds={match.durationSeconds}
 						metaLoading={resultMetaLoading}
 						busy={busy}
+						isSpectator={isSpectator}
+						spectatorWinnerName={winnerDisplayName}
+						tournamentTitle={match.tournamentContext?.tournamentTitle ?? null}
+						onTournament={onTournament}
 						onRematch={onRematch}
 						onLobby={onLobby}
 						onMatches={onMatches}
@@ -669,58 +754,77 @@ export const BattlePanel = ({
 					<div
 						className={`${styles.field}${phase === 'fair' ? ` ${battleFairStyles.dimmed}` : ''}`}
 					>
-						<TeamSide
-							title={
-								<PlayerIdentity
-									name={match.host.displayName}
-									avatarUrl={match.host.avatarUrl}
-									prefix="Игрок 1"
-									size={FIELD_PORTRAIT}
+						{(() => {
+							const leftSide = (
+								<TeamSide
+									key="host"
+									title={
+										<PlayerIdentity
+											name={match.host.displayName}
+											avatarUrl={match.host.avatarUrl}
+											prefix="Игрок 1"
+											size={FIELD_PORTRAIT}
+										/>
+									}
+									teamGold={battle.teams?.[0]?.gold ?? 0}
+									playerName={match.host.displayName}
+									presetName={match.draft.hostPresetName}
+									presetActive={battle.outcome === 'ongoing'}
+									presetAlign={sidesSwapped ? 'end' : 'start'}
+									units={hostUnits}
+									allUnits={battle.units}
+									mirror={!sidesSwapped}
+									activeId={battle.activeUnitId}
+									legalTargets={highlightTargets}
+									promptHoverUnitId={promptHoverUnitId}
+									onUnitClick={handleUnitClick}
+									onInspectUnit={(unitId) => setInspectUnitId(unitId)}
+									attackPreviewFor={attackPreviewFor}
+									concealedHint={concealedHint}
+									damageFloats={damageFloats}
 								/>
-							}
-							teamGold={battle.teams?.[0]?.gold ?? 0}
-							playerName={match.host.displayName}
-							presetName={match.draft.hostPresetName}
-							presetActive={battle.outcome === 'ongoing'}
-							presetAlign="start"
-							units={hostUnits}
-							allUnits={battle.units}
-							mirror
-							activeId={battle.activeUnitId}
-							legalTargets={highlightTargets}
-							promptHoverUnitId={promptHoverUnitId}
-							onUnitClick={handleUnitClick}
-							onInspectUnit={(unitId) => setInspectUnitId(unitId)}
-							attackPreviewFor={attackPreviewFor}
-							concealedHint={concealedHint}
-							damageFloats={damageFloats}
-						/>
-						<TeamSide
-							title={
-								<PlayerIdentity
-									name={match.guest?.displayName ?? '…'}
-									avatarUrl={match.guest?.avatarUrl}
-									prefix="Игрок 2"
-									size={FIELD_PORTRAIT}
+							);
+							const rightSide = (
+								<TeamSide
+									key="guest"
+									title={
+										<PlayerIdentity
+											name={match.guest?.displayName ?? '…'}
+											avatarUrl={match.guest?.avatarUrl}
+											prefix="Игрок 2"
+											size={FIELD_PORTRAIT}
+										/>
+									}
+									teamGold={battle.teams?.[1]?.gold ?? 0}
+									playerName={match.guest?.displayName ?? '…'}
+									presetName={match.draft.guestPresetName}
+									presetActive={battle.outcome === 'ongoing'}
+									presetAlign={sidesSwapped ? 'start' : 'end'}
+									units={guestUnits}
+									allUnits={battle.units}
+									mirror={sidesSwapped}
+									activeId={battle.activeUnitId}
+									legalTargets={highlightTargets}
+									promptHoverUnitId={promptHoverUnitId}
+									onUnitClick={handleUnitClick}
+									onInspectUnit={(unitId) => setInspectUnitId(unitId)}
+									attackPreviewFor={attackPreviewFor}
+									concealedHint={concealedHint}
+									damageFloats={damageFloats}
 								/>
-							}
-							teamGold={battle.teams?.[1]?.gold ?? 0}
-							playerName={match.guest?.displayName ?? '…'}
-							presetName={match.draft.guestPresetName}
-							presetActive={battle.outcome === 'ongoing'}
-							presetAlign="end"
-							units={guestUnits}
-							allUnits={battle.units}
-							mirror={false}
-							activeId={battle.activeUnitId}
-							legalTargets={highlightTargets}
-							promptHoverUnitId={promptHoverUnitId}
-							onUnitClick={handleUnitClick}
-							onInspectUnit={(unitId) => setInspectUnitId(unitId)}
-							attackPreviewFor={attackPreviewFor}
-							concealedHint={concealedHint}
-							damageFloats={damageFloats}
-						/>
+							);
+							return sidesSwapped ? (
+								<>
+									{rightSide}
+									{leftSide}
+								</>
+							) : (
+								<>
+									{leftSide}
+									{rightSide}
+								</>
+							);
+						})()}
 					</div>
 					<div className={styles.logCell}>
 						<div className={styles.log} aria-live="polite" ref={logRef}>
@@ -735,33 +839,51 @@ export const BattlePanel = ({
 				</div>
 			</div>
 
-			{battle.outcome === 'ongoing' && phase === 'fair' && battle.fair && fairActor ? (
+			{battle.outcome === 'ongoing' &&
+			phase === 'fair' &&
+			battle.fair &&
+			(isSpectator || fairActor) ? (
 				<BattleFairBar
 					fair={battle.fair}
 					units={battle.units}
 					hostGold={battle.teams?.[0]?.gold ?? 0}
 					guestGold={battle.teams?.[1]?.gold ?? 0}
-					myTeam={myTeam}
-					isMyTurn={battle.turnPlayerId === playerId}
+					myTeam={isSpectator ? 0 : myTeam}
+					isMyTurn={!isSpectator && battle.turnPlayerId === playerId}
 					busy={busy}
 					hostName={match.host.displayName}
 					guestName={match.guest?.displayName ?? '…'}
-					onBuy={(itemCode) => onAction({ unitId: fairActor.id, action: 'fair_buy', itemCode })}
-					onSell={(itemCode) => onAction({ unitId: fairActor.id, action: 'fair_sell', itemCode })}
-					onSellAll={() => onAction({ unitId: fairActor.id, action: 'fair_sell_all' })}
-					onStop={() => onAction({ unitId: fairActor.id, action: 'fair_stop' })}
+					onBuy={(itemCode) =>
+						fairActor && onAction({ unitId: fairActor.id, action: 'fair_buy', itemCode })
+					}
+					onSell={(itemCode) =>
+						fairActor && onAction({ unitId: fairActor.id, action: 'fair_sell', itemCode })
+					}
+					onSellAll={() => fairActor && onAction({ unitId: fairActor.id, action: 'fair_sell_all' })}
+					onStop={() => fairActor && onAction({ unitId: fairActor.id, action: 'fair_stop' })}
 				/>
 			) : null}
 
 			{battle.outcome === 'ongoing' && phase === 'perks' ? (
-				<BattlePerksPanel
-					offers={battle.perkOffers ?? []}
-					units={battle.units}
-					playerId={playerId}
-					busy={busy}
-					onPick={(unitId, perkId) => onAction({ unitId, action: 'perk_pick', perkId })}
-					onSkip={(unitId) => onAction({ unitId, action: 'perk_skip' })}
-				/>
+				isSpectator ? (
+					<div className={styles.confirm} role="status">
+						<Text size="sm" fw={600}>
+							Фаза выбора особых навыков
+						</Text>
+						<Text size="sm" c="var(--app-text-muted)">
+							Бойцы втайне выбирают усиления для своих героев. Бой продолжится автоматически.
+						</Text>
+					</div>
+				) : (
+					<BattlePerksPanel
+						offers={battle.perkOffers ?? []}
+						units={battle.units}
+						playerId={playerId ?? ''}
+						busy={busy}
+						onPick={(unitId, perkId) => onAction({ unitId, action: 'perk_pick', perkId })}
+						onSkip={(unitId) => onAction({ unitId, action: 'perk_skip' })}
+					/>
+				)
 			) : null}
 
 			{confirm && isMyTurn && (
@@ -819,202 +941,211 @@ export const BattlePanel = ({
 				</div>
 			)}
 
-			{battle.outcome === 'ongoing' && phase === 'combat' && !prompt && !confirm && (
-				<div className={styles.actions} data-opponent={isMyTurn ? undefined : 'true'}>
-					{pendingMode && isMyTurn ? (
-						<div className={styles.targetHint} role="status">
-							Выберите цель · Esc — отмена
-						</div>
-					) : null}
-					{!isMyTurn && active ? (
-						<div className={styles.opponentTurn}>
-							<HeroImage
-								code={active.heroClassCode}
-								alt={active.displayName}
-								w={40}
-								h={40}
-								radius={0}
-							/>
-							<div>
-								<Text size="sm" fw={600}>
-									Ходит соперник: {active.displayName}
-								</Text>
-								<Text size="sm" c="var(--app-text-muted)">
-									Ожидание хода
-								</Text>
+			{!isSpectator &&
+				battle.outcome === 'ongoing' &&
+				phase === 'combat' &&
+				!prompt &&
+				!confirm && (
+					<div className={styles.actions} data-opponent={isMyTurn ? undefined : 'true'}>
+						{pendingMode && isMyTurn ? (
+							<div className={styles.targetHint} role="status">
+								Выберите цель · Esc — отмена
 							</div>
-							<span className={styles.opponentWait} aria-label="Ожидание" />
-						</div>
-					) : null}
-					{isMyTurn && active ? (
-						<>
-							{isPilot ? (
-								abilities.map((ability) => {
-									const selecting =
-										pendingMode?.kind === 'ability' && pendingMode.slot === ability.slot;
-									const doc = abilityDocs.find((slot) => slot.slot === ability.slot);
-									const preview =
-										active && doc
-											? formatAbilityPreview(
-													getAbilityPreview(
-														active.heroClassCode,
-														ability.slot,
-														previewCtxFromUnit(
-															{
-																...active,
-																gold: battle.teams?.[active.team]?.gold ?? 0,
-															},
-															activeEnemies,
+						) : null}
+						{!isMyTurn && active ? (
+							<div className={styles.opponentTurn}>
+								<HeroImage
+									code={active.heroClassCode}
+									alt={active.displayName}
+									w={40}
+									h={40}
+									radius={0}
+								/>
+								<div>
+									<Text size="sm" fw={600}>
+										Ходит соперник: {active.displayName}
+									</Text>
+									<Text size="sm" c="var(--app-text-muted)">
+										Ожидание хода
+									</Text>
+								</div>
+								<span className={styles.opponentWait} aria-label="Ожидание" />
+							</div>
+						) : null}
+						{isMyTurn && active ? (
+							<>
+								{isPilot ? (
+									abilities.map((ability) => {
+										const selecting =
+											pendingMode?.kind === 'ability' && pendingMode.slot === ability.slot;
+										const doc = abilityDocs.find((slot) => slot.slot === ability.slot);
+										const preview =
+											active && doc
+												? formatAbilityPreview(
+														getAbilityPreview(
+															active.heroClassCode,
+															ability.slot,
+															previewCtxFromUnit(
+																{
+																	...active,
+																	gold: battle.teams?.[active.team]?.gold ?? 0,
+																	economyEnabled,
+																},
+																activeEnemies,
+															),
 														),
-													),
+													)
+												: null;
+										const blockReason = ability.disabledReason
+											? formatAbilityBlockReason(
+													ability.disabledReason,
+													active.mana,
+													active.maxMana,
 												)
 											: null;
-									const blockReason = ability.disabledReason
-										? formatAbilityBlockReason(ability.disabledReason, active.mana, active.maxMana)
-										: null;
-									const tip = (
-										<div className={styles.abilityTip}>
-											<strong>{doc?.title ?? ability.label}</strong>
-											{doc ? <span>{doc.body}</span> : null}
-											{doc?.mechanics ? (
-												<span className={styles.abilityTipMeta}>{doc.mechanics}</span>
-											) : null}
-											{ability.hint ? (
-												<span className={styles.abilityTipMeta}>{ability.hint}</span>
-											) : null}
-											{preview ? <span className={styles.abilityTipMeta}>{preview}</span> : null}
-											{blockReason ? (
-												<span className={styles.abilityTipMeta}>{blockReason}</span>
-											) : null}
-										</div>
-									);
-									const button = (
+										const tip = (
+											<div className={styles.abilityTip}>
+												<strong>{doc?.title ?? ability.label}</strong>
+												{doc ? <span>{doc.body}</span> : null}
+												{doc?.mechanics ? (
+													<span className={styles.abilityTipMeta}>{doc.mechanics}</span>
+												) : null}
+												{ability.hint ? (
+													<span className={styles.abilityTipMeta}>{ability.hint}</span>
+												) : null}
+												{preview ? <span className={styles.abilityTipMeta}>{preview}</span> : null}
+												{blockReason ? (
+													<span className={styles.abilityTipMeta}>{blockReason}</span>
+												) : null}
+											</div>
+										);
+										const button = (
+											<Button
+												variant={ability.slot === 1 ? 'filled' : 'light'}
+												color="accent"
+												loading={busy}
+												disabled={Boolean(ability.disabledReason)}
+												onClick={() => handleAbilityClick(ability)}
+												leftSection={doc ? <AbilityTags tags={doc.tags} size={12} /> : undefined}
+											>
+												[{ability.slot}] {ability.label}
+												{selecting ? ' — цель' : ''}
+												{blockReason ? (
+													<span className={styles.abilityBtnReason}>{blockReason}</span>
+												) : null}
+											</Button>
+										);
+										return (
+											<Tooltip
+												key={ability.slot}
+												label={tip}
+												multiline
+												maw={300}
+												events={{ hover: true, focus: true, touch: true }}
+												styles={ABILITY_TOOLTIP_STYLES}
+											>
+												<span tabIndex={0}>{button}</span>
+											</Tooltip>
+										);
+									})
+								) : (
+									<>
 										<Button
-											variant={ability.slot === 1 ? 'filled' : 'light'}
 											color="accent"
 											loading={busy}
-											disabled={Boolean(ability.disabledReason)}
-											onClick={() => handleAbilityClick(ability)}
-											leftSection={doc ? <AbilityTags tags={doc.tags} size={12} /> : undefined}
+											onClick={handleAttackClick}
+											disabled={battle.legalTargetIds.length === 0}
 										>
-											[{ability.slot}] {ability.label}
-											{selecting ? ' — цель' : ''}
-											{blockReason ? (
-												<span className={styles.abilityBtnReason}>{blockReason}</span>
-											) : null}
+											Атака
+											{pendingMode?.kind === 'attack' ? ' — выберите цель' : ''}
 										</Button>
-									);
-									return (
-										<Tooltip
-											key={ability.slot}
-											label={tip}
-											multiline
-											maw={300}
-											events={{ hover: true, focus: true, touch: true }}
-											styles={ABILITY_TOOLTIP_STYLES}
-										>
-											<span tabIndex={0}>{button}</span>
-										</Tooltip>
-									);
-								})
-							) : (
-								<>
-									<Button
-										color="accent"
-										loading={busy}
-										onClick={handleAttackClick}
-										disabled={battle.legalTargetIds.length === 0}
-									>
-										Атака
-										{pendingMode?.kind === 'attack' ? ' — выберите цель' : ''}
-									</Button>
-									{skillLabel && (
-										<Button
-											variant="light"
-											color="accent"
-											loading={busy}
-											onClick={handleSkillClick}
-											disabled={skillNeedsTarget && battle.legalSkillTargetIds.length === 0}
-										>
-											{skillLabel}
-											{pendingMode?.kind === 'skill' ? ' — выберите цель' : ''}
-										</Button>
-									)}
-								</>
-							)}
-							<Button
-								variant="light"
-								color="brand"
-								loading={busy}
-								onClick={() => {
-									setPendingMode(null);
-									setConfirm(null);
-									onAction({ unitId: active.id, action: 'defend' });
-								}}
-							>
-								Защита
-							</Button>
-							<Button
-								variant="light"
-								color="brand"
-								loading={busy}
-								onClick={() => {
-									setPendingMode(null);
-									setConfirm(null);
-									onAction({ unitId: active.id, action: 'move' });
-								}}
-							>
-								Сменить ряд
-							</Button>
-							<Button
-								variant="default"
-								loading={busy}
-								onClick={() => {
-									setPendingMode(null);
-									setConfirm(null);
-									onAction({ unitId: active.id, action: 'wait' });
-								}}
-							>
-								Ждать
-							</Button>
-							{economyEnabled ? (
-								<BattleInventoryPanel
-									inventory={myInventory}
-									actor={active}
-									open={bagOpen}
-									selectedCode={pendingMode?.kind === 'item' ? pendingMode.itemCode : null}
-									busy={busy}
-									onToggle={() => {
-										setBagOpen((v) => !v);
+										{skillLabel && (
+											<Button
+												variant="light"
+												color="accent"
+												loading={busy}
+												onClick={handleSkillClick}
+												disabled={skillNeedsTarget && battle.legalSkillTargetIds.length === 0}
+											>
+												{skillLabel}
+												{pendingMode?.kind === 'skill' ? ' — выберите цель' : ''}
+											</Button>
+										)}
+									</>
+								)}
+								<Button
+									variant="light"
+									color="brand"
+									loading={busy}
+									onClick={() => {
 										setPendingMode(null);
 										setConfirm(null);
+										onAction({ unitId: active.id, action: 'defend' });
 									}}
-									onSelect={handleItemSelect}
-								/>
-							) : null}
-						</>
-					) : (
-						(cachedMyAbilities.length > 0 ? cachedMyAbilities : abilities).map((ability) => {
-							// CUT-2026-11-09 AC-24: живые заряды в серых подписях.
-							const owner =
-								battle?.units.find((u) => u.id === cachedAbilityUnitId) ??
-								battle?.units.find((u) => u.playerId === playerId && u.alive) ??
-								null;
-							const label = liveAbilityChargeLabel(ability.label, owner);
-							return (
-								<Button
-									key={`opp-${ability.slot}`}
-									variant={ability.slot === 1 ? 'filled' : 'light'}
-									color="accent"
-									disabled
 								>
-									[{ability.slot}] {label}
+									Защита
 								</Button>
-							);
-						})
-					)}
-				</div>
-			)}
+								<Button
+									variant="light"
+									color="brand"
+									loading={busy}
+									onClick={() => {
+										setPendingMode(null);
+										setConfirm(null);
+										onAction({ unitId: active.id, action: 'move' });
+									}}
+								>
+									Сменить ряд
+								</Button>
+								<Button
+									variant="default"
+									loading={busy}
+									onClick={() => {
+										setPendingMode(null);
+										setConfirm(null);
+										onAction({ unitId: active.id, action: 'wait' });
+									}}
+								>
+									Ждать
+								</Button>
+								{economyEnabled ? (
+									<BattleInventoryPanel
+										inventory={myInventory}
+										actor={active}
+										open={bagOpen}
+										selectedCode={pendingMode?.kind === 'item' ? pendingMode.itemCode : null}
+										busy={busy}
+										onToggle={() => {
+											setBagOpen((v) => !v);
+											setPendingMode(null);
+											setConfirm(null);
+										}}
+										onSelect={handleItemSelect}
+									/>
+								) : null}
+							</>
+						) : (
+							(cachedMyAbilities.length > 0 ? cachedMyAbilities : abilities).map((ability) => {
+								// CUT-2026-11-09 AC-24: живые заряды в серых подписях.
+								const owner =
+									battle?.units.find((u) => u.id === cachedAbilityUnitId) ??
+									battle?.units.find((u) => u.playerId === playerId && u.alive) ??
+									null;
+								const label = liveAbilityChargeLabel(ability.label, owner);
+								return (
+									<Button
+										key={`opp-${ability.slot}`}
+										variant={ability.slot === 1 ? 'filled' : 'light'}
+										color="accent"
+										disabled
+									>
+										[{ability.slot}] {label}
+									</Button>
+								);
+							})
+						)}
+					</div>
+				)}
 
 			<UnitInspectModal
 				unit={inspectUnit}
@@ -1359,13 +1490,19 @@ const RowColumn = ({
 											{amountLabel} {preview.mode === 'heal' ? 'лечения' : 'урона'}
 										</Text>
 										{preview.blockedLabel ? (
-											<Text size="xs">Удар заблокирован: {preview.blockedLabel}</Text>
+											<Text size="xs">
+												{preview.mode === 'heal'
+													? `Лечение заблокировано: ${preview.blockedLabel}`
+													: `Удар заблокирован: ${preview.blockedLabel}`}
+											</Text>
 										) : null}
 										{preview.hitChance !== null ? (
 											<Text size="xs" c="dimmed">
 												Попадание {preview.hitChance}%
 												{preview.mode === 'damage'
-													? ` · крит ${preview.critChance === null ? 'гарантирован' : `${preview.critChance}%`}`
+													? preview.critFailChance != null
+														? ` · риск провала ${preview.critFailChance}%`
+														: ` · крит ${preview.critChance === null ? 'гарантирован' : `${preview.critChance}%`}`
 													: ''}
 											</Text>
 										) : null}
@@ -1375,6 +1512,11 @@ const RowColumn = ({
 												{Math.abs(preview.resistValue)}% урона
 											</Text>
 										) : null}
+										{preview.notes?.map((note) => (
+											<Text key={note} size="xs" c="dimmed">
+												{note}
+											</Text>
+										))}
 									</Stack>
 								}
 							>

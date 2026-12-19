@@ -12,9 +12,9 @@ import {
 	useSensors,
 } from '@dnd-kit/core';
 import { snapCenterToCursor } from '@dnd-kit/modifiers';
-import { Anchor, Box, Button, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Anchor, Badge, Box, Button, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { Check, Link2 } from 'lucide-react';
+import { Check, Eye, Link2, Trophy } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { fetchHeroes, type HeroClass } from '@/entities/hero';
@@ -76,6 +76,7 @@ type BattleEndedRating = {
 type BattleWsPayload = {
 	type?: string;
 	message?: string;
+	count?: number;
 	battle?: Match['battle'];
 	resultMeta?: {
 		durationSeconds: number | null;
@@ -180,6 +181,8 @@ export const MatchRoomPage = () => {
 		guestPicks: MatchDraftPick[];
 	} | null>(null);
 	const [focusedHeroCode, setFocusedHeroCode] = useState<string | null>(null);
+	const [spectatorCount, setSpectatorCount] = useState(0);
+	const [watchLinkCopied, setWatchLinkCopied] = useState(false);
 	const [activeDrag, setActiveDrag] = useState<{
 		displayName: string;
 		heroClassCode: string | null;
@@ -237,7 +240,17 @@ export const MatchRoomPage = () => {
 				}
 				setPlayer(current);
 				setMatch(loaded);
+				setSpectatorCount(loaded.spectatorCount ?? 0);
 				setHeroes(heroList);
+				const isParticipant = loaded.host.id === current.id || loaded.guest?.id === current.id;
+				if (
+					!isParticipant &&
+					loaded.rules.spectatorsAllowed !== false &&
+					loaded.status !== 'waiting' &&
+					loaded.status !== 'cancelled'
+				) {
+					void navigate({ to: '/watch/$matchId', params: { matchId: loaded.id }, replace: true });
+				}
 			} catch (err) {
 				if (!isMounted) {
 					return;
@@ -416,6 +429,22 @@ export const MatchRoomPage = () => {
 						return;
 					}
 					if (payload.type === 'pong' || payload.type === 'join') {
+						return;
+					}
+					if (payload.type === 'battle:spectators' && typeof payload.count === 'number') {
+						setSpectatorCount(payload.count);
+						return;
+					}
+					if (payload.type === 'match:draft-updated') {
+						void fetchMatchById(activeMatchId)
+							.then((next) => {
+								if (!closed) {
+									setMatch(next);
+								}
+							})
+							.catch(() => {
+								/* ignore */
+							});
 						return;
 					}
 					if (
@@ -767,9 +796,12 @@ export const MatchRoomPage = () => {
 				? (match.draft.hostEntry ?? (mySize > 0 ? 'draft' : 'empty'))
 				: (match.draft.guestEntry ?? (mySize > 0 ? 'draft' : 'empty'))
 			: 'empty';
+	const bannedHeroSet = new Set(match?.rules.bannedHeroCodes ?? []);
+	const presetsAllowed = match?.rules.presetsAllowed !== false;
 	const lockedByPreset = myEntry === 'preset';
 	const canApplyPreset =
 		match?.status === 'drafting' &&
+		presetsAllowed &&
 		match.draft.initialTeamSize >= 3 &&
 		myEntry === 'empty' &&
 		!isBusy;
@@ -902,11 +934,26 @@ export const MatchRoomPage = () => {
 		/>
 	);
 
+	const handleCopyWatchLink = async () => {
+		if (!match) {
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(absoluteUrl(`/watch/${match.id}`));
+			setWatchLinkCopied(true);
+			window.setTimeout(() => setWatchLinkCopied(false), 1800);
+		} catch {
+			/* ignore */
+		}
+	};
+
+	const tournamentCtx = match.tournamentContext ?? null;
+
 	return (
 		<PageFrame
 			width="wide"
-			eyebrow="Боевая арена"
-			title="Поединок"
+			eyebrow={tournamentCtx ? `Турнир · ${tournamentCtx.roundName}` : 'Боевая арена'}
+			title={tournamentCtx ? tournamentCtx.tournamentTitle : 'Поединок'}
 			lead={`Состояние комнаты: ${statusLabel(match.status)}`}
 			scene={getSceneUrl('larian-colosseum.webp')}
 		>
@@ -938,29 +985,80 @@ export const MatchRoomPage = () => {
 			>
 				<Stack gap="lg" w="100%">
 					<Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
-						<Stack gap={6} maw={560}>
-							<Anchor component={Link} to="/lobby" c="brand" fw={600} size="sm">
-								← В Зал поединков
-							</Anchor>
-							<Text c="var(--app-text-muted)">
-								Код приглашения: <InviteCodeChip code={match.inviteCode} compact />
-							</Text>
+						<Stack gap={6} maw={640}>
+							<Group gap="sm" wrap="wrap">
+								{tournamentCtx ? (
+									<Anchor
+										component={Link}
+										to={`/tournaments/${tournamentCtx.tournamentSlug}`}
+										c="brand"
+										fw={600}
+										size="sm"
+									>
+										← К сетке турнира «{tournamentCtx.tournamentTitle}»
+									</Anchor>
+								) : (
+									<Anchor component={Link} to="/lobby" c="brand" fw={600} size="sm">
+										← В Зал поединков
+									</Anchor>
+								)}
+								{tournamentCtx ? (
+									<Badge
+										size="sm"
+										radius="xs"
+										variant="light"
+										color="yellow"
+										leftSection={<Trophy size={12} aria-hidden />}
+									>
+										{tournamentCtx.roundName} · Партия {tournamentCtx.gameNumber}/
+										{tournamentCtx.bestOf}
+									</Badge>
+								) : null}
+							</Group>
+							{match.inviteCode ? (
+								<Text c="var(--app-text-muted)">
+									Код приглашения: <InviteCodeChip code={match.inviteCode} compact />
+								</Text>
+							) : null}
 							{match.rules ? (
 								<Text size="sm" c="var(--app-text-muted)">
 									{formatRulesPlain(match.rules)}
 								</Text>
 							) : null}
 						</Stack>
-						{isHost && (match.status === 'waiting' || match.status === 'drafting') && (
-							<Button
-								variant="outline"
-								color="red"
-								loading={isBusy}
-								onClick={() => void handleCancel()}
-							>
-								Отменить
-							</Button>
-						)}
+						<Group gap="xs" wrap="wrap">
+							{match.rules.spectatorsAllowed !== false &&
+							match.status !== 'waiting' &&
+							match.status !== 'cancelled' ? (
+								<Button
+									variant="light"
+									color="brand"
+									size="xs"
+									leftSection={
+										watchLinkCopied ? (
+											<Check size={14} aria-hidden />
+										) : (
+											<Eye size={14} aria-hidden />
+										)
+									}
+									onClick={() => void handleCopyWatchLink()}
+								>
+									{watchLinkCopied ? 'Ссылка зрителя скопирована' : 'Ссылка для зрителей'}
+								</Button>
+							) : null}
+							{isHost &&
+								!tournamentCtx &&
+								(match.status === 'waiting' || match.status === 'drafting') && (
+									<Button
+										variant="outline"
+										color="red"
+										loading={isBusy}
+										onClick={() => void handleCancel()}
+									>
+										Отменить
+									</Button>
+								)}
+						</Group>
 					</Group>
 
 					{match.status === 'waiting' && <WaitingOpponentPanel match={match} />}
@@ -976,6 +1074,7 @@ export const MatchRoomPage = () => {
 								<BattlePanel
 									match={match}
 									playerId={player.id}
+									spectatorCount={spectatorCount}
 									busy={isBusy}
 									resultMetaLoading={resultMetaLoading}
 									onAction={(input) => void handleBattleAction(input)}
@@ -983,7 +1082,16 @@ export const MatchRoomPage = () => {
 									onOfferDraw={() => void handleOfferDraw()}
 									onAcceptDraw={() => void handleAcceptDraw()}
 									onDeclineDraw={() => void handleDeclineDraw()}
-									onRematch={() => void handleRematch()}
+									onRematch={tournamentCtx ? undefined : () => void handleRematch()}
+									onTournament={
+										tournamentCtx
+											? () =>
+													void navigate({
+														to: '/tournaments/$slug',
+														params: { slug: tournamentCtx.tournamentSlug },
+													})
+											: undefined
+									}
 									onLobby={() => void navigate({ to: '/lobby' })}
 									onMatches={() => void navigate({ to: '/matches' })}
 								/>
@@ -1036,6 +1144,10 @@ export const MatchRoomPage = () => {
 											>
 												Готовый отряд
 											</Button>
+										) : !presetsAllowed ? (
+											<Badge variant="light" color="gray" radius="xs">
+												Пресеты отключены правилами
+											</Badge>
 										) : null}
 										<Button
 											variant="light"
@@ -1083,19 +1195,23 @@ export const MatchRoomPage = () => {
 															),
 														);
 														const selected = ownCodes.has(hero.code);
+														const blockedByBan = bannedHeroSet.has(hero.code);
 														const blockedByDupes =
 															(match.rules.heroDupes === 'uniqueTeam' && selected) ||
 															(match.rules.heroDupes === 'uniqueMatch' && allCodes.has(hero.code));
-														const disabled = !isMyTurn || isBusy || !fits || blockedByDupes;
-														const disabledReason = !isMyTurn
-															? 'Сейчас ход соперника'
-															: blockedByDupes
-																? match.rules.heroDupes === 'uniqueMatch'
-																	? 'Этот класс уже выбран в матче'
-																	: 'Этот класс уже есть в вашем отряде'
-																: !fits
-																	? `Не хватает места: нужно ${hero.size}, свободно ${freeSlots}`
-																	: undefined;
+														const disabled =
+															!isMyTurn || isBusy || !fits || blockedByDupes || blockedByBan;
+														const disabledReason = blockedByBan
+															? 'Этот герой запрещён правилами матча'
+															: !isMyTurn
+																? 'Сейчас ход соперника'
+																: blockedByDupes
+																	? match.rules.heroDupes === 'uniqueMatch'
+																		? 'Этот класс уже выбран в матче'
+																		: 'Этот класс уже есть в вашем отряде'
+																	: !fits
+																		? `Не хватает места: нужно ${hero.size}, свободно ${freeSlots}`
+																		: undefined;
 														return (
 															<DraftHeroCard
 																key={hero.code}

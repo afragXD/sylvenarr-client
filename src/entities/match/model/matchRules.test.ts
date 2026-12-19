@@ -117,4 +117,26 @@ describe('matchRules client', () => {
 			formatRulesPlain({ ...DEFAULT_MATCH_RULES, rated: false, heroDupes: 'uniqueTeam' }),
 		).toContain('без дублей в отряде');
 	});
+
+	test('supports presetsAllowed, allowDrawOffer, spectatorsAllowed, and bannedHeroCodes', () => {
+		const validated = validateMatchRules({
+			...DEFAULT_MATCH_RULES,
+			presetsAllowed: false,
+			allowDrawOffer: false,
+			spectatorsAllowed: false,
+			bannedHeroCodes: ['Archlich', 'Titan', 'Archlich'],
+		});
+		expect(validated.ok).toBe(true);
+		if (validated.ok) {
+			expect(validated.rules.presetsAllowed).toBe(false);
+			expect(validated.rules.allowDrawOffer).toBe(false);
+			expect(validated.rules.spectatorsAllowed).toBe(false);
+			expect(validated.rules.bannedHeroCodes).toEqual(['Archlich', 'Titan']);
+			expect(formatRulesSummary(validated.rules)).toContain('без пресетов');
+			expect(formatRulesSummary(validated.rules)).toContain('без ничьих');
+			expect(formatRulesSummary(validated.rules)).toContain('без зрителей');
+			expect(formatRulesSummary(validated.rules)).toContain('банов: 2');
+			expect(formatRulesPlain(validated.rules)).toContain('запрещено героев: 2');
+		}
+	});
 });
