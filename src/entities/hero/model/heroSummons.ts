@@ -12,7 +12,6 @@ export type SummonerSummons = {
 
 /**
  * Призывы / формы призывателя → коды классов в реестре.
- * Imp не включён — в порте не призывается.
  */
 export const SUMMONER_SUMMONS: Record<string, SummonerSummons> = {
 	OrcKing: {
@@ -26,12 +25,21 @@ export const SUMMONER_SUMMONS: Record<string, SummonerSummons> = {
 			{ code: 'EvilTree', note: 'эволюция нежити' },
 		],
 	},
+	GhostWarrior: {
+		entries: [{ code: 'SkeletonChampion', note: 'поднятие трупа' }],
+	},
 	Demiurge: {
 		entries: [{ code: 'Ectoplasm' }],
 		footnote: 'Также создаёт фантом-копию выбранной цели (статы от шаблона).',
 	},
 	Marauder: {
 		entries: [{ code: 'Werewolf', note: 'боевая форма' }],
+	},
+	Incub: {
+		entries: [{ code: 'DemonLord', note: 'перерождение' }],
+	},
+	Witch: {
+		entries: [{ code: 'Imp', note: 'превращение врага' }],
 	},
 };
 

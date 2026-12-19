@@ -67,8 +67,9 @@ export const RelicVaultSection = () => {
 	}, [items]);
 
 	const visibleItems = useMemo(() => {
-		const filtered = activeFilter.categories
-			? items.filter((item) => activeFilter.categories?.includes(item.category))
+		const categories: readonly number[] | null = activeFilter.categories;
+		const filtered = categories
+			? items.filter((item) => categories.includes(item.category))
 			: items;
 		return [...filtered].sort((a, b) => b.tier - a.tier || a.code - b.code).slice(0, 24);
 	}, [items, activeFilter]);
@@ -297,7 +298,7 @@ export const RelicVaultSection = () => {
 
 										<div className={styles.tooltipMetaGrid}>
 											<div className={styles.tooltipMetaCell}>
-												<span>Стоимость в лавке</span>
+												<span>Базовая цена (в лавке ×120%)</span>
 												<strong>
 													<Coins size={15} aria-hidden />
 													{inspected.cost > 0 ? `${inspected.cost} золота` : 'Трофей боя'}

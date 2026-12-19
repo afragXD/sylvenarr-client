@@ -15,12 +15,16 @@ export type PreviewCtx = {
 	/** 0..1; для лечения, зависящего от ОЗ цели (напр. Русалка). */
 	readonly targetHpRatio?: number;
 	readonly targetLvl?: number;
+	/** Атака цели — для баффов от урона цели (напр. Травница слот 1). */
+	readonly targetDamage?: number;
 	/** Текущая мана цели — для числа в Сглазе. */
 	readonly targetMana?: number;
 	readonly luck?: number;
-	/** Накопленная ярость Оркхана; в бою пока не в API — по умолчанию 0. */
+	/** Накопленная ярость Оркхана. */
 	readonly cumRage?: number;
 	readonly gold?: number;
+	/** Включена ли экономика (ярмарка/перки/предметы) в текущем бою. */
+	readonly economyEnabled?: boolean;
 	/** Живые враги в бою — для урона от их текущего ОЗ (Ангел «Где твои крылья»). */
 	readonly enemies?: ReadonlyArray<{ readonly displayName: string; readonly health: number }>;
 };
@@ -44,11 +48,25 @@ type PreviewFn = (ctx: PreviewCtx) => PreviewPart[];
 
 const round = (n: number): number => Math.round(n);
 
-/** Урон слота в превью: max(атака, сила магии) — только отображение. */
-const atk = (ctx: PreviewCtx, mult: number): PreviewPart => ({
+/** Физический урон слота в превью (melee / ranged): damage × mult. */
+const physAtk = (ctx: PreviewCtx, mult: number): PreviewPart => ({
 	kind: 'damage',
-	value: Math.max(0, round(Math.max(ctx.damage, ctx.power) * mult)),
+	value: Math.max(0, round(ctx.damage * mult)),
 });
+
+/** Магический урон слота в превью (magic): power × 0.8 × mult (как в damage.ts). */
+const magicAtk = (ctx: PreviewCtx, mult: number): PreviewPart => ({
+	kind: 'damage',
+	value: Math.max(0, round(ctx.power * 0.8 * mult)),
+});
+
+function dracolichLowHpMult(ctx: PreviewCtx): number {
+	if (!ctx.maxHp || ctx.maxHp <= 0) {
+		return 1;
+	}
+	const health = ctx.health ?? ctx.maxHp;
+	return 1 + Math.max(0, 1 - health / ctx.maxHp) * 0.36;
+}
 
 const heal = (value: number): PreviewPart => ({
 	kind: 'heal',
@@ -105,11 +123,11 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 			{ kind: 'chance', value: 65 + ctx.lvl, label: 'укрепить ряд' },
 			{ kind: 'armor', value: 1 + Math.floor(ctx.lvl / 5) },
 		],
-		1: (ctx) => [atk(ctx, 1.05)],
-		2: (ctx) => [atk(ctx, 0.75)],
+		1: (ctx) => [physAtk(ctx, 1.05)],
+		2: (ctx) => [physAtk(ctx, 0.75)],
 		3: (ctx) => [
 			{ kind: 'gold', value: 100 + ctx.lvl * 2 },
-			{ kind: 'strength', value: 15 + ctx.lvl },
+			{ kind: 'strength', value: ctx.economyEnabled ? 20 + ctx.lvl * 2 : 15 + ctx.lvl },
 			{ kind: 'duration', value: 1 + Math.floor(ctx.lvl / 5), label: 'р. «Сила»' },
 			{ kind: 'duration', value: 2, label: 'р. «Благословение»' },
 		],
@@ -123,9 +141,9 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 				note: 'если удача < −10',
 			},
 		],
-		1: (ctx) => [atk(ctx, 1.1 * orcRage(ctx))],
-		3: (ctx) => [atk(ctx, 0.75)],
-		4: (ctx) => [atk(ctx, 0.5), { kind: 'text', value: '×2 удара' }],
+		1: (ctx) => [physAtk(ctx, 1.1 * orcRage(ctx))],
+		3: (ctx) => [physAtk(ctx, 0.75)],
+		4: (ctx) => [physAtk(ctx, 0.5), { kind: 'text', value: '×2 удара' }],
 		5: (ctx) => [
 			{ kind: 'text', value: `«Радость» ${15 + ctx.lvl * 2}` },
 			{
@@ -135,23 +153,23 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		],
 	},
 	Archlich: {
-		1: (ctx) => [atk(ctx, 1.1)],
+		1: (ctx) => [magicAtk(ctx, 1.1)],
 	},
 	DemonLord: {
-		1: (ctx) => [atk(ctx, 1.15)],
-		2: (ctx) => [atk(ctx, 2)],
-		3: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [physAtk(ctx, 1.15)],
+		2: (ctx) => [physAtk(ctx, 2)],
+		3: (ctx) => [magicAtk(ctx, 1)],
 	},
 	Assassin: {
-		1: (ctx) => [atk(ctx, 1.15)],
+		1: (ctx) => [physAtk(ctx, 1.15)],
 		2: (ctx) => [{ kind: 'text', value: `облик · +1 ур. · мораль +${ctx.lvl + 3}` }],
 	},
 	Paladin: {
-		1: (ctx) => [atk(ctx, 1.05), { kind: 'text', value: '×2 удара' }],
-		2: (ctx) => [atk(ctx, 1.1)],
+		1: (ctx) => [physAtk(ctx, 1.05), { kind: 'text', value: '×2 удара' }],
+		3: (ctx) => [magicAtk(ctx, 1.1)],
 	},
 	Abbess: {
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [magicAtk(ctx, 1)],
 		// CUT-2026-11-09 AC-4: randint(pyRound(p*0.6), pyRound(p*0.85)).
 		2: (ctx) => {
 			const lo = pyRound(ctx.power * 0.6);
@@ -160,8 +178,8 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		},
 	},
 	Witch: {
-		1: (ctx) => [atk(ctx, 1)],
-		2: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [physAtk(ctx, 1)],
+		2: (ctx) => [magicAtk(ctx, 1)],
 		// DEATHSENTENCE: −(5+⌊(25+2L)/10⌋) брони · 2 р.; MARKED · 2+⌊L/6⌋ р.
 		3: (ctx) => [
 			{
@@ -178,35 +196,39 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		5: () => [{ kind: 'text', value: 'бес на 2 р. · КД 4' }],
 	},
 	Inquisitor: {
-		1: (ctx) => [atk(ctx, 1)],
-		4: (ctx) => [atk(ctx, 1.25)],
-		5: (ctx) => [atk(ctx, 0.9)],
+		1: (ctx) => [physAtk(ctx, 1)],
+		4: (ctx) => [physAtk(ctx, 1.25)],
+		5: (ctx) => [magicAtk(ctx, 0.9)],
 	},
 	Marauder: {
-		1: (ctx) => [atk(ctx, 1.25)],
-		3: (ctx) => [atk(ctx, 1.25)],
+		1: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: '×1.25 по «Метке»' }],
+		3: (ctx) => [physAtk(ctx, 1.25)],
 	},
 	Werewolf: {
-		1: (ctx) => [atk(ctx, 1.1)],
+		1: (ctx) => [physAtk(ctx, 1.1)],
 	},
 	Herbalist: {
-		// STRENGTH: round(damage × min(0.5+0.05L, 0.95)); длительность 1+⌊L/9⌋ (AC-4).
-		1: (ctx) => [
-			{
-				kind: 'strength',
-				value: Math.max(1, round(ctx.damage * Math.min(0.5 + 0.05 * ctx.lvl, 0.95))),
-			},
-			{ kind: 'duration', value: 1 + Math.floor(ctx.lvl / 9), label: 'р.' },
-		],
+		// STRENGTH: round(target.damage × min(0.5+0.05L, 0.95)); длительность 1+⌊L/9⌋ (AC-4).
+		1: (ctx) => {
+			const frac = Math.min(0.5 + 0.05 * ctx.lvl, 0.95);
+			const strengthPart: PreviewPart =
+				typeof ctx.targetDamage === 'number'
+					? { kind: 'strength', value: Math.max(1, round(ctx.targetDamage * frac)) }
+					: { kind: 'text', value: `+${Math.round(frac * 100)}% атаки цели («Сила»)` };
+			return [strengthPart, { kind: 'duration', value: 1 + Math.floor(ctx.lvl / 9), label: 'р.' }];
+		},
 		2: (ctx) => [{ kind: 'accuracy', value: 20 + ctx.lvl }],
-		4: (ctx) => [
-			{ kind: 'healRange', min: 15 + ctx.lvl * 2, max: 15 + ctx.lvl * 3 },
-			{ kind: 'armor', value: 15 + ctx.lvl * 2 },
-		],
-		5: (ctx) => [atk(ctx, 1)],
+		4: (ctx) =>
+			ctx.economyEnabled
+				? [{ kind: 'text', value: `крафт зелья · ${Math.min(100, 10 * ctx.lvl)}% доп. ход` }]
+				: [
+						{ kind: 'healRange', min: 15 + ctx.lvl * 2, max: 15 + ctx.lvl * 3 },
+						{ kind: 'armor', value: 15 + ctx.lvl * 2 },
+					],
+		5: (ctx) => [physAtk(ctx, 1)],
 	},
 	Patriarch: {
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [magicAtk(ctx, 1)],
 		2: (ctx) => {
 			const lo = pyRound(ctx.power * 0.5);
 			const hi = pyRound(ctx.power * 0.6);
@@ -228,29 +250,28 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		5: (ctx) => [{ kind: 'text', value: `+${50 + ctx.lvl * 5} мнимых ОЗ` }],
 	},
 	Demiurge: {
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [magicAtk(ctx, 1)],
 	},
 	Pyro: {
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [magicAtk(ctx, 1)],
 	},
 	Specter: {
 		3: specterEvilEye,
 		1: (ctx) => [
-			atk(ctx, 1),
 			{
 				kind: 'text',
-				value: `паралич −7 пп; при провале Разум ${5 + ctx.lvl * 2}–${9 + ctx.lvl * 2}`,
+				value: `паралич; при провале Разум ${5 + ctx.lvl * 2}–${9 + ctx.lvl * 2}`,
 			},
 		],
 	},
 	Detective: {
-		1: (ctx) => [atk(ctx, 1.1)],
+		1: (ctx) => [physAtk(ctx, 1.1)],
 		2: (ctx) => [{ kind: 'chance', value: 50 + ctx.lvl * 2, label: 'яд ряду на 2 р.' }],
-		4: (ctx) => [atk(ctx, 0.5)],
+		4: (ctx) => [physAtk(ctx, 0.5)],
 	},
 	GhostWarrior: {
 		1: (ctx) => [
-			atk(ctx, 1),
+			physAtk(ctx, 1),
 			{ kind: 'chance', value: 68 + ctx.lvl, label: 'паралич (Смерть)' },
 			{
 				kind: 'text',
@@ -265,17 +286,17 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		4: () => [{ kind: 'text', value: 'только при ОЗ < 50%' }],
 	},
 	GoldGolem: {
-		1: (ctx) => [atk(ctx, 0.9)],
+		1: (ctx) => [physAtk(ctx, 0.9)],
 	},
 	BeerElemental: {
 		passive: () => [
 			{ kind: 'text', value: 'F≥1: −5·F морали; F=0: +4·M' },
 			{ kind: 'text', value: 'ход: −10…80 золота' },
 		],
-		5: (ctx) => [atk(ctx, 1)],
+		5: (ctx) => [magicAtk(ctx, 1)],
 	},
 	EvilTree: {
-		2: (ctx) => [atk(ctx, 1.2)],
+		2: (ctx) => [magicAtk(ctx, 1.2)],
 		3: () => [{ kind: 'duration', value: 2, label: 'р. запрет лечения' }],
 		4: (ctx) => [{ kind: 'duration', value: 3 + Math.floor(ctx.lvl / 4), label: 'р. урока' }],
 		5: (ctx) => [
@@ -299,39 +320,59 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		5: (ctx) => [{ kind: 'text', value: `ряд +${15 + ctx.lvl} инициативы · 2 МР` }],
 	},
 	Dracolich: {
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [magicAtk(ctx, dracolichLowHpMult(ctx))],
 	},
 	Antipaladin: {
-		1: (ctx) => [atk(ctx, 1), { kind: 'text', value: `игнор ${25 + ctx.lvl}% брони` }],
-		2: (ctx) => [atk(ctx, 1), { kind: 'text', value: `×${3 + Math.floor(ctx.lvl / 5)} удара` }],
+		1: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: `игнор ${25 + ctx.lvl}% брони` }],
+		2: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: `×${3 + Math.floor(ctx.lvl / 5)} удара` }],
 		3: (ctx) => [
 			{ kind: 'damage', value: Math.floor(ctx.damage / 3) + ctx.lvl * 2 },
 			{ kind: 'chance', value: 50 + ctx.lvl * 2, label: 'кровотечение' },
 			{ kind: 'text', value: 'через ≤1 ряд; не З→З' },
 		],
-		5: (ctx) => [atk(ctx, 1), { kind: 'text', value: '×1.2 по святым' }],
+		5: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: '×1.2 по святым' }],
 	},
 	Angel: {
 		passive: (ctx) => [{ kind: 'text', value: `+${15 + ctx.lvl} удачи бойцу` }],
-		1: (ctx) => [heal(Math.floor(ctx.power / 2)), { kind: 'text', value: '×2 цели' }],
+		1: (ctx) => {
+			const parts: PreviewPart[] = [
+				heal(Math.floor(ctx.power / 2)),
+				{ kind: 'text', value: '×2 цели' },
+			];
+			if ((ctx.luck ?? 0) < 0) {
+				parts.push({
+					kind: 'text',
+					value: `провал ${Math.min(100, Math.abs(ctx.luck ?? 0))}%: урон Светом`,
+				});
+			} else {
+				parts.push({ kind: 'text', value: 'крит ×1.5 (не по нежити/демонам)' });
+			}
+			return parts;
+		},
 		3: angelWings,
 		4: (ctx) => [{ kind: 'strength', value: 5 * ctx.lvl + 10 }],
-		5: (ctx) => [atk(ctx, 1), { kind: 'chance', value: 70 + ctx.lvl * 2, label: 'рассеивание' }],
+		5: (ctx) => [
+			magicAtk(ctx, 1),
+			{ kind: 'chance', value: 70 + ctx.lvl * 2, label: 'рассеивание' },
+		],
 	},
 	Titan: {
 		passive: (ctx) => [{ kind: 'text', value: `+${2 + ctx.lvl} атаки воину` }],
-		1: (ctx) => [atk(ctx, 1)],
+		1: (ctx) => [physAtk(ctx, 1)],
 		2: (ctx) => [
 			{ kind: 'damage', value: round(ctx.power * 0.8 * 0.5) },
 			{ kind: 'text', value: `−${Math.floor(ctx.lvl / 2) + 4} брони` },
 		],
-		3: (ctx) => [atk(ctx, 1), { kind: 'chance', value: 50 + ctx.lvl * 2, label: '−15% макс. ОЗ' }],
+		3: (ctx) => [
+			physAtk(ctx, 1),
+			{ kind: 'chance', value: 50 + ctx.lvl * 2, label: '−15% макс. ОЗ' },
+		],
 		4: (ctx) => [
 			heal(Math.floor(ctx.power / 2) + ctx.lvl * 2),
 			{ kind: 'armor', value: 15 + ctx.lvl * 2 },
 		],
 		5: (ctx) => [
-			atk(ctx, 0.75),
+			magicAtk(ctx, 0.75),
 			{ kind: 'text', value: 'Земля ×0,75' },
 			{ kind: 'chance', value: 80 + ctx.lvl, label: 'слабость' },
 			{ kind: 'text', value: '2 МР + 1 заряд' },
@@ -351,7 +392,7 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 		],
 		// CUT AC-10: Огненный хлыст (магия огня), не мнимые ОЗ.
 		2: (ctx) => [
-			atk(ctx, 1),
+			magicAtk(ctx, 1),
 			{
 				kind: 'duration',
 				value: 2 + Math.floor(ctx.lvl / 8),
@@ -457,6 +498,8 @@ export function previewCtxFromUnit(
 		readonly maxHp: number;
 		readonly luck?: number;
 		readonly gold?: number;
+		readonly cumRage?: number;
+		readonly economyEnabled?: boolean;
 	},
 	enemies?: PreviewCtx['enemies'],
 ): PreviewCtx {
@@ -468,7 +511,8 @@ export function previewCtxFromUnit(
 		maxHp: unit.maxHp,
 		luck: unit.luck,
 		gold: unit.gold ?? 0,
-		cumRage: 0,
+		cumRage: unit.cumRage ?? 0,
+		economyEnabled: unit.economyEnabled,
 		enemies,
 	};
 }

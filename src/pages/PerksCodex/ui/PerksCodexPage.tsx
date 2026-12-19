@@ -3,7 +3,7 @@ import { useLoaderData } from '@tanstack/react-router';
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { categoryLabel, fetchPerks, type PerkBrief } from '@/entities/item';
+import { fetchPerks, type PerkBrief } from '@/entities/item';
 import { getSceneUrl } from '@/shared/lib/staticUrl';
 import { CodexSubnav } from '@/shared/ui/CodexSubnav';
 import { FiligreePlaque } from '@/shared/ui/Filigree';
@@ -14,7 +14,7 @@ import styles from './PerksCodexPage.module.css';
 
 const KIND_OPTIONS = [
 	{ value: 'item', label: 'Владение видами снаряжения' },
-	{ value: 'other', label: 'Боевые и золотые усиления' },
+	{ value: 'other', label: 'Боевые и тактические усиления' },
 ];
 
 export const PerksCodexPage = () => {
@@ -74,7 +74,7 @@ export const PerksCodexPage = () => {
 			width="wide"
 			eyebrow="Книга мира"
 			title="Особые навыки героев"
-			lead="Двадцать пять навыков развития между раундами: одни усиливают бойца и приток золота, другие открывают доступ к редким видам артефактов."
+			lead="Двадцать пять навыков развития между раундами: одни усиливают бойца в бою и торговле, другие открывают доступ к редким видам артефактов."
 			scene={getSceneUrl('larian-grimoire.webp')}
 			actions={<CodexSubnav />}
 		>
@@ -129,9 +129,7 @@ export const PerksCodexPage = () => {
 										<PerkGlyph perkId={perk.id} size={42} title={perk.name} />
 										<div>
 											<span className={styles.perkKind}>
-												{perk.kind === 'item'
-													? `Владение${perk.category ? ` · ${categoryLabel(perk.category)}` : ''}`
-													: 'Боевое мастерство'}
+												{perk.kind === 'item' ? 'Владение снаряжением' : 'Боевое мастерство'}
 											</span>
 											<h2 className={styles.perkName}>{perk.name}</h2>
 										</div>

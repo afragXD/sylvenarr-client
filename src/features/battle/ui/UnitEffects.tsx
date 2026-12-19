@@ -15,6 +15,14 @@ type UnitEffectsProps = {
 	variant?: 'compact' | 'inline';
 };
 
+const HIDE_POWER_EFFECT_IDS = new Set(['INVISIBLE', 'INTERDICT']);
+
+function shouldShowEffectPower(effect: BattleEffectBrief): boolean {
+	return (
+		typeof effect.power === 'number' && effect.power !== 0 && !HIDE_POWER_EFFECT_IDS.has(effect.id)
+	);
+}
+
 /**
  * Полоса эффектов и вардов: compact на поле, inline в модалке инспектора.
  */
@@ -67,7 +75,7 @@ export const UnitEffects = ({ effects, resists, variant = 'compact' }: UnitEffec
 								<Text size="xs" c="var(--app-text-muted)" style={{ lineHeight: 1.4 }}>
 									{meta.description}
 								</Text>
-								{typeof effect.power === 'number' && effect.power !== 0 ? (
+								{shouldShowEffectPower(effect) ? (
 									<Text size="xs" c="var(--app-text-muted)">
 										Сила: {effect.power}
 									</Text>
@@ -144,7 +152,7 @@ const EffectBadge = ({ effect }: { effect: BattleEffectBrief }) => {
 						{meta.label}
 					</Text>
 					<Text size="xs">{meta.description}</Text>
-					{typeof effect.power === 'number' && effect.power !== 0 && (
+					{shouldShowEffectPower(effect) && (
 						<Text size="xs" c="dimmed">
 							Сила: {effect.power}
 						</Text>

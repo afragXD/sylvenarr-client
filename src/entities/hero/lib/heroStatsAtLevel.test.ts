@@ -202,4 +202,30 @@ describe('heroStatsAtLevel AC-14', () => {
 			}
 		}
 	});
+
+	test('саммоны GoblinShaman, GoblinTrapper, Ectoplasm, Zombie растут по levelup/summons.ts', () => {
+		const shaman = heroStatsAtLevel(
+			abbess({ code: 'GoblinShaman', health: 45, power: 11, mana: 2, maxMana: 6 }),
+			5,
+		);
+		expect(shaman.health).toBe(45 + 4 * 4);
+		expect(shaman.power).toBe(11 + 4 * 4);
+		expect(shaman.mana).toBe(6);
+
+		const trapper = heroStatsAtLevel(
+			abbess({ code: 'GoblinTrapper', health: 45, damage: 15, accuracy: 90, luck: 8 }),
+			5,
+		);
+		expect(trapper.health).toBe(45 + 4);
+		expect(trapper.damage).toBe(15 + 4 * 3);
+		expect(trapper.accuracy).toBe(90 + 4 * 2);
+		expect(trapper.luck).toBe(8 + 4 * 2);
+
+		const ecto = heroStatsAtLevel(abbess({ code: 'Ectoplasm', health: 60, power: 15 }), 5);
+		expect(ecto.power).toBe(15 + 4 * 2);
+
+		const zombie = heroStatsAtLevel(abbess({ code: 'Zombie', health: 70, damage: 18 }), 5);
+		expect(zombie.health).toBe(70 + 4 * 5);
+		expect(zombie.damage).toBe(18 + 4 * 4);
+	});
 });

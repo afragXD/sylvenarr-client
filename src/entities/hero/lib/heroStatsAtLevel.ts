@@ -223,6 +223,31 @@ const LEVEL_GAINS: Record<string, LevelGainFn> = {
 		s.luck += 2;
 		bump(s);
 	},
+	GoblinShaman(s) {
+		addMana(s, 1);
+		s.power += 4;
+		s.maxHp += 4;
+		s.health = s.maxHp;
+		bump(s);
+	},
+	GoblinTrapper(s) {
+		s.lvl += 1;
+		s.accuracy += 2;
+		s.damage += 3;
+		s.luck += 2;
+		s.maxHp += 1;
+		s.health = s.maxHp;
+	},
+	Ectoplasm(s) {
+		s.power += 2;
+		bump(s);
+	},
+	Zombie(s) {
+		s.maxHp += 5;
+		s.health = s.maxHp;
+		s.damage += 4;
+		bump(s);
+	},
 };
 
 /** Фоллбек: только уровень в превью способностей, статы каталога. */

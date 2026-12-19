@@ -81,7 +81,7 @@ describe('attackPreview AC-13', () => {
 	});
 
 	test('ability heal preview', () => {
-		const preview = previewAbilityOnTarget(unit(), unit({ id: 'ally' }), {
+		const preview = previewAbilityOnTarget(unit(), unit({ id: 'ally', health: 40, maxHp: 100 }), {
 			slot: 2,
 			label: 'heal',
 			needsTarget: true,
@@ -182,5 +182,239 @@ describe('attackPreview AC-13', () => {
 			concealedTargetLabel(actor, unit({ id: 'me', effects: [{ id: 'INVISIBLE', rounds: 2 }] })),
 		).toBe(null);
 		expect(concealedTargetLabel(actor, unit())).toBeNull();
+	});
+
+	test('LIFE_THREAD, armorPenetration, CORPSE_BONUS, DARK_CREATURES_SLAYER, NONHUMAN_SLAYER', () => {
+		const attacker = unit({
+			damage: 40,
+			health: 20,
+			maxHp: 100,
+			armorPenetration: 0.5,
+			effects: [{ id: 'LIFE_THREAD', rounds: 2, power: 0 }],
+			perks: ['CORPSE_BONUS', 'DARK_CREATURES_SLAYER', 'NONHUMAN_SLAYER'],
+		});
+		const undead = unit({ id: 'u1', heroClassCode: 'Archlich', armor: 20 });
+		const dead = unit({ id: 'dead1', alive: false });
+		const preview = previewWeaponAttack(attacker, undead, 'melee', {
+			allUnits: [attacker, undead, dead],
+		});
+		// armor = 20 * 0.5 = 10 -> minBase = 30, maxBase = 32
+		// mult = 1.75 (LIFE_THREAD cap) * 1.15 (1 corpse) * 1.2 (DARK_CREATURES_SLAYER) = 2.415
+		expect(preview.minDamage).toBe(Math.round(30 * 1.75 * 1.15 * 1.2));
+		expect(preview.maxDamage).toBe(Math.round(32 * 1.75 * 1.15 * 1.2));
+
+		const nonhuman = unit({ id: 'u2', heroClassCode: 'OrcKing', armor: 0 });
+		const vsNonhuman = previewWeaponAttack(
+			unit({ damage: 50, perks: ['NONHUMAN_SLAYER'] }),
+			nonhuman,
+			'melee',
+		);
+		expect(vsNonhuman.minDamage).toBe(60);
+	});
+
+	test('dodgeBank > 0, forceHit, evadeCoef, critChanceBonus и critBank при luck < 0', () => {
+		const atk = unit({ accuracy: 100, luck: -25, critBank: 2 });
+		const dodger = unit({ id: 'd', dodge: 0, dodgeBank: 1 });
+		const dodged = previewWeaponAttack(atk, dodger, 'melee');
+		expect(dodged.hitChance).toBe(0);
+		// При отрицательной удаче critBank не даёт гарантированный крит; показываем риск провала
+		expect(dodged.critChance).toBe(0);
+		expect(dodged.critFailChance).toBe(25);
+
+		const forced = previewWeaponAttack(atk, dodger, 'melee', { forceHit: true });
+		expect(forced.hitChance).toBe(100);
+
+		const withEvadeCoef = previewWeaponAttack(
+			unit({ accuracy: 100, luck: 10 }),
+			unit({ id: 'd2', dodge: 10 }),
+			'melee',
+			{ evadeCoef: 11, critChanceBonus: 15 },
+		);
+		// miss = 10 + 11 + 95 - 100 = 16 -> hit = 84
+		expect(withEvadeCoef.hitChance).toBe(84);
+		expect(withEvadeCoef.critChance).toBe(25);
+		expect(withEvadeCoef.critFailChance).toBeNull();
+	});
+
+	test('heal preview учитывает INTERDICT, BLESSED, healRate и кап maxHp − health', () => {
+		const interdicted = unit({
+			health: 20,
+			maxHp: 100,
+			effects: [{ id: 'INTERDICT', rounds: 2, power: 1 }],
+		});
+		const blocked = previewHeal(30, 40, interdicted);
+		expect(blocked.minDamage).toBe(0);
+		expect(blocked.maxDamage).toBe(0);
+		expect(blocked.blockedLabel).toBe('запрет лечения');
+		expect(blocked.lowDamage).toBe(true);
+
+		const blessedTarget = unit({
+			health: 50,
+			maxHp: 100,
+			healRate: 1.25,
+			effects: [{ id: 'BLESSED', rounds: 2, power: 0.5 }],
+		});
+		// 20 * 1.5 = 30 -> * 1.25 = 38; 40 * 1.5 = 60 -> * 1.25 = 75 -> capped to missingHp = 50
+		const healed = previewHeal(20, 40, blessedTarget);
+		expect(healed.minDamage).toBe(38);
+		expect(healed.maxDamage).toBe(50);
+	});
+
+	test('Patriarch slot 2 использует target.lvl * 4 вместо статического серверного превью', () => {
+		const patriarch = unit({ heroClassCode: 'Patriarch', lvl: 1, power: 20 });
+		const highLvlAlly = unit({ id: 'ally', lvl: 10, health: 10, maxHp: 200 });
+		const preview = previewAbilityOnTarget(patriarch, highLvlAlly, {
+			slot: 2,
+			label: 'Изобильный свет',
+			needsTarget: true,
+			disabledReason: null,
+			legalTargetIds: ['ally'],
+			previewHealMin: 16,
+			previewHealMax: 18,
+		});
+		// flat = 1*2 + 10*4 = 42; lo = 10, hi = 12 -> 52..54
+		expect(preview?.minDamage).toBe(52);
+		expect(preview?.maxDamage).toBe(54);
+	});
+
+	test('Angel slot 1: крит ×1.5, запрет крита по нежити и предупреждение о провале', () => {
+		const angelPos = unit({ heroClassCode: 'Angel', power: 40, luck: 10, critBank: 1 });
+		const human = unit({ id: 'h', heroClassCode: 'Knight', health: 20, maxHp: 100 });
+		const undead = unit({ id: 'u', heroClassCode: 'Archlich', health: 20, maxHp: 100 });
+		const ability = {
+			slot: 1 as const,
+			label: 'Прикосновение блаженства ×2',
+			needsTarget: true,
+			disabledReason: null,
+			legalTargetIds: ['h', 'u'],
+		};
+		const critHeal = previewAbilityOnTarget(angelPos, human, ability);
+		expect(critHeal?.minDamage).toBe(30); // floor(40/2) * 1.5
+		expect(critHeal?.notes).toContain('крит лечения ×1.5 (банк)');
+
+		const unholyHeal = previewAbilityOnTarget(angelPos, undead, ability);
+		expect(unholyHeal?.minDamage).toBe(20);
+		expect(unholyHeal?.notes).toContain('нежить/демон: без крита лечения');
+
+		const angelNeg = unit({ heroClassCode: 'Angel', power: 40, luck: -15, critBank: 0 });
+		const failWarn = previewAbilityOnTarget(angelNeg, human, ability);
+		expect(failWarn?.notes).toContain('риск провала 15%: урон Светом');
+	});
+
+	test('целевые модификаторы: Marauder 1, Dracolich 5, Inquisitor 1, Pyro 2, Zombie 1, Antipaladin 5, Detective 1', () => {
+		const marked = unit({
+			id: 'm',
+			armor: 40,
+			health: 15,
+			maxHp: 100,
+			effects: [
+				{ id: 'MARKED', rounds: 2 },
+				{ id: 'BURNING', rounds: 2, power: 0.8 },
+			],
+		});
+
+		const draco = previewAbilityOnTarget(unit({ heroClassCode: 'Dracolich', damage: 50 }), marked, {
+			slot: 5,
+			label: 'Пожирание гада',
+			needsTarget: true,
+			disabledReason: null,
+			legalTargetIds: ['m'],
+			attackKind: 'melee',
+		});
+		// armorIgnore 0.75 -> armor 10 -> minBase 40
+		expect(draco?.minDamage).toBe(40);
+		expect(draco?.notes).toContain('метка: игнор 75% брони');
+		expect(draco?.notes).toContain('казнь (<20% ОЗ)');
+
+		const inq = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Inquisitor', lvl: 6, luck: 10, damage: 40 }),
+			marked,
+			{
+				slot: 1,
+				label: 'Азарт добивания',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['m'],
+				attackKind: 'melee',
+			},
+		);
+		expect(inq?.critChance).toBe(30); // 10 + (14 + 6)
+
+		const marauder = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Marauder', damage: 40 }),
+			marked,
+			{
+				slot: 1,
+				label: 'Композитный лук',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['m'],
+				attackKind: 'ranged',
+				previewArmorIgnore: 0.15,
+			},
+		);
+		expect(marauder?.notes).toContain('метка: ×1.25 урона');
+
+		const det = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Detective', damage: 40, luck: 25 }),
+			marked,
+			{
+				slot: 1,
+				label: 'Короткая рапира',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['m'],
+				attackKind: 'melee',
+				previewDamageMult: 1.1,
+				previewArmorIgnore: 0.25,
+			},
+		);
+		expect(det?.critChance).toBe(50);
+
+		const zombie = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Zombie', accuracy: 80, damage: 30 }),
+			unit({ id: 'm2', dodge: 10, effects: [{ id: 'MARKED', rounds: 2 }] }),
+			{
+				slot: 1,
+				label: 'Укус вслепую',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['m2'],
+				attackKind: 'melee',
+			},
+		);
+		// miss = 10 + 1 + 95 - 80 - 25 = 1 -> hit = 99
+		expect(zombie?.hitChance).toBe(99);
+
+		const pyro = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Pyro', lvl: 10, damage: 40 }),
+			marked,
+			{
+				slot: 2,
+				label: 'Паровой арбалет',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['m'],
+				attackKind: 'ranged',
+				previewArmorIgnore: 0.2,
+				previewSource: 'FIRE',
+			},
+		);
+		expect(pyro?.notes?.[0]).toContain('горение: ×1.50');
+
+		const apal = previewAbilityOnTarget(
+			unit({ heroClassCode: 'Antipaladin', damage: 50 }),
+			unit({ id: 'pal', heroClassCode: 'Paladin', armor: 0 }),
+			{
+				slot: 5,
+				label: 'Неумолимый таран',
+				needsTarget: true,
+				disabledReason: null,
+				legalTargetIds: ['pal'],
+				attackKind: 'melee',
+			},
+		);
+		expect(apal?.minDamage).toBe(60); // 50 * 1.2
+		expect(apal?.notes).toContain('×1.2 по святым');
 	});
 });

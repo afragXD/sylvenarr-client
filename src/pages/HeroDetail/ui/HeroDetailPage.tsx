@@ -296,7 +296,7 @@ export const HeroDetailPage = () => {
 											['morale', 'Боевой дух'],
 											['mana', 'Мана в начале'],
 											['maxMana', 'Предел маны'],
-											['gold', 'Золото за победу'],
+											['gold', 'Стартовое золото'],
 										] as const
 									).map(([key, label]) => (
 										<div key={key} className="sylvenarr-stat-cell">

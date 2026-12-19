@@ -26,12 +26,14 @@ describe('abilityPreview', () => {
 		expect(formatAbilityPreview(parts)).toBe('≈23 урона до брони и попадания');
 	});
 
-	test('atk preview uses max(damage, power)', () => {
-		expect(getAbilityPreview('EvilTree', 2, base({ damage: 0, power: 30 }))).toEqual([
-			{ kind: 'damage', value: 36 },
+	test('physAtk и magicAtk используют профильный стат и ×0.8 для магии', () => {
+		// EvilTree слот 2 (магия): power=30 → round(30 × 0.8 × 1.2) = 29
+		expect(getAbilityPreview('EvilTree', 2, base({ damage: 50, power: 30 }))).toEqual([
+			{ kind: 'damage', value: 29 },
 		]);
+		// Assassin слот 1 (физ): damage=20, power=30 → round(20 × 1.15) = 23 (не power!)
 		expect(getAbilityPreview('Assassin', 1, base({ damage: 20, power: 30 }))).toEqual([
-			{ kind: 'damage', value: 35 },
+			{ kind: 'damage', value: 23 },
 		]);
 	});
 
@@ -41,12 +43,14 @@ describe('abilityPreview', () => {
 		expect(parts).toEqual([{ kind: 'healRange', min: 75, max: 78 }]); // CUT-2026-11-09 AC-12
 	});
 
-	test('Herbalist slot 4: heal 15+2L…15+3L', () => {
+	test('Herbalist slot 4: heal 15+2L…15+3L без экономики и крафт при economyEnabled', () => {
 		const parts = getAbilityPreview('Herbalist', 4, base({ lvl: 3 }));
 		expect(parts).toEqual([
 			{ kind: 'healRange', min: 21, max: 24 },
 			{ kind: 'armor', value: 21 },
 		]); // CUT-2026-11-09 AC-9
+		const econParts = getAbilityPreview('Herbalist', 4, base({ lvl: 3, economyEnabled: true }));
+		expect(econParts).toEqual([{ kind: 'text', value: 'крафт зелья · 30% доп. ход' }]);
 	});
 
 	test('Mermaid slot 1: heal range without target; exact with ratio', () => {
@@ -85,7 +89,7 @@ describe('abilityPreview', () => {
 		expect(parts).toEqual([{ kind: 'damage', value: 21 }]);
 	});
 
-	test('Knight slot 3: STRENGTH +(15+L), не +(20+2L)', () => {
+	test('Knight slot 3: STRENGTH +(15+L) без экономики и +(20+2L) с экономикой', () => {
 		const parts = getAbilityPreview('Knight', 3, base({ lvl: 10 }));
 		expect(parts).toEqual([
 			{ kind: 'gold', value: 120 },
@@ -93,6 +97,8 @@ describe('abilityPreview', () => {
 			{ kind: 'duration', value: 3, label: 'р. «Сила»' },
 			{ kind: 'duration', value: 2, label: 'р. «Благословение»' },
 		]); // CUT-2026-11-09 AC-11
+		const econParts = getAbilityPreview('Knight', 3, base({ lvl: 10, economyEnabled: true }));
+		expect(econParts?.[1]).toEqual({ kind: 'strength', value: 40 });
 	});
 
 	test('Knight slot 4: только длительность охраны', () => {
@@ -101,9 +107,18 @@ describe('abilityPreview', () => {
 		]);
 	});
 
-	test('Herbalist slot 1: кап 0.95 и длительность 1+⌊L/9⌋', () => {
-		const parts = getAbilityPreview('Herbalist', 1, base({ lvl: 10, damage: 40 }));
-		expect(parts).toEqual([
+	test('Herbalist slot 1: формула от атаки цели (targetDamage) и процент без цели', () => {
+		const withoutTarget = getAbilityPreview('Herbalist', 1, base({ lvl: 10, damage: 40 }));
+		expect(withoutTarget).toEqual([
+			{ kind: 'text', value: '+95% атаки цели («Сила»)' },
+			{ kind: 'duration', value: 2, label: 'р.' },
+		]);
+		const withTarget = getAbilityPreview(
+			'Herbalist',
+			1,
+			base({ lvl: 10, damage: 10, targetDamage: 40 }),
+		);
+		expect(withTarget).toEqual([
 			{ kind: 'strength', value: 38 },
 			{ kind: 'duration', value: 2, label: 'р.' },
 		]);
@@ -198,21 +213,21 @@ describe('abilityPreview', () => {
 		);
 	});
 
-	test('Incub slot 2: огненный хлыст, без мнимых ОЗ', () => {
+	test('Incub slot 2: огненный хлыст (магия ×0.8), без мнимых ОЗ', () => {
 		const parts = getAbilityPreview('Incub', 2, base({ lvl: 1, damage: 0, power: 30 }));
 		expect(parts).toEqual([
-			{ kind: 'damage', value: 30 },
+			{ kind: 'damage', value: 24 },
 			{ kind: 'duration', value: 2, label: 'р. «Извержение»' },
 			{ kind: 'text', value: '−5 пп Огню навсегда' },
 		]);
 		expect(formatAbilityPreview(parts)).not.toContain('мнимых');
 	});
 
-	test('Titan slot 5: дрожь земли, без инициативы Восточного ветра', () => {
+	test('Titan slot 5: дрожь земли (магия power×0.8×0.75), без инициативы Восточного ветра', () => {
 		// CUT-2026-11-09 AC-6
 		const parts = getAbilityPreview('Titan', 5, base({ lvl: 1, damage: 40, power: 30 }));
 		expect(parts).toEqual([
-			{ kind: 'damage', value: 30 }, // max(40,30)×0.75
+			{ kind: 'damage', value: 18 }, // 30 × 0.8 × 0.75
 			{ kind: 'text', value: 'Земля ×0,75' },
 			{ kind: 'chance', value: 81, label: 'слабость' },
 			{ kind: 'text', value: '2 МР + 1 заряд' },
@@ -223,6 +238,48 @@ describe('abilityPreview', () => {
 	test('Oracle slot 5: мнимые ОЗ Чудесного доктора', () => {
 		expect(getAbilityPreview('Oracle', 5, base({ lvl: 1 }))).toEqual([
 			{ kind: 'text', value: '+55 мнимых ОЗ' },
+		]);
+	});
+
+	test('Paladin: урон ×1.1 на слоте 3 (магия), не на слоте 2 (бафф)', () => {
+		expect(getAbilityPreview('Paladin', 2, base({ damage: 30, power: 25 }))).toBeNull();
+		expect(getAbilityPreview('Paladin', 3, base({ damage: 30, power: 25 }))).toEqual([
+			{ kind: 'damage', value: 22 }, // 25 × 0.8 × 1.1
+		]);
+	});
+
+	test('Specter slot 1: без фейкового урона оружием', () => {
+		const parts = getAbilityPreview('Specter', 1, base({ lvl: 3, damage: 30, power: 30 }));
+		expect(parts).toEqual([{ kind: 'text', value: 'паралич; при провале Разум 11–15' }]);
+	});
+
+	test('Marauder slot 1: базовый урон без вшитого ×1.25 и пометка про Метку', () => {
+		const parts = getAbilityPreview('Marauder', 1, base({ damage: 40 }));
+		expect(parts).toEqual([
+			{ kind: 'damage', value: 40 },
+			{ kind: 'text', value: '×1.25 по «Метке»' },
+		]);
+	});
+
+	test('Dracolich slot 1: учитывает lowHpDamageMult при неполном ОЗ', () => {
+		const full = getAbilityPreview('Dracolich', 1, base({ power: 50, health: 100, maxHp: 100 }));
+		const half = getAbilityPreview('Dracolich', 1, base({ power: 50, health: 50, maxHp: 100 }));
+		expect(full).toEqual([{ kind: 'damage', value: 40 }]); // 50 × 0.8
+		expect(half).toEqual([{ kind: 'damage', value: 47 }]); // 50 × 0.8 × 1.18
+	});
+
+	test('Angel slot 1: крит ×1.5 и предупреждение о крит-провале при luck < 0', () => {
+		const positive = getAbilityPreview('Angel', 1, base({ power: 40, luck: 15 }));
+		expect(positive).toEqual([
+			{ kind: 'heal', value: 20 },
+			{ kind: 'text', value: '×2 цели' },
+			{ kind: 'text', value: 'крит ×1.5 (не по нежити/демонам)' },
+		]);
+		const negative = getAbilityPreview('Angel', 1, base({ power: 40, luck: -20 }));
+		expect(negative).toEqual([
+			{ kind: 'heal', value: 20 },
+			{ kind: 'text', value: '×2 цели' },
+			{ kind: 'text', value: 'провал 20%: урон Светом' },
 		]);
 	});
 });

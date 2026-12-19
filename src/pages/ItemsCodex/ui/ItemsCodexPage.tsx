@@ -143,7 +143,7 @@ export const ItemsCodexPage = () => {
 			width="wide"
 			eyebrow="Книга мира"
 			title="Артефакты и снаряжение"
-			lead="Сокровищница из ста пятнадцати реликвий, эликсиров, свитков и сфер, которые можно приобрести за золото между раундами боя."
+			lead="Сокровищница из ста пятнадцати реликвий, эликсиров, свитков, сфер и трофеев на продажу, доступных на ярмарке между раундами боя."
 			scene={getSceneUrl('larian-grimoire.webp')}
 			actions={<CodexSubnav />}
 		>
@@ -325,7 +325,7 @@ export const ItemsCodexPage = () => {
 
 															<dl className={styles.inspectorMeta}>
 																<div>
-																	<dt>Цена в лавке</dt>
+																	<dt>Базовая цена (в лавке ×120%)</dt>
 																	<dd className={styles.goldPrice}>
 																		<Coins size={15} aria-hidden="true" />
 																		<span>{selectedItem.cost} золота</span>
@@ -335,7 +335,6 @@ export const ItemsCodexPage = () => {
 																	<dt>Применение</dt>
 																	<dd>
 																		{ITEM_TARGET_LABEL[selectedItem.target] ?? selectedItem.target}
-																		{selectedItem.sellOnly ? ' (трофей на продажу)' : ''}
 																	</dd>
 																</div>
 															</dl>
@@ -365,7 +364,7 @@ export const ItemsCodexPage = () => {
 											<Table.Th>Артефакт</Table.Th>
 											<Table.Th>Раздел</Table.Th>
 											<Table.Th>Ранг редкости</Table.Th>
-											<Table.Th>Цена</Table.Th>
+											<Table.Th>Базовая цена</Table.Th>
 											<Table.Th>На кого действует</Table.Th>
 										</Table.Tr>
 									</Table.Thead>
@@ -404,7 +403,6 @@ export const ItemsCodexPage = () => {
 													</Table.Td>
 													<Table.Td c="var(--text-sand)">
 														{ITEM_TARGET_LABEL[item.target] ?? item.target}
-														{item.sellOnly ? ' · трофей на продажу' : ''}
 													</Table.Td>
 												</Table.Tr>
 											);
