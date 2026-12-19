@@ -210,7 +210,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	},
 	Inquisitor: {
 		passiveMechanics:
-			'При защите: «Контрудар» · 2 р. При усилении отряда: лечение 10–(15+L). Каждые 5 р.: +16 брони, +10 силы.',
+			'При защите: «Контрудар» · 2 р. При усилении отряда: лечение 10–(15+L). Каждые 5 р.: +8 брони, +5 силы.',
 		slots: {
 			1: {
 				mechanics: 'Удар булавой ×1; если у цели < 33% max ОЗ — +(14+L) пп шанса крита.',
@@ -225,7 +225,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['debuff'],
 			},
 			4: {
-				mechanics: '×1.25; шанс «Оглушение» 62+2L% или −броня 25% урона.',
+				mechanics: '2 МР, КД 2: ×1.25; шанс «Оглушение» 62+2L% или −броня 25% урона.',
 				tags: ['attack', 'debuff'],
 			},
 			5: {
@@ -536,7 +536,8 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['buff'],
 			},
 			2: {
-				mechanics: 'Магия земли, игнор 40% брони; хил ряду + бонус слабейшему; «Замедление».',
+				mechanics:
+					'1 МР, КД 2: магия земли, игнор 40% брони; хил ряду + бонус слабейшему; «Замедление».',
 				tags: ['attack', 'heal', 'aoe', 'debuff'],
 			},
 			3: {
