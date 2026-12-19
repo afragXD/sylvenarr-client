@@ -117,12 +117,66 @@ export async function updateMyProfile(displayName: string): Promise<Player> {
 	);
 }
 
+const AVATAR_MAX_SIDE = 256;
+const AVATAR_WEBP_QUALITY = 0.85;
+
+/**
+ * Сжимает аватар на клиенте (квадратный кроп до 256×256 WebP), чтобы не слать мегабайтные оригиналы.
+ * Для GIF или при ошибке Canvas возвращает исходный файл.
+ */
+async function compressAvatarFile(file: File): Promise<File> {
+	if (typeof document === 'undefined' || file.type === 'image/gif') {
+		return file;
+	}
+	const objectUrl = URL.createObjectURL(file);
+	try {
+		const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+			const el = new Image();
+			el.onload = () => resolve(el);
+			el.onerror = () => reject(new Error('Image decode failed'));
+			el.src = objectUrl;
+		});
+		const srcW = img.naturalWidth;
+		const srcH = img.naturalHeight;
+		if (!srcW || !srcH) {
+			return file;
+		}
+		const side = Math.min(srcW, srcH);
+		const sx = Math.floor((srcW - side) / 2);
+		const sy = Math.floor((srcH - side) / 2);
+		const target = Math.min(side, AVATAR_MAX_SIDE);
+
+		const canvas = document.createElement('canvas');
+		canvas.width = target;
+		canvas.height = target;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) {
+			return file;
+		}
+		ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+
+		const blob = await new Promise<Blob | null>((resolve) =>
+			canvas.toBlob(resolve, 'image/webp', AVATAR_WEBP_QUALITY),
+		);
+		if (!blob || blob.size <= 0 || blob.size >= file.size) {
+			return file;
+		}
+		const stem = file.name.replace(/\.[^.]+$/, '') || 'avatar';
+		return new File([blob], `${stem}.webp`, { type: 'image/webp' });
+	} catch {
+		return file;
+	} finally {
+		URL.revokeObjectURL(objectUrl);
+	}
+}
+
 /**
  * Загрузка аватара на volume (`/static/images/avatars/…`).
  */
 export async function uploadMyAvatar(file: File): Promise<Player> {
+	const prepared = await compressAvatarFile(file);
 	const form = new FormData();
-	form.append('file', file);
+	form.append('file', prepared);
 	return apiFetchJson(
 		'/players/me/avatar',
 		{ method: 'POST', body: form },
