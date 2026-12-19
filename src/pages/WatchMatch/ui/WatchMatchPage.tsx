@@ -265,8 +265,14 @@ export const WatchMatchPage = () => {
 						{error}
 					</Text>
 					<Group gap="sm">
-						<Anchor component={Link} to="/lobby" c="brand" fw={600}>
-							← В Зал поединков
+						<Anchor
+							component={Link}
+							to="/lobby"
+							search={{ tab: 'live' } as never}
+							c="brand"
+							fw={600}
+						>
+							← К живым боям
 						</Anchor>
 						<Anchor component={Link} to="/tournaments" c="brand" fw={600}>
 							К турнирам
@@ -314,8 +320,15 @@ export const WatchMatchPage = () => {
 								← К сетке турнира «{tournamentCtx.tournamentTitle}»
 							</Anchor>
 						) : (
-							<Anchor component={Link} to="/lobby" c="brand" fw={600} size="sm">
-								← В Зал поединков
+							<Anchor
+								component={Link}
+								to="/lobby"
+								search={{ tab: 'live' } as never}
+								c="brand"
+								fw={600}
+								size="sm"
+							>
+								← К живым боям
 							</Anchor>
 						)}
 						<Badge

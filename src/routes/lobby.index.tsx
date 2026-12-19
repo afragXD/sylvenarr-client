@@ -4,9 +4,13 @@ import { LobbyPage } from '@/pages/Lobby';
 import { absoluteUrl } from '@/shared/constants';
 import { seo } from '@/shared/lib/seo/seo';
 
+export type LobbyTab = 'play' | 'live';
+
 type LobbySearch = {
 	/** Код приглашения для авто-входа (AC-7). */
 	code?: string;
+	/** Активная вкладка Зала поединков. */
+	tab?: LobbyTab;
 };
 
 const sanitizeInviteCode = (raw: unknown): string | undefined => {
@@ -20,10 +24,21 @@ const sanitizeInviteCode = (raw: unknown): string | undefined => {
 	return code.length > 0 ? code : undefined;
 };
 
+const sanitizeTab = (raw: unknown, hasCode: boolean): LobbyTab | undefined => {
+	if (hasCode) {
+		return undefined;
+	}
+	return raw === 'live' ? 'live' : undefined;
+};
+
 export const Route = createFileRoute('/lobby/')({
-	validateSearch: (search: Record<string, unknown>): LobbySearch => ({
-		code: sanitizeInviteCode(search.code),
-	}),
+	validateSearch: (search: Record<string, unknown>): LobbySearch => {
+		const code = sanitizeInviteCode(search.code);
+		return {
+			code,
+			tab: sanitizeTab(search.tab, Boolean(code)),
+		};
+	},
 	head: () => ({
 		meta: seo({
 			title: 'Лобби',

@@ -15,6 +15,7 @@ type LiveMatchesPanelProps = {
 	onlyTournament?: boolean;
 	title?: string;
 	limit?: number;
+	onCountChange?: (count: number) => void;
 };
 
 /**
@@ -24,6 +25,7 @@ export const LiveMatchesPanel = ({
 	onlyTournament = false,
 	title = 'Идут бои сейчас',
 	limit = 12,
+	onCountChange,
 }: LiveMatchesPanelProps) => {
 	const [matches, setMatches] = useState<LiveMatchItem[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -36,6 +38,7 @@ export const LiveMatchesPanel = ({
 		try {
 			const list = await fetchLiveMatches({ onlyTournament, limit });
 			setMatches(list);
+			onCountChange?.(list.length);
 		} catch {
 			/* ignore transient errors */
 		} finally {
@@ -51,6 +54,7 @@ export const LiveMatchesPanel = ({
 				const list = await fetchLiveMatches({ onlyTournament, limit });
 				if (active) {
 					setMatches(list);
+					onCountChange?.(list.length);
 				}
 			} catch {
 				/* ignore */
@@ -68,7 +72,7 @@ export const LiveMatchesPanel = ({
 			active = false;
 			window.clearInterval(timer);
 		};
-	}, [onlyTournament, limit]);
+	}, [onlyTournament, limit, onCountChange]);
 
 	return (
 		<FiligreePlaque padded>
