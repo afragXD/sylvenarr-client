@@ -13,6 +13,9 @@ const CLASS_STARTING_PERKS: Record<string, readonly string[]> = {
 	DemonLord: [...BASE, 'TALISMANS'],
 	Abbess: [...BASE, 'RELICS'],
 	Titan: [...BASE, 'GRAND_MERCHANT'],
+	Antipaladin: [...BASE, 'CORPSE_BONUS'],
+	Angel: [...BASE, 'RELICS'],
+	Incub: [...BASE, 'STAFFS'],
 	Detective: [...BASE],
 };
 

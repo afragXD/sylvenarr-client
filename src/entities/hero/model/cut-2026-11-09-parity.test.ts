@@ -11,9 +11,12 @@ const slot = (code: string, n: number) =>
 	getHeroAbilities(code, true).slots.find((item) => item.slot === n);
 
 describe('статика героя совпадает со срезом CUT-2026-11-09', () => {
-	test('перки: Суперкоммерсант у Титана, у Аббатисы реликвии', () => {
+	test('перки: Суперкоммерсант у Титана, у Аббатисы реликвии и перки новой четвёрки', () => {
 		expect(classStartingPerks('Abbess')).toEqual(['MISC', 'RELICS']);
 		expect(classStartingPerks('Titan')).toEqual(['MISC', 'GRAND_MERCHANT']);
+		expect(classStartingPerks('Antipaladin')).toEqual(['MISC', 'CORPSE_BONUS']);
+		expect(classStartingPerks('Angel')).toEqual(['MISC', 'RELICS']);
+		expect(classStartingPerks('Incub')).toEqual(['MISC', 'STAFFS']);
 		expect(classStartingPerks('Abbess')).not.toContain('GRAND_MERCHANT');
 	});
 
