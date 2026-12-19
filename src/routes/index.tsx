@@ -47,15 +47,7 @@ export const Route = createFileRoute('/')({
 			description: APP_DESCRIPTION,
 			url: homeUrl,
 		}),
-		links: [
-			{ rel: 'canonical', href: homeUrl },
-			{
-				rel: 'preload',
-				as: 'image',
-				href: '/scenes/larian-colosseum.webp',
-				fetchPriority: 'high',
-			},
-		],
+		links: [{ rel: 'canonical', href: homeUrl }],
 		scripts: [faqJsonLd],
 	}),
 	component: HomePage,

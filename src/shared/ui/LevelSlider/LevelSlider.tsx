@@ -63,6 +63,7 @@ export const LevelSlider = ({
 					value={value}
 					onChange={onChange}
 					label={null}
+					thumbLabel={label || 'Уровень героя'}
 					marks={resolvedMarks}
 				/>
 				<span className={styles.value}>{value}</span>

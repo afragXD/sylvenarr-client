@@ -102,7 +102,7 @@ export const Header = () => {
 					.join(' ')}
 			>
 				<div className={classes.bar}>
-					<Link to="/" className={classes.brand} aria-label={APP_TITLE}>
+					<Link to="/" className={classes.brand} aria-label={`${APP_TITLE} Origins`}>
 						<span className={classes.mark} aria-hidden>
 							<RuneGateIcon size={33} />
 						</span>

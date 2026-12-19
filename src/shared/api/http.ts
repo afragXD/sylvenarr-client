@@ -27,6 +27,16 @@ const readErrorMessage = async (response: Response, fallback: string): Promise<s
 	return fallback;
 };
 
+const resolveApiBaseUrl = (): string => {
+	if (typeof window === 'undefined') {
+		const internal = process.env.INTERNAL_API_BASE_URL?.trim();
+		if (internal) {
+			return internal.replace(/\/$/, '');
+		}
+	}
+	return API_BASE_URL;
+};
+
 /**
  * Fetch к API сервиса с credentials (cookies).
  */
@@ -37,7 +47,7 @@ export async function apiFetch(path: string, init?: RequestInit): Promise<Respon
 	if (init?.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
 		headers.set('content-type', 'application/json');
 	}
-	const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+	const response = await fetch(`${resolveApiBaseUrl()}${normalizedPath}`, {
 		...init,
 		credentials: 'include',
 		headers,

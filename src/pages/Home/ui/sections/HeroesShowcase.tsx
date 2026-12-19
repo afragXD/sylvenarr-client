@@ -231,6 +231,8 @@ export const HeroesShowcase = ({ heroes = [], heroCount = null }: HeroesShowcase
 									src={getHeroCharacterUrl(current.code)}
 									alt={current.displayName}
 									className={styles.heroFigure}
+									loading="lazy"
+									decoding="async"
 									draggable={false}
 								/>
 							</motion.div>
@@ -283,7 +285,13 @@ export const HeroesShowcase = ({ heroes = [], heroCount = null }: HeroesShowcase
 											/>
 										) : null}
 										<span className={styles.portraitFrame}>
-											<img src={getHeroPortraitUrl(hero.code)} alt="" draggable={false} />
+											<img
+												src={getHeroPortraitUrl(hero.code)}
+												alt=""
+												loading="lazy"
+												decoding="async"
+												draggable={false}
+											/>
 										</span>
 										<span className={styles.portraitName}>{hero.displayName}</span>
 									</button>

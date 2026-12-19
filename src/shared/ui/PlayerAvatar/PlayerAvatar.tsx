@@ -26,7 +26,14 @@ type PlayerAvatarProps = {
 export const PlayerAvatar = ({ name, avatarUrl, size = 28 }: PlayerAvatarProps) => {
 	const src = resolveStaticUrl(avatarUrl) ?? avatarUrl ?? undefined;
 	return (
-		<Avatar src={src} alt="" radius="xl" size={size} color="brand">
+		<Avatar
+			src={src}
+			alt=""
+			radius="xl"
+			size={size}
+			color="brand"
+			imageProps={{ loading: 'lazy', decoding: 'async' }}
+		>
 			{initialsFromName(name)}
 		</Avatar>
 	);

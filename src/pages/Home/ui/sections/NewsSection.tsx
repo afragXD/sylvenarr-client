@@ -204,7 +204,13 @@ export const NewsSection = ({
 													params={{ code: hero.code }}
 													className={styles.favoriteMedal}
 												>
-													<img src={getHeroPortraitUrl(hero.code)} alt="" draggable={false} />
+													<img
+														src={getHeroPortraitUrl(hero.code)}
+														alt=""
+														loading="lazy"
+														decoding="async"
+														draggable={false}
+													/>
 													<div>
 														<strong>{hero.displayName}</strong>
 														<span>Взят в отряд: {hero.pickCount} раз</span>
