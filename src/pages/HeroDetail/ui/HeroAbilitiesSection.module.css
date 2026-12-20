@@ -16,11 +16,33 @@
 	padding: 0.95rem 1.05rem;
 	background: rgba(16, 13, 10, 0.72);
 	border: 1px solid rgba(200, 155, 75, 0.22);
+	border-left: 2px solid rgba(200, 155, 75, 0.34);
+	translate: 0 0;
+	transition:
+		translate 200ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+		border-color 200ms ease,
+		background-color 200ms ease,
+		box-shadow 200ms ease;
+}
+
+.entry:hover {
+	translate: 3px 0;
+	border-color: rgba(240, 210, 138, 0.48);
+	border-left-color: var(--gold-bright, #f0d28a);
+	background: rgba(24, 19, 15, 0.86);
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
 .entryPassive {
 	background: linear-gradient(180deg, rgba(48, 28, 16, 0.45) 0%, rgba(18, 14, 11, 0.85) 100%);
 	border-color: rgba(240, 210, 138, 0.38);
+	border-left-color: var(--gold-bright, #f0d28a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.entry:hover {
+		translate: 0 0;
+	}
 }
 
 .passiveKicker {

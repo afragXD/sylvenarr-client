@@ -40,6 +40,13 @@ body {
 	overflow-x: clip;
 }
 
+/* Отключаем прямой hover на <img>, чтобы Яндекс Браузер не рисовал поверх артов и портретов плашку Алисы / Умной камеры */
+img:not([data-allow-pointer]) {
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
 ::selection {
 	background: rgba(158, 31, 36, 0.55);
 	color: #fff6e5;

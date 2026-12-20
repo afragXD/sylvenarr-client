@@ -65,7 +65,12 @@ export const HeroImage = ({
 			bg={bg}
 			loading={loading}
 			decoding="async"
-			style={objectPosition ? { objectPosition } : undefined}
+			draggable={false}
+			style={{
+				pointerEvents: 'none',
+				userSelect: 'none',
+				...(objectPosition ? { objectPosition } : null),
+			}}
 			onError={handleError}
 		/>
 	);

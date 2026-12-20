@@ -161,6 +161,17 @@
 	border: 1px solid rgba(200, 155, 75, 0.34);
 	font-size: 0.8rem;
 	color: var(--text-vellum, #f2e6ce);
+	translate: 0 0;
+	transition:
+		translate 180ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+		border-color 180ms ease,
+		box-shadow 180ms ease;
+}
+
+.perkChip:hover {
+	translate: 0 -2px;
+	border-color: rgba(240, 210, 138, 0.62);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 .levelPanel {
@@ -193,18 +204,69 @@
 	min-height: 410px;
 }
 
-.astrolabeRing {
+.astrolabeAnchor {
 	position: absolute;
 	top: 44%;
 	left: 50%;
 	width: min(86%, 360px);
 	aspect-ratio: 1;
-	transform: translate(-50%, -50%);
-	border-radius: 999px;
-	border: 1px solid rgba(240, 210, 138, 0.24);
-	box-shadow: inset 0 0 42px rgba(200, 155, 75, 0.14);
-	background: radial-gradient(circle, rgba(200, 155, 75, 0.18) 0%, transparent 70%);
+	translate: -50% -50%;
 	pointer-events: none;
+}
+
+.astrolabeAura {
+	position: absolute;
+	inset: -12%;
+	border-radius: 999px;
+	background: radial-gradient(
+		circle,
+		rgba(200, 155, 75, 0.22) 0%,
+		rgba(158, 31, 36, 0.1) 42%,
+		transparent 70%
+	);
+	scale: 1;
+	animation: sanctumAuraPulse 6.5s ease-in-out infinite;
+	pointer-events: none;
+}
+
+.astrolabeRing {
+	position: absolute;
+	inset: 0;
+	border-radius: 999px;
+	border: 1px solid rgba(240, 210, 138, 0.28);
+	box-shadow:
+		inset 0 0 42px rgba(200, 155, 75, 0.14),
+		0 0 48px rgba(0, 0, 0, 0.55);
+	rotate: 0deg;
+	animation: astrolabeSpin 48s linear infinite;
+	pointer-events: none;
+}
+
+.astrolabeRing::before {
+	content: "";
+	position: absolute;
+	inset: 16px;
+	border-radius: 999px;
+	border: 1px dashed rgba(240, 210, 138, 0.26);
+	rotate: 0deg;
+	animation: astrolabeCounterSpin 32s linear infinite;
+}
+
+.astrolabeRing::after {
+	content: "";
+	position: absolute;
+	inset: -7px;
+	border-radius: 999px;
+	border: 1px dotted rgba(200, 155, 75, 0.18);
+}
+
+.characterArtWrap {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: min(46vh, 380px);
 }
 
 .characterArt {
@@ -213,7 +275,18 @@
 	max-width: 100%;
 	max-height: min(54vh, 450px);
 	object-fit: contain;
+	translate: 0 0;
+	scale: 1;
 	filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.88));
+	animation: heroFloat 5.6s ease-in-out infinite;
+	transition:
+		scale 360ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+		filter 360ms ease;
+}
+
+.figureStage:hover .characterArt {
+	scale: 1.032;
+	filter: drop-shadow(0 30px 54px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(200, 155, 75, 0.2));
 }
 
 .pedestalMetrics {
@@ -232,6 +305,17 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.1rem;
+	translate: 0 0;
+	transition:
+		translate 180ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+		border-color 180ms ease,
+		background-color 180ms ease;
+}
+
+.pedestalMetric:hover {
+	translate: 0 -2px;
+	border-color: rgba(240, 210, 138, 0.52);
+	background: rgba(24, 19, 15, 0.94);
 }
 
 .pedestalMetric span {
@@ -247,6 +331,64 @@
 	font-weight: 700;
 	font-variant-numeric: lining-nums tabular-nums;
 	color: var(--gold-bright, #f0d28a);
+}
+
+.statValuePop {
+	display: inline-block;
+	scale: 1;
+	animation: statPulse 380ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+@keyframes astrolabeSpin {
+	from {
+		rotate: 0deg;
+	}
+	to {
+		rotate: 360deg;
+	}
+}
+
+@keyframes astrolabeCounterSpin {
+	from {
+		rotate: 0deg;
+	}
+	to {
+		rotate: -360deg;
+	}
+}
+
+@keyframes sanctumAuraPulse {
+	0%,
+	100% {
+		opacity: 0.72;
+		scale: 0.96;
+	}
+	50% {
+		opacity: 1;
+		scale: 1.04;
+	}
+}
+
+@keyframes heroFloat {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	50% {
+		translate: 0 -7px;
+	}
+}
+
+@keyframes statPulse {
+	0% {
+		scale: 1.12;
+		color: #fff3cf;
+		text-shadow: 0 0 12px rgba(240, 210, 138, 0.65);
+	}
+	100% {
+		scale: 1;
+		text-shadow: none;
+	}
 }
 
 .grimoireGrid {
@@ -317,5 +459,22 @@
 	.stats,
 	.pedestalMetrics {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.astrolabeAura,
+	.astrolabeRing,
+	.astrolabeRing::before,
+	.characterArt,
+	.statValuePop {
+		animation: none;
+	}
+
+	.perkChip:hover,
+	.pedestalMetric:hover,
+	.figureStage:hover .characterArt {
+		translate: 0 0;
+		scale: 1;
 	}
 }
