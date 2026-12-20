@@ -202,6 +202,7 @@
 	justify-content: center;
 	gap: 1.15rem;
 	min-height: 410px;
+	perspective: 1100px;
 }
 
 .astrolabeAnchor {
@@ -211,6 +212,7 @@
 	width: min(86%, 360px);
 	aspect-ratio: 1;
 	translate: -50% -50%;
+	transform-style: preserve-3d;
 	pointer-events: none;
 }
 
@@ -260,33 +262,99 @@
 	border: 1px dotted rgba(200, 155, 75, 0.18);
 }
 
-.characterArtWrap {
+.characterFlipWrap {
 	position: relative;
 	z-index: 1;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	min-height: min(46vh, 380px);
+	transform-style: preserve-3d;
+	backface-visibility: hidden;
+}
+
+.characterTiltCard {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+
+.characterDepthShadow {
+	position: absolute;
+	inset: 6% 8% -6% 8%;
+	z-index: 0;
+	border-radius: 50%;
+	background: radial-gradient(
+		ellipse 62% 58% at 50% 56%,
+		rgba(0, 0, 0, 0.84) 0%,
+		rgba(0, 0, 0, 0.45) 48%,
+		transparent 76%
+	);
+	filter: blur(18px);
+	transform: translateZ(-44px);
+	pointer-events: none;
+}
+
+.characterArtFrame {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	translate: 0 0;
+	rotate: 0deg;
+	scale: 1;
+	animation: heroIdleSway 6.4s ease-in-out infinite;
+	transition: scale 360ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.figureStage:hover .characterArtFrame {
+	scale: 1.038;
 }
 
 .characterArt {
 	position: relative;
 	z-index: 1;
+	display: block;
 	max-width: 100%;
 	max-height: min(54vh, 450px);
 	object-fit: contain;
-	translate: 0 0;
-	scale: 1;
-	filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.88));
-	animation: heroFloat 5.6s ease-in-out infinite;
-	transition:
-		scale 360ms var(--ease-out-soft, cubic-bezier(0.16, 1, 0.3, 1)),
-		filter 360ms ease;
+	filter: drop-shadow(0 22px 38px rgba(0, 0, 0, 0.85));
+	transition: filter 360ms ease;
 }
 
 .figureStage:hover .characterArt {
-	scale: 1.032;
-	filter: drop-shadow(0 30px 54px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(200, 155, 75, 0.2));
+	filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.92))
+		drop-shadow(0 0 22px rgba(200, 155, 75, 0.24));
+}
+
+.characterSheen {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	opacity: 0;
+	mix-blend-mode: screen;
+	background: radial-gradient(
+		circle 210px at var(--sheen-x, 50%) var(--sheen-y, 40%),
+		rgba(255, 232, 168, 0.34) 0%,
+		rgba(200, 155, 75, 0.12) 44%,
+		transparent 74%
+	);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	transition: opacity 280ms ease;
+}
+
+.figureStage:hover .characterSheen {
+	opacity: 1;
 }
 
 .pedestalMetrics {
@@ -369,13 +437,15 @@
 	}
 }
 
-@keyframes heroFloat {
+@keyframes heroIdleSway {
 	0%,
 	100% {
 		translate: 0 0;
+		rotate: -0.9deg;
 	}
 	50% {
-		translate: 0 -7px;
+		translate: 0 -6px;
+		rotate: 0.9deg;
 	}
 }
 
@@ -466,15 +536,20 @@
 	.astrolabeAura,
 	.astrolabeRing,
 	.astrolabeRing::before,
-	.characterArt,
+	.characterArtFrame,
 	.statValuePop {
 		animation: none;
 	}
 
 	.perkChip:hover,
 	.pedestalMetric:hover,
-	.figureStage:hover .characterArt {
+	.figureStage:hover .characterArtFrame {
 		translate: 0 0;
+		rotate: 0deg;
 		scale: 1;
+	}
+
+	.figureStage:hover .characterSheen {
+		opacity: 0;
 	}
 }

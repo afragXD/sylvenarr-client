@@ -3,7 +3,15 @@ import { Link, useLoaderData, useNavigate, useParams } from '@tanstack/react-rou
 import { useUnit } from 'effector-react';
 import { ArrowLeft, Swords } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+	type CSSProperties,
+	type MouseEvent,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react';
 
 import {
 	$hero,
@@ -95,12 +103,25 @@ export const HeroDetailPage = () => {
 
 	const rawX = useMotionValue(0);
 	const rawY = useMotionValue(0);
-	const artX = useSpring(rawX, { stiffness: 160, damping: 24, mass: 0.4 });
-	const artY = useSpring(rawY, { stiffness: 160, damping: 24, mass: 0.4 });
+	const rawTiltX = useMotionValue(0);
+	const rawTiltY = useMotionValue(0);
 	const rawRingX = useMotionValue(0);
 	const rawRingY = useMotionValue(0);
-	const ringX = useSpring(rawRingX, { stiffness: 120, damping: 22, mass: 0.5 });
-	const ringY = useSpring(rawRingY, { stiffness: 120, damping: 22, mass: 0.5 });
+	const rawShadowX = useMotionValue(0);
+	const rawShadowY = useMotionValue(0);
+
+	const springCfg = { stiffness: 190, damping: 22, mass: 0.45 };
+	const deepSpringCfg = { stiffness: 130, damping: 22, mass: 0.55 };
+
+	const artX = useSpring(rawX, springCfg);
+	const artY = useSpring(rawY, springCfg);
+	const tiltX = useSpring(rawTiltX, springCfg);
+	const tiltY = useSpring(rawTiltY, springCfg);
+	const ringX = useSpring(rawRingX, deepSpringCfg);
+	const ringY = useSpring(rawRingY, deepSpringCfg);
+	const shadowX = useSpring(rawShadowX, deepSpringCfg);
+	const shadowY = useSpring(rawShadowY, deepSpringCfg);
+	const sheenRef = useRef<HTMLDivElement | null>(null);
 
 	const handleStageMove = useCallback(
 		(event: MouseEvent<HTMLDivElement>) => {
@@ -108,22 +129,44 @@ export const HeroDetailPage = () => {
 				return;
 			}
 			const rect = event.currentTarget.getBoundingClientRect();
-			const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
-			const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
-			rawX.set(nx * 14);
-			rawY.set(ny * 10);
-			rawRingX.set(-nx * 9);
-			rawRingY.set(-ny * 7);
+			const px = (event.clientX - rect.left) / Math.max(rect.width, 1);
+			const py = (event.clientY - rect.top) / Math.max(rect.height, 1);
+			const nx = px - 0.5;
+			const ny = py - 0.5;
+
+			// 3D-наклон портрета (до ±11° по Y и ±9° по X)
+			rawTiltY.set(nx * 22);
+			rawTiltX.set(-ny * 18);
+			// Небольшой сдвиг портрета и противофазное отслоение астролябии и тени
+			rawX.set(nx * 12);
+			rawY.set(ny * 9);
+			rawRingX.set(-nx * 18);
+			rawRingY.set(-ny * 13);
+			rawShadowX.set(-nx * 22);
+			rawShadowY.set(-ny * 16);
+
+			if (sheenRef.current) {
+				sheenRef.current.style.setProperty('--sheen-x', `${Math.round(px * 100)}%`);
+				sheenRef.current.style.setProperty('--sheen-y', `${Math.round(py * 100)}%`);
+			}
 		},
-		[reduced, rawX, rawY, rawRingX, rawRingY],
+		[reduced, rawX, rawY, rawTiltX, rawTiltY, rawRingX, rawRingY, rawShadowX, rawShadowY],
 	);
 
 	const handleStageLeave = useCallback(() => {
 		rawX.set(0);
 		rawY.set(0);
+		rawTiltX.set(0);
+		rawTiltY.set(0);
 		rawRingX.set(0);
 		rawRingY.set(0);
-	}, [rawX, rawY, rawRingX, rawRingY]);
+		rawShadowX.set(0);
+		rawShadowY.set(0);
+		if (sheenRef.current) {
+			sheenRef.current.style.setProperty('--sheen-x', '50%');
+			sheenRef.current.style.setProperty('--sheen-y', '40%');
+		}
+	}, [rawX, rawY, rawTiltX, rawTiltY, rawRingX, rawRingY, rawShadowX, rawShadowY]);
 
 	const handleLevelChange = useCallback((next: number) => {
 		setLevel(next);
@@ -162,6 +205,17 @@ export const HeroDetailPage = () => {
 		: '';
 
 	const startPerks = hero?.isPlayable ? classStartingPerks(hero.code) : [];
+	const heroArtUrl = hero ? getHeroCharacterUrl(hero.code) : '';
+	const sheenMaskStyle = useMemo<CSSProperties | undefined>(() => {
+		if (!heroArtUrl) {
+			return undefined;
+		}
+		const maskUrl = `url("${heroArtUrl}")`;
+		return {
+			WebkitMaskImage: maskUrl,
+			maskImage: maskUrl,
+		};
+	}, [heroArtUrl]);
 
 	return (
 		<PageFrame width="wide">
@@ -345,20 +399,46 @@ export const HeroDetailPage = () => {
 								<AnimatePresence mode="wait">
 									<motion.div
 										key={hero.code}
-										className={classes.characterArtWrap}
-										style={reduced ? undefined : { x: artX, y: artY }}
-										initial={reduced ? false : { opacity: 0, scale: 0.93, y: 18 }}
-										animate={{ opacity: 1, scale: 1, y: 0 }}
-										exit={reduced ? undefined : { opacity: 0, scale: 0.96, y: -12 }}
-										transition={{ duration: 0.38, ease: EASE_SANCTUM }}
+										className={classes.characterFlipWrap}
+										initial={reduced ? false : { opacity: 0, rotateY: -68, scale: 0.9 }}
+										animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+										exit={reduced ? undefined : { opacity: 0, rotateY: 68, scale: 0.92 }}
+										transition={{ duration: 0.44, ease: EASE_SANCTUM }}
 									>
-										<img
-											src={getHeroCharacterUrl(hero.code)}
-											alt={hero.displayName}
-											className={classes.characterArt}
-											draggable={false}
-											style={{ viewTransitionName: `hero-art-${hero.code}` }}
-										/>
+										<motion.div
+											className={classes.characterTiltCard}
+											style={
+												reduced
+													? undefined
+													: {
+															x: artX,
+															y: artY,
+															rotateX: tiltX,
+															rotateY: tiltY,
+														}
+											}
+										>
+											<motion.div
+												className={classes.characterDepthShadow}
+												aria-hidden="true"
+												style={reduced ? undefined : { x: shadowX, y: shadowY }}
+											/>
+											<div className={classes.characterArtFrame}>
+												<img
+													src={heroArtUrl}
+													alt={hero.displayName}
+													className={classes.characterArt}
+													draggable={false}
+													style={{ viewTransitionName: `hero-art-${hero.code}` }}
+												/>
+												<div
+													ref={sheenRef}
+													className={classes.characterSheen}
+													aria-hidden="true"
+													style={sheenMaskStyle}
+												/>
+											</div>
+										</motion.div>
 									</motion.div>
 								</AnimatePresence>
 
