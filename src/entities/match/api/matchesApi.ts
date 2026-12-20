@@ -2,6 +2,7 @@ import { apiFetchJson } from '@/shared/api/http';
 
 import { DEFAULT_MATCH_RULES } from '../model/matchRules';
 import type {
+	BotDifficulty,
 	LiveMatchItem,
 	Match,
 	MatchHistoryDetail,
@@ -40,6 +41,28 @@ export async function createMatch(rules?: MatchRules): Promise<Match> {
 		},
 		parseMatch,
 		'Не удалось создать матч',
+	);
+}
+
+/**
+ * Создаёт бой против ИИ-бота выбранной сложности (сразу в фазе драфта).
+ */
+export async function createBotMatch(input: {
+	readonly difficulty: BotDifficulty;
+	readonly rules?: MatchRules;
+}): Promise<Match> {
+	return apiFetchJson(
+		'/matches/bot',
+		{
+			method: 'POST',
+			body: JSON.stringify(
+				input.rules
+					? { difficulty: input.difficulty, rules: input.rules }
+					: { difficulty: input.difficulty },
+			),
+		},
+		parseMatch,
+		'Не удалось создать бой с ботом',
 	);
 }
 

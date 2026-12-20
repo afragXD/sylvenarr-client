@@ -1,10 +1,15 @@
-import { Anchor, Box, Button, Loader, Stack, Table, Text } from '@mantine/core';
+import { Anchor, Badge, Box, Button, Group, Loader, Stack, Table, Text } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
-import { ChevronRight } from 'lucide-react';
+import { Bot, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { fetchMyMatches, type MatchHistoryItem, peekMyMatchesCache } from '@/entities/match';
+import {
+	botDifficultyLabel,
+	fetchMyMatches,
+	type MatchHistoryItem,
+	peekMyMatchesCache,
+} from '@/entities/match';
 import { $player, $sessionChecked } from '@/entities/player';
 import { ApiError } from '@/shared/api/http';
 import { formatDuration } from '@/shared/lib/formatDuration';
@@ -139,11 +144,24 @@ export const MatchHistoryPage = () => {
 												{new Date(row.finishedAt).toLocaleString('ru-RU')}
 											</span>
 											<span className={styles.cell}>
-												<PlayerIdentity
-													name={row.opponentName}
-													avatarUrl={row.opponentAvatarUrl}
-													size={28}
-												/>
+												<Group gap={6} wrap="nowrap">
+													<PlayerIdentity
+														name={row.opponentName}
+														avatarUrl={row.opponentAvatarUrl}
+														size={28}
+													/>
+													{row.isBotMatch ? (
+														<Badge
+															size="xs"
+															variant="light"
+															color="brand"
+															radius="xs"
+															leftSection={<Bot size={11} aria-hidden />}
+														>
+															{botDifficultyLabel(row.botDifficulty)}
+														</Badge>
+													) : null}
+												</Group>
 											</span>
 											<span
 												className={styles.resultBadge}

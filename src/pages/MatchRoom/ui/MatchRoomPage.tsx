@@ -14,12 +14,13 @@ import {
 import { snapCenterToCursor } from '@dnd-kit/modifiers';
 import { Anchor, Badge, Box, Button, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { Check, Eye, Link2, Trophy } from 'lucide-react';
+import { Bot, Check, Eye, Link2, Trophy } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { fetchHeroes, type HeroClass } from '@/entities/hero';
 import {
 	cancelMatch,
+	createBotMatch,
 	createMatch,
 	draftPick,
 	draftPreset,
@@ -96,7 +97,7 @@ const mergeBattleFrame = (
 	const nextStatus =
 		payload.type === 'battle:ended' || battle.outcome !== 'ongoing'
 			? 'finished'
-			: prev.status === 'fighting'
+			: prev.status === 'fighting' || prev.status === 'drafting'
 				? 'fighting'
 				: prev.status;
 	const justFinished = nextStatus === 'finished' && prev.status !== 'finished';
@@ -389,8 +390,10 @@ export const MatchRoomPage = () => {
 		};
 	}, []);
 
+	const wsActive = activeMatchStatus === 'drafting' || activeMatchStatus === 'fighting';
+
 	useEffect(() => {
-		if (!activeMatchId || activeMatchStatus !== 'fighting') {
+		if (!activeMatchId || !wsActive) {
 			return;
 		}
 		let closed = false;
@@ -497,7 +500,7 @@ export const MatchRoomPage = () => {
 			battleSocketRef.current = null;
 			socket?.close();
 		};
-	}, [activeMatchId, activeMatchStatus]);
+	}, [activeMatchId, wsActive]);
 
 	const handleCancel = async () => {
 		if (!match) {
@@ -663,7 +666,9 @@ export const MatchRoomPage = () => {
 		setIsBusy(true);
 		setError(null);
 		try {
-			const created = await createMatch(match.rules);
+			const created = match.bot
+				? await createBotMatch({ difficulty: match.bot.difficulty, rules: match.rules })
+				: await createMatch(match.rules);
 			await navigate({ to: '/lobby/$matchId', params: { matchId: created.id } });
 		} catch (err) {
 			setError(err instanceof ApiError ? err.message : 'Не удалось создать реванш');
@@ -910,15 +915,29 @@ export const MatchRoomPage = () => {
 			mirrorRows={selfIsHost}
 		/>
 	);
+	const botMeta = match.bot ?? null;
 	const guestPanel = (
 		<TeamPanel
 			title={
-				<PlayerIdentity
-					name={match.guest?.displayName ?? '…'}
-					avatarUrl={match.guest?.avatarUrl}
-					prefix="Игрок 2"
-					size={28}
-				/>
+				<Group gap="xs" wrap="nowrap">
+					<PlayerIdentity
+						name={match.guest?.displayName ?? '…'}
+						avatarUrl={match.guest?.avatarUrl}
+						prefix={botMeta ? 'Бот' : 'Игрок 2'}
+						size={28}
+					/>
+					{botMeta ? (
+						<Badge
+							size="xs"
+							variant="light"
+							color="brand"
+							radius="xs"
+							leftSection={<Bot size={11} aria-hidden />}
+						>
+							{botMeta.label}
+						</Badge>
+					) : null}
+				</Group>
 			}
 			ownerPlayerId={match.guest?.id ?? 'guest'}
 			size={match.draft.guestSize}
@@ -1014,8 +1033,19 @@ export const MatchRoomPage = () => {
 										{tournamentCtx.bestOf}
 									</Badge>
 								) : null}
+								{botMeta ? (
+									<Badge
+										size="sm"
+										radius="xs"
+										variant="light"
+										color="brand"
+										leftSection={<Bot size={12} aria-hidden />}
+									>
+										Бот · {botMeta.label}
+									</Badge>
+								) : null}
 							</Group>
-							{match.inviteCode ? (
+							{match.inviteCode && !botMeta ? (
 								<Text c="var(--app-text-muted)">
 									Код приглашения: <InviteCodeChip code={match.inviteCode} compact />
 								</Text>
@@ -1129,10 +1159,14 @@ export const MatchRoomPage = () => {
 								>
 									<Text fw={600}>
 										{lockedByPreset
-											? 'Ваш отряд выставлен по готовому составу. Ждём соперника…'
+											? botMeta
+												? 'Ваш отряд выставлен по готовому составу. Бот собирает свой отряд…'
+												: 'Ваш отряд выставлен по готовому составу. Ждём соперника…'
 											: isMyTurn
 												? `Ваш ход · места в отряде: ${quotaLabel}. Выберите героя в передний или задний ряд.`
-												: 'Ход соперника…'}
+												: botMeta
+													? 'Бот подбирает контрпик…'
+													: 'Ход соперника…'}
 									</Text>
 									<Group gap="sm">
 										{canApplyPreset ? (

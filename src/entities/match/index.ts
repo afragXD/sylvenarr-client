@@ -2,6 +2,7 @@ export {
 	acceptDraw,
 	battleAction,
 	cancelMatch,
+	createBotMatch,
 	createMatch,
 	declineDraw,
 	draftPick,
@@ -41,12 +42,14 @@ export type {
 	BattleState,
 	BattleTeamEconomy,
 	BattleUnit,
+	BotDifficulty,
 	FairSellEntry,
 	FairShopEntry,
 	FairSummary,
 	InventoryStack,
 	LiveMatchItem,
 	Match,
+	MatchBotMeta,
 	MatchDraftEntry,
 	MatchDraftPick,
 	MatchDraftPickSource,
@@ -67,3 +70,4 @@ export type {
 	TurnOrderEntry,
 	TurnOrderPhase,
 } from './model/types';
+export { BOT_DIFFICULTIES, botDifficultyLabel } from './model/types';

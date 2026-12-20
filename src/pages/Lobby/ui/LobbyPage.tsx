@@ -1,10 +1,24 @@
-import { Anchor, Badge, Button, Group, Select, Stack, Tabs, Text, TextInput } from '@mantine/core';
+import {
+	Anchor,
+	Badge,
+	Button,
+	Group,
+	SegmentedControl,
+	Select,
+	Stack,
+	Tabs,
+	Text,
+	TextInput,
+} from '@mantine/core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useUnit } from 'effector-react';
-import { Eye, KeyRound, Swords } from 'lucide-react';
+import { Bot, Eye, KeyRound, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+	BOT_DIFFICULTIES,
+	type BotDifficulty,
+	createBotMatch,
 	createMatch,
 	fetchLiveMatches,
 	joinMatch,
@@ -28,7 +42,7 @@ import { type LobbyTab, Route } from '../../../routes/lobby.index';
 import styles from './LobbyPage.module.css';
 import { LobbyRulesForm } from './LobbyRulesForm';
 
-type BusyAction = 'create' | 'join' | null;
+type BusyAction = 'create' | 'bot' | 'join' | null;
 
 const sanitizeInviteCode = (raw: string): string =>
 	raw
@@ -48,6 +62,7 @@ export const LobbyPage = () => {
 	const [presets, setPresets] = useState<SquadPreset[]>([]);
 	const [presetsLoading, setPresetsLoading] = useState(false);
 	const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
+	const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>('tactical');
 	const [liveCount, setLiveCount] = useState<number>(0);
 	const autoJoinTried = useRef(false);
 
@@ -149,6 +164,31 @@ export const LobbyPage = () => {
 		}
 	};
 
+	const handleCreateBot = async () => {
+		if (!player || busy) {
+			return;
+		}
+		const validated = validateMatchRules(rules);
+		if (!validated.ok) {
+			setError(validated.message);
+			return;
+		}
+		setBusy('bot');
+		setError(null);
+		try {
+			const created = await createBotMatch({
+				difficulty: botDifficulty,
+				rules: validated.rules,
+			});
+			saveLobbyRulesPrefs(validated.rules);
+			await stashPresetAndNavigate(created.id);
+		} catch (err) {
+			setError(err instanceof ApiError ? err.message : 'Ошибка создания боя с ботом');
+		} finally {
+			setBusy(null);
+		}
+	};
+
 	const handleJoin = useCallback(
 		async (codeOverride?: string) => {
 			if (!player || busy) {
@@ -184,6 +224,23 @@ export const LobbyPage = () => {
 	}, [sessionChecked, player, search.code, handleJoin]);
 
 	const canCreate = validateMatchRules(rules).ok;
+	const selectedBotInfo =
+		BOT_DIFFICULTIES.find((item) => item.value === botDifficulty) ?? BOT_DIFFICULTIES[1];
+	const masterPtsEligible =
+		botDifficulty === 'master' &&
+		rules.rated &&
+		rules.initialTeamSize >= 3 &&
+		rules.bannedHeroCodes.length === 0;
+	const botPtsHint =
+		botDifficulty !== 'master'
+			? 'Тренировочный бой — без изменения ПТС.'
+			: masterPtsEligible
+				? 'Рейтинговый вызов: +4 / −2 ПТС (до потолка 1650 ПТС, до 5 боёв в сутки).'
+				: !rules.rated
+					? 'Рейтинг отключён в правилах — бой пройдёт без изменения ПТС.'
+					: rules.initialTeamSize < 3
+						? 'Для ПТС против Мастера нужен отряд от 3 бойцов — бой пройдёт без ПТС.'
+						: 'При наличии банов героев бой против Мастера проходит без изменения ПТС.';
 
 	return (
 		<PageFrame
@@ -310,6 +367,66 @@ export const LobbyPage = () => {
 
 									<div className={styles.joinDivider} />
 
+									<Stack gap="xs" className={styles.botSection}>
+										<Group gap={6} align="center" justify="space-between">
+											<Group gap={6} align="center">
+												<Bot size={15} color="var(--gold-bright)" aria-hidden />
+												<Text
+													size="sm"
+													fw={700}
+													style={{
+														fontFamily: 'var(--font-display, serif)',
+														letterSpacing: '0.04em',
+													}}
+												>
+													Сразиться с ботом
+												</Text>
+											</Group>
+											{masterPtsEligible ? (
+												<Badge size="xs" variant="light" color="yellow" radius="xs">
+													+4 / −2 ПТС
+												</Badge>
+											) : (
+												<Badge size="xs" variant="light" color="gray" radius="xs">
+													Без ПТС
+												</Badge>
+											)}
+										</Group>
+										<SegmentedControl
+											fullWidth
+											size="xs"
+											color="brand"
+											value={botDifficulty}
+											onChange={(val) => setBotDifficulty(val as BotDifficulty)}
+											disabled={busy !== null}
+											data={BOT_DIFFICULTIES.map((item) => ({
+												value: item.value,
+												label: item.label,
+											}))}
+										/>
+										<Text size="xs" c="var(--text-sand)" style={{ lineHeight: 1.4 }}>
+											{selectedBotInfo?.description}
+										</Text>
+										<Text size="xs" c="var(--text-ash)" style={{ lineHeight: 1.4 }}>
+											{botPtsHint}
+										</Text>
+										<Button
+											className="sylvenarr-plate-btn"
+											color="brand"
+											fullWidth
+											leftSection={<Bot size={16} aria-hidden />}
+											loading={busy === 'bot'}
+											disabled={!canCreate || (busy !== null && busy !== 'bot')}
+											onClick={() => void handleCreateBot()}
+										>
+											{busy === 'bot'
+												? 'Вызываем соперника…'
+												: `Бой с ботом (${selectedBotInfo?.label})`}
+										</Button>
+									</Stack>
+
+									<div className={styles.joinDivider} />
+
 									<Stack gap="xs">
 										<Group gap={6} align="center">
 											<KeyRound size={15} color="var(--gold-bright)" />
@@ -351,7 +468,7 @@ export const LobbyPage = () => {
 												className="sylvenarr-plate-btn"
 												color="brand"
 												loading={busy === 'join'}
-												disabled={busy === 'create'}
+												disabled={busy !== null && busy !== 'join'}
 												onClick={() => void handleJoin()}
 											>
 												Войти

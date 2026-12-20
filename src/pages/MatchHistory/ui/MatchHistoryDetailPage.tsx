@@ -1,9 +1,11 @@
-import { Anchor, Box, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Badge, Box, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from '@tanstack/react-router';
+import { Bot } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { HeroImage } from '@/entities/hero';
 import {
+	botDifficultyLabel,
 	fetchMyMatchDetail,
 	type MatchHistoryDetail,
 	type MatchHistoryTeam,
@@ -143,6 +145,17 @@ export const MatchHistoryDetailPage = () => {
 									avatarUrl={detail.opponentAvatarUrl}
 									size={28}
 								/>
+								{detail.isBotMatch ? (
+									<Badge
+										size="xs"
+										variant="light"
+										color="brand"
+										radius="xs"
+										leftSection={<Bot size={11} aria-hidden />}
+									>
+										Бот · {botDifficultyLabel(detail.botDifficulty)}
+									</Badge>
+								) : null}
 								<Text c="var(--app-text-muted)" size="sm">
 									{new Date(detail.finishedAt).toLocaleString('ru-RU')}
 									{detail.durationSeconds !== null

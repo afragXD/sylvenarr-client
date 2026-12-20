@@ -1,6 +1,6 @@
 import { Badge, Button, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { ArrowLeftRight, Eye } from 'lucide-react';
+import { ArrowLeftRight, Bot, Eye } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import {
@@ -645,9 +645,21 @@ export const BattlePanel = ({
 										: ''
 								: isMyTurn
 									? ' · ваш ход'
-									: ' · ход соперника'
+									: match.bot
+										? ' · ход бота'
+										: ' · ход соперника'
 							: ''}
 					</Text>
+					{match.bot ? (
+						<Badge
+							variant="light"
+							color="brand"
+							leftSection={<Bot size={13} aria-hidden />}
+							radius="xs"
+						>
+							Бот · {match.bot.label}
+						</Badge>
+					) : null}
 					{liveSpectators > 0 ? (
 						<Badge
 							variant="light"

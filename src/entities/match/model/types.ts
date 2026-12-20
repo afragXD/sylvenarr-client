@@ -11,10 +11,45 @@ export type MatchStatus =
 	| 'finished'
 	| 'cancelled';
 
+export type BotDifficulty = 'random' | 'tactical' | 'master';
+
+export type MatchBotMeta = {
+	difficulty: BotDifficulty;
+	label: string;
+};
+
+export const BOT_DIFFICULTIES: ReadonlyArray<{
+	readonly value: BotDifficulty;
+	readonly label: string;
+	readonly description: string;
+}> = [
+	{
+		value: 'random',
+		label: 'Новичок',
+		description: 'Случайные пики и простые ходы — для знакомства с ареной.',
+	},
+	{
+		value: 'tactical',
+		label: 'Тактик',
+		description: 'Контрпик на драфте и уверенная тактика в бою.',
+	},
+	{
+		value: 'master',
+		label: 'Мастер',
+		description: 'Жёсткий контрпик на драфте, просчёт ходов и ответа соперника.',
+	},
+];
+
+export function botDifficultyLabel(difficulty: BotDifficulty | null | undefined): string {
+	const found = BOT_DIFFICULTIES.find((item) => item.value === difficulty);
+	return found ? found.label : 'Бот';
+}
+
 export type MatchPlayerBrief = {
 	id: string;
 	displayName: string;
 	avatarUrl: string | null;
+	isBot?: boolean;
 };
 
 export type MatchDraftPickSource = 'draft' | 'preset';
@@ -298,6 +333,8 @@ export type Match = {
 	viewerRole?: 'participant' | 'spectator';
 	/** Контекст турнирного матча (null для обычных боёв). */
 	tournamentContext?: MatchTournamentContext | null;
+	/** Параметры ИИ-соперника (null для PvP). */
+	bot?: MatchBotMeta | null;
 	rules: MatchRules;
 	draft: MatchDraftState;
 	battle: BattleState | null;
@@ -323,6 +360,8 @@ export type MatchHistoryItem = {
 	opponentAvatarUrl: string | null;
 	finishedAt: string;
 	durationSeconds: number | null;
+	isBotMatch?: boolean;
+	botDifficulty?: BotDifficulty | null;
 };
 
 export type MatchHistoryUnit = {
@@ -354,6 +393,8 @@ export type MatchHistoryDetail = {
 	opponentAvatarUrl: string | null;
 	finishedAt: string;
 	durationSeconds: number | null;
+	isBotMatch?: boolean;
+	botDifficulty?: BotDifficulty | null;
 	stage: number | null;
 	outcome: 'host_win' | 'guest_win' | 'draw' | null;
 	hasSnapshot: boolean;
