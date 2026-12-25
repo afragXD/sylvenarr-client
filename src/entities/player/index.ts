@@ -9,9 +9,12 @@ export {
 	updateMyProfile,
 	uploadMyAvatar,
 } from './api/playersApi';
+export { requireAdmin, requireCreator } from './lib/routeGuards';
 export {
 	$player,
 	$sessionChecked,
+	ensureSessionFx,
+	fetchSessionFx,
 	logoutFx,
 	playerUpdated,
 	sessionRequested,

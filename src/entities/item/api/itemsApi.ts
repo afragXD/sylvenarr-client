@@ -1,23 +1,33 @@
+import { z } from 'zod';
+
 import { apiFetchJson } from '@/shared/api/http';
 
 import type { ItemBrief, PerkBrief } from '../model/types';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null;
+const itemTargetSchema = z.enum(['self', 'ally', 'allySummon', 'enemy', 'enemySummon', 'sellOnly']);
 
-const parseItem = (data: unknown): ItemBrief | null => {
-	if (!isRecord(data) || typeof data.code !== 'number' || typeof data.name !== 'string') {
-		return null;
-	}
-	return data as unknown as ItemBrief;
-};
+const itemBriefSchema: z.ZodType<ItemBrief> = z.object({
+	code: z.number(),
+	name: z.string(),
+	cost: z.number(),
+	description: z.string(),
+	category: z.number(),
+	tier: z.number(),
+	target: itemTargetSchema,
+	sellOnly: z.boolean(),
+});
 
-const parsePerk = (data: unknown): PerkBrief | null => {
-	if (!isRecord(data) || typeof data.id !== 'string' || typeof data.name !== 'string') {
-		return null;
-	}
-	return data as unknown as PerkBrief;
-};
+const perkBriefSchema: z.ZodType<PerkBrief> = z.object({
+	id: z.string(),
+	name: z.string(),
+	description: z.string(),
+	kind: z.enum(['item', 'other']),
+	category: z.number().optional(),
+});
+
+const listEnvelopeSchema = z.object({
+	items: z.array(z.unknown()),
+});
 
 /**
  * Публичный каталог предметов.
@@ -27,10 +37,14 @@ export async function fetchItems(): Promise<ItemBrief[]> {
 		'/items',
 		undefined,
 		(data) => {
-			if (!isRecord(data) || !Array.isArray(data.items)) {
+			const envelope = listEnvelopeSchema.safeParse(data);
+			if (!envelope.success) {
 				throw new Error('Некорректный список предметов');
 			}
-			return data.items.map(parseItem).filter((item): item is ItemBrief => item !== null);
+			return envelope.data.items.flatMap((entry) => {
+				const parsed = itemBriefSchema.safeParse(entry);
+				return parsed.success ? [parsed.data] : [];
+			});
 		},
 		'Не удалось загрузить предметы',
 	);
@@ -44,10 +58,14 @@ export async function fetchPerks(): Promise<PerkBrief[]> {
 		'/perks',
 		undefined,
 		(data) => {
-			if (!isRecord(data) || !Array.isArray(data.items)) {
+			const envelope = listEnvelopeSchema.safeParse(data);
+			if (!envelope.success) {
 				throw new Error('Некорректный список перков');
 			}
-			return data.items.map(parsePerk).filter((perk): perk is PerkBrief => perk !== null);
+			return envelope.data.items.flatMap((entry) => {
+				const parsed = perkBriefSchema.safeParse(entry);
+				return parsed.success ? [parsed.data] : [];
+			});
 		},
 		'Не удалось загрузить перки',
 	);

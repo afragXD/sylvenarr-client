@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import { fetchHeroes, type HeroClass, HeroImage } from '@/entities/hero';
-import { fetchCurrentPlayer, type Player } from '@/entities/player';
+import { ensureSessionFx, type Player } from '@/entities/player';
 import {
 	createPreset,
 	deletePreset,
@@ -44,7 +44,7 @@ export const PresetsLibraryPage = () => {
 	const [profileTab, setProfileTab] = useState<ProfilePresetsTab>('personal');
 
 	const loadBoot = useCallback(async (): Promise<BootPayload | null> => {
-		const me = await fetchCurrentPlayer();
+		const me = await ensureSessionFx();
 		if (!me) {
 			void navigate({ to: '/sign-in' });
 			return null;

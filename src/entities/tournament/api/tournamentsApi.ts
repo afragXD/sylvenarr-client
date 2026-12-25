@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { DEFAULT_MATCH_RULES, type MatchRules } from '@/entities/match';
 import { apiFetch, apiFetchJson } from '@/shared/api/http';
 
@@ -15,27 +17,41 @@ import type {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
 
+const tournamentEnvelopeSchema = z
+	.object({
+		id: z.string(),
+		slug: z.string(),
+		title: z.string(),
+	})
+	.loose();
+
 const normalizeRules = (raw: unknown): MatchRules => ({
 	...DEFAULT_MATCH_RULES,
 	...(isRecord(raw) ? (raw as Partial<MatchRules>) : {}),
 });
 
 const parseSummary = (data: unknown): TournamentSummary => {
-	if (!isRecord(data) || typeof data.id !== 'string') {
+	const parsed = tournamentEnvelopeSchema.safeParse(data);
+	if (!parsed.success) {
 		throw new Error('Некорректный ответ турнира');
 	}
-	return {
-		...(data as unknown as TournamentSummary),
-		rules: normalizeRules(data.rules),
+	const merged: Record<string, unknown> = {
+		...parsed.data,
+		rules: normalizeRules(parsed.data.rules),
 	};
+	return merged as TournamentSummary;
 };
 
 const parseDetail = (data: unknown): TournamentDetail => {
-	const summary = parseSummary(data);
-	return {
-		...(data as unknown as TournamentDetail),
-		rules: summary.rules,
+	const parsed = tournamentEnvelopeSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error('Некорректный ответ турнира');
+	}
+	const merged: Record<string, unknown> = {
+		...parsed.data,
+		rules: normalizeRules(parsed.data.rules),
 	};
+	return merged as TournamentDetail;
 };
 
 export async function fetchTournaments(options?: {

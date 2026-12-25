@@ -94,7 +94,7 @@ export const TurnOrderStrip = ({
 	}
 
 	return (
-		<div className={styles.strip} aria-label={`Раунд ${stage}, очередь хода`}>
+		<section className={styles.strip} aria-label={`Раунд ${stage}, очередь хода`}>
 			<Text size="xs" c="var(--app-text-muted)" className={styles.label}>
 				Раунд {stage}
 			</Text>
@@ -178,6 +178,6 @@ export const TurnOrderStrip = ({
 					})}
 				</div>
 			</div>
-		</div>
+		</section>
 	);
 };

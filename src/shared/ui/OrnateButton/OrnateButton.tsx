@@ -11,29 +11,41 @@ type StyleProps = {
 	variant?: OrnateButtonVariant;
 	size?: OrnateButtonSize;
 	withDiamonds?: boolean;
+	leftSection?: ReactNode;
+	fullWidth?: boolean;
 	className?: string;
 };
 
 const buildClass = (
 	variant: OrnateButtonVariant,
 	size: OrnateButtonSize,
+	fullWidth?: boolean,
 	className?: string,
 ): string =>
-	[classes.root, classes[variant], size !== 'md' ? classes[size] : null, className]
+	[
+		classes.root,
+		classes[variant],
+		size !== 'md' ? classes[size] : null,
+		fullWidth ? classes.fullWidth : null,
+		className,
+	]
 		.filter(Boolean)
 		.join(' ');
 
 const Face = ({
 	variant,
 	withDiamonds,
+	leftSection,
 	children,
 }: {
 	variant: OrnateButtonVariant;
 	withDiamonds: boolean;
+	leftSection?: ReactNode;
 	children: ReactNode;
 }) => (
 	<span className={`${classes.face} ${classes[`face_${variant}`]}`}>
 		{withDiamonds ? <span className={classes.diamond} aria-hidden /> : null}
+		{leftSection}
 		{children}
 		{withDiamonds ? <span className={classes.diamond} aria-hidden /> : null}
 	</span>
@@ -52,13 +64,15 @@ export const OrnateButton = ({
 	variant = 'outline',
 	size = 'md',
 	withDiamonds = true,
+	leftSection,
+	fullWidth,
 	className,
 	type = 'button',
 	...rest
 }: OrnateButtonProps) => {
 	return (
-		<button type={type} className={buildClass(variant, size, className)} {...rest}>
-			<Face variant={variant} withDiamonds={withDiamonds}>
+		<button type={type} className={buildClass(variant, size, fullWidth, className)} {...rest}>
+			<Face variant={variant} withDiamonds={withDiamonds} leftSection={leftSection}>
 				{children}
 			</Face>
 		</button>
@@ -79,11 +93,18 @@ export const OrnateLink = ({
 	variant = 'outline',
 	size = 'md',
 	withDiamonds = true,
+	leftSection,
+	fullWidth,
 	className,
 }: OrnateLinkProps) => {
 	return (
-		<Link to={to} hash={hash} onClick={onClick} className={buildClass(variant, size, className)}>
-			<Face variant={variant} withDiamonds={withDiamonds}>
+		<Link
+			to={to}
+			hash={hash}
+			onClick={onClick}
+			className={buildClass(variant, size, fullWidth, className)}
+		>
+			<Face variant={variant} withDiamonds={withDiamonds} leftSection={leftSection}>
 				{children}
 			</Face>
 		</Link>

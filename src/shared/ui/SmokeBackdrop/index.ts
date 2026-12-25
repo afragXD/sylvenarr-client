@@ -1,1 +1,0 @@
-export { SmokeBackdrop } from './SmokeBackdrop';

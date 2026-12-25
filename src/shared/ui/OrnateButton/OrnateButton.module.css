@@ -38,6 +38,11 @@
 	cursor: not-allowed;
 }
 
+.fullWidth {
+	display: flex;
+	width: 100%;
+}
+
 .face {
 	position: relative;
 	display: inline-flex;

@@ -12,10 +12,10 @@ import {
 	useSensors,
 } from '@dnd-kit/core';
 import { snapCenterToCursor } from '@dnd-kit/modifiers';
-import { Anchor, Badge, Box, Button, Group, Loader, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Anchor, Badge, Box, Button, Group, Stack, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { Bot, Check, Eye, Link2, Trophy } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Bot, Check, Eye, Trophy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { fetchHeroes, type HeroClass } from '@/entities/hero';
 import {
@@ -28,137 +28,36 @@ import {
 	fetchMatchById,
 	formatRulesPlain,
 	type Match,
-	type MatchDraftPick,
 	moveDraftPick,
 } from '@/entities/match';
-import { fetchCurrentPlayer, type Player } from '@/entities/player';
+import { ensureSessionFx, type Player } from '@/entities/player';
 import { BattlePanel } from '@/features/battle';
-import {
-	DraftHeroCard,
-	DraftRowDropZone,
-	DraftUnitChipView,
-	HeroDetailModal,
-} from '@/features/draft';
+import { DraftUnitChipView, HeroDetailModal } from '@/features/draft';
 import { ApiError } from '@/shared/api/http';
-import { API_BASE_URL, absoluteUrl } from '@/shared/constants';
+import { absoluteUrl } from '@/shared/constants';
 import { takePendingLobbyDraftPresetId } from '@/shared/lib/lobbyDraftPreset';
 import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { useReconnectingWebSocket } from '@/shared/lib/ws/useReconnectingWebSocket';
 import { InviteCodeChip } from '@/shared/ui/InviteCodeChip';
 import { PageFrame } from '@/shared/ui/PageFrame';
-import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
+import {
+	type BattleWsPayload,
+	battleWsUrl,
+	mergeBattleFrame,
+	PING_MS,
+	POLL_MS,
+	RESULT_META_RETRY_MS,
+	sleep,
+	statusLabel,
+} from '../model/matchRoomFrame';
 import { DraftPresetModal } from './DraftPresetModal';
-import draftStyles from './MatchRoomDraft.module.css';
-
-const POLL_MS = 2500;
-const PING_MS = 20_000;
-
-const battleWsUrl = (matchId: string): string => {
-	const wsBase = API_BASE_URL.replace(/^http/i, 'ws');
-	return `${wsBase}/matches/ws/${encodeURIComponent(matchId)}`;
-};
-
-const RESULT_META_RETRY_MS = [80, 160, 320, 640] as const;
-
-const formatWaitClock = (totalSeconds: number): string => {
-	const safe = Math.max(0, Math.floor(totalSeconds));
-	const minutes = Math.floor(safe / 60);
-	const seconds = safe % 60;
-	return `${minutes}:${String(seconds).padStart(2, '0')}`;
-};
-
-type BattleEndedRating = {
-	playerId: string;
-	ptsBefore: number;
-	ptsAfter: number;
-	ptsDelta: number;
-};
-
-type BattleWsPayload = {
-	type?: string;
-	message?: string;
-	count?: number;
-	battle?: Match['battle'];
-	resultMeta?: {
-		durationSeconds: number | null;
-		ratings: BattleEndedRating[];
-	};
-};
-
-const mergeBattleFrame = (
-	prev: Match,
-	payload: BattleWsPayload,
-	viewerId: string | null,
-): Match => {
-	const battle = payload.battle;
-	if (!battle) {
-		return prev;
-	}
-	const nextStatus =
-		payload.type === 'battle:ended' || battle.outcome !== 'ongoing'
-			? 'finished'
-			: prev.status === 'fighting' || prev.status === 'drafting'
-				? 'fighting'
-				: prev.status;
-	const justFinished = nextStatus === 'finished' && prev.status !== 'finished';
-	const meta = payload.resultMeta;
-	const ownRating =
-		meta && viewerId ? (meta.ratings?.find((row) => row.playerId === viewerId) ?? null) : undefined;
-	const fromMeta =
-		justFinished && meta
-			? {
-					durationSeconds: meta.durationSeconds,
-					myRating: ownRating
-						? {
-								ptsBefore: ownRating.ptsBefore,
-								ptsAfter: ownRating.ptsAfter,
-								ptsDelta: ownRating.ptsDelta,
-							}
-						: null,
-					finishedAt: new Date().toISOString(),
-				}
-			: justFinished
-				? { myRating: undefined, durationSeconds: null, finishedAt: null }
-				: {};
-	return {
-		...prev,
-		status: nextStatus,
-		winnerPlayerId: battle.winnerPlayerId ?? prev.winnerPlayerId,
-		...fromMeta,
-		battle: {
-			...battle,
-			skillLabel: battle.skillLabel ?? null,
-			legalSkillTargetIds: battle.legalSkillTargetIds ?? [],
-			abilities: battle.abilities ?? [],
-			pendingPrompt: battle.pendingPrompt ?? null,
-			economyEnabled: battle.economyEnabled ?? false,
-			phase: battle.phase ?? 'combat',
-			perkOffers: battle.perkOffers ?? null,
-			fair: battle.fair ?? null,
-			teams: battle.teams,
-			units: (battle.units ?? []).map((unit) => ({
-				...unit,
-				effects: unit.effects ?? [],
-				isSummon: unit.isSummon ?? false,
-				summonerId: unit.summonerId ?? null,
-				summonerName: unit.summonerName ?? null,
-				gender: unit.gender,
-				horseIsDead: unit.horseIsDead ?? false,
-				mana: unit.mana ?? 0,
-				perks: unit.perks ?? [],
-				merchant: unit.merchant,
-				weaponReach: unit.weaponReach,
-			})),
-		},
-	};
-};
-
-const sleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => {
-		window.setTimeout(resolve, ms);
-	});
-const ROW_FRONT = 0;
-const ROW_BACK = 1;
+import { DraftStage, ROW_BACK, ROW_FRONT } from './DraftStage';
+import {
+	SquadsReadyOverlay,
+	type SquadsSnapshot,
+	WaitingOpponentPanel,
+} from './WaitingOpponentStage';
 
 export const MatchRoomPage = () => {
 	const { matchId } = useParams({ from: '/lobby/$matchId' });
@@ -175,12 +74,7 @@ export const MatchRoomPage = () => {
 	const [resultMetaLoading, setResultMetaLoading] = useState(false);
 	/** Экран «Отряды собраны» перед боем. */
 	const [squadsReadyVisible, setSquadsReadyVisible] = useState(false);
-	const [squadsSnapshot, setSquadsSnapshot] = useState<{
-		hostName: string;
-		guestName: string;
-		hostPicks: MatchDraftPick[];
-		guestPicks: MatchDraftPick[];
-	} | null>(null);
+	const [squadsSnapshot, setSquadsSnapshot] = useState<SquadsSnapshot | null>(null);
 	const [focusedHeroCode, setFocusedHeroCode] = useState<string | null>(null);
 	const [spectatorCount, setSpectatorCount] = useState(0);
 	const [watchLinkCopied, setWatchLinkCopied] = useState(false);
@@ -189,7 +83,6 @@ export const MatchRoomPage = () => {
 		heroClassCode: string | null;
 		size: number;
 	} | null>(null);
-	const battleSocketRef = useRef<WebSocket | null>(null);
 	const playerIdRef = useRef<string | null>(null);
 	const sawDraftingRef = useRef(false);
 	const squadsReadyShownForRef = useRef<string | null>(null);
@@ -227,7 +120,7 @@ export const MatchRoomPage = () => {
 		window.clearTimeout(squadsReadyTimerRef.current);
 		const boot = async () => {
 			try {
-				const current = await fetchCurrentPlayer();
+				const current = await ensureSessionFx();
 				if (!isMounted) {
 					return;
 				}
@@ -392,115 +285,57 @@ export const MatchRoomPage = () => {
 
 	const wsActive = activeMatchStatus === 'drafting' || activeMatchStatus === 'fighting';
 
-	useEffect(() => {
-		if (!activeMatchId || !wsActive) {
-			return;
-		}
-		let closed = false;
-		let socket: WebSocket | null = null;
-		let attempt = 0;
-		let generation = 0;
-		let pingTimer = 0;
-		let reconnectTimer = 0;
-
-		const connect = () => {
-			const mine = ++generation;
-			socket = new WebSocket(battleWsUrl(activeMatchId));
-			battleSocketRef.current = socket;
-			socket.addEventListener('open', () => {
-				if (closed || mine !== generation) {
-					return;
-				}
-				attempt = 0;
-				socket?.send(JSON.stringify({ type: 'join' }));
-				window.clearInterval(pingTimer);
-				pingTimer = window.setInterval(() => {
-					if (socket?.readyState === WebSocket.OPEN) {
-						socket.send(JSON.stringify({ type: 'ping' }));
-					}
-				}, PING_MS);
-			});
-			socket.addEventListener('message', (event) => {
-				if (closed || mine !== generation) {
-					return;
-				}
-				try {
-					const payload = JSON.parse(String(event.data)) as BattleWsPayload;
-					if (payload.type === 'error') {
-						setError(payload.message ?? 'Ошибка боя');
-						setIsBusy(false);
-						return;
-					}
-					if (payload.type === 'pong' || payload.type === 'join') {
-						return;
-					}
-					if (payload.type === 'battle:spectators' && typeof payload.count === 'number') {
-						setSpectatorCount(payload.count);
-						return;
-					}
-					if (payload.type === 'match:draft-updated') {
-						void fetchMatchById(activeMatchId)
-							.then((next) => {
-								if (!closed) {
-									setMatch(next);
-								}
-							})
-							.catch(() => {
-								/* ignore */
-							});
-						return;
-					}
-					if (
-						(payload.type === 'battle:state' || payload.type === 'battle:ended') &&
-						payload.battle
-					) {
-						const ended = payload.type === 'battle:ended' || payload.battle.outcome !== 'ongoing';
-						const hasMeta =
-							ended && payload.resultMeta != null && payload.resultMeta.durationSeconds != null;
-						setMatch((prev) =>
-							prev ? mergeBattleFrame(prev, payload, playerIdRef.current) : prev,
-						);
-						setIsBusy(false);
-						if (ended) {
-							setResultMetaLoading(!hasMeta);
-						}
-					}
-				} catch {
-					/* ignore malformed frames */
-				}
-			});
-			socket.addEventListener('close', () => {
-				window.clearInterval(pingTimer);
-				if (battleSocketRef.current === socket) {
-					battleSocketRef.current = null;
-				}
-				if (closed || mine !== generation) {
-					return;
-				}
+	const { sendJson: sendBattleSocketJson } = useReconnectingWebSocket({
+		url: activeMatchId ? battleWsUrl(activeMatchId) : null,
+		enabled: Boolean(activeMatchId && wsActive),
+		pingIntervalMs: PING_MS,
+		onOpen: (sendJson) => {
+			sendJson({ type: 'join' });
+		},
+		onMessage: (raw) => {
+			const payload = raw as BattleWsPayload;
+			if (payload.type === 'error') {
+				setError(payload.message ?? 'Ошибка боя');
+				setIsBusy(false);
+				return;
+			}
+			if (payload.type === 'pong' || payload.type === 'join') {
+				return;
+			}
+			if (payload.type === 'battle:spectators' && typeof payload.count === 'number') {
+				setSpectatorCount(payload.count);
+				return;
+			}
+			if (payload.type === 'match:draft-updated' && activeMatchId) {
 				void fetchMatchById(activeMatchId)
-					.then((next) => {
-						if (!closed) {
-							setMatch(next);
-						}
-					})
+					.then((next) => setMatch(next))
 					.catch(() => {
 						/* ignore */
 					});
-				const delay = Math.min(8000, 1000 * 2 ** attempt);
-				attempt += 1;
-				reconnectTimer = window.setTimeout(connect, delay);
-			});
-		};
-
-		connect();
-		return () => {
-			closed = true;
-			window.clearInterval(pingTimer);
-			window.clearTimeout(reconnectTimer);
-			battleSocketRef.current = null;
-			socket?.close();
-		};
-	}, [activeMatchId, wsActive]);
+				return;
+			}
+			if ((payload.type === 'battle:state' || payload.type === 'battle:ended') && payload.battle) {
+				const ended = payload.type === 'battle:ended' || payload.battle.outcome !== 'ongoing';
+				const hasMeta =
+					ended && payload.resultMeta != null && payload.resultMeta.durationSeconds != null;
+				setMatch((prev) => (prev ? mergeBattleFrame(prev, payload, playerIdRef.current) : prev));
+				setIsBusy(false);
+				if (ended) {
+					setResultMetaLoading(!hasMeta);
+				}
+			}
+		},
+		onUnexpectedClose: () => {
+			if (!activeMatchId) {
+				return;
+			}
+			void fetchMatchById(activeMatchId)
+				.then((next) => setMatch(next))
+				.catch(() => {
+					/* ignore */
+				});
+		},
+	});
 
 	const handleCancel = async () => {
 		if (!match) {
@@ -584,13 +419,10 @@ export const MatchRoomPage = () => {
 	}, [match, player, isBusy]);
 
 	const sendBattleFrame = (frame: Record<string, unknown>) => {
-		const socket = battleSocketRef.current;
-		if (!socket || socket.readyState !== WebSocket.OPEN) {
+		if (!sendBattleSocketJson(frame)) {
 			setError('Нет связи с боем');
 			setIsBusy(false);
-			return;
 		}
-		socket.send(JSON.stringify(frame));
 	};
 
 	const handleBattleAction = (input: {
@@ -894,64 +726,7 @@ export const MatchRoomPage = () => {
 			? `${mySize}/${match.draft.initialTeamSize} → ${projectedSize}/${match.draft.initialTeamSize}`
 			: `${mySize}/${match.draft.initialTeamSize}`;
 
-	const hostPanel = (
-		<TeamPanel
-			title={
-				<PlayerIdentity
-					name={match.host.displayName}
-					avatarUrl={match.host.avatarUrl}
-					prefix="Игрок 1"
-					size={28}
-				/>
-			}
-			ownerPlayerId={match.host.id}
-			size={match.draft.hostSize}
-			cap={match.draft.initialTeamSize}
-			projectedSize={selfIsHost ? projectedSize : null}
-			picks={match.draft.hostPicks}
-			isTurn={match.draft.turnPlayerId === match.host.id}
-			acceptDrops={player.id === match.host.id && !isBusy && !lockedByPreset}
-			canDragUnits={canDragUnits && player.id === match.host.id}
-			mirrorRows={selfIsHost}
-		/>
-	);
 	const botMeta = match.bot ?? null;
-	const guestPanel = (
-		<TeamPanel
-			title={
-				<Group gap="xs" wrap="nowrap">
-					<PlayerIdentity
-						name={match.guest?.displayName ?? '…'}
-						avatarUrl={match.guest?.avatarUrl}
-						prefix={botMeta ? 'Бот' : 'Игрок 2'}
-						size={28}
-					/>
-					{botMeta ? (
-						<Badge
-							size="xs"
-							variant="light"
-							color="brand"
-							radius="xs"
-							leftSection={<Bot size={11} aria-hidden />}
-						>
-							{botMeta.label}
-						</Badge>
-					) : null}
-				</Group>
-			}
-			ownerPlayerId={match.guest?.id ?? 'guest'}
-			size={match.draft.guestSize}
-			cap={match.draft.initialTeamSize}
-			projectedSize={!selfIsHost ? projectedSize : null}
-			picks={match.draft.guestPicks}
-			isTurn={match.draft.turnPlayerId === match.guest?.id}
-			acceptDrops={
-				Boolean(match.guest) && player.id === match.guest?.id && !isBusy && !lockedByPreset
-			}
-			canDragUnits={canDragUnits && Boolean(match.guest) && player.id === match.guest?.id}
-			mirrorRows={!selfIsHost}
-		/>
-	);
 
 	const handleCopyWatchLink = async () => {
 		if (!match) {
@@ -977,23 +752,7 @@ export const MatchRoomPage = () => {
 			scene={getSceneUrl('larian-colosseum.webp')}
 		>
 			{squadsReadyVisible && squadsSnapshot ? (
-				<output className={draftStyles.squadsReady} aria-live="polite">
-					<div className={draftStyles.squadsReadyCard}>
-						<h2 className={draftStyles.squadsReadyTitle}>Отряды собраны</h2>
-						<div className={draftStyles.squadsReadyTeams}>
-							<SquadPreview
-								title={squadsSnapshot.hostName}
-								picks={squadsSnapshot.hostPicks}
-								fallbackUnits={match.battle?.units.filter((unit) => unit.team === 0)}
-							/>
-							<SquadPreview
-								title={squadsSnapshot.guestName}
-								picks={squadsSnapshot.guestPicks}
-								fallbackUnits={match.battle?.units.filter((unit) => unit.team === 1)}
-							/>
-						</div>
-					</div>
-				</output>
+				<SquadsReadyOverlay snapshot={squadsSnapshot} battleUnits={match.battle?.units} />
 			) : null}
 			<DndContext
 				sensors={sensors}
@@ -1130,142 +889,29 @@ export const MatchRoomPage = () => {
 					)}
 
 					{match.status === 'drafting' && (
-						<div className={draftStyles.draftLayout}>
-							<div className={draftStyles.teamsColumn}>
-								{selfIsHost ? (
-									<>
-										{hostPanel}
-										{guestPanel}
-									</>
-								) : (
-									<>
-										{guestPanel}
-										{hostPanel}
-									</>
-								)}
-								<Text size="sm" c="var(--app-text-muted)">
-									Передний ряд принимает удар первым; задний ряд защищён, пока в переднем есть живые
-									герои.
-								</Text>
-							</div>
-
-							<div className={draftStyles.catalogPanel}>
-								<Group
-									className={draftStyles.turnBar}
-									justify="space-between"
-									align="center"
-									wrap="wrap"
-									gap="sm"
-								>
-									<Text fw={600}>
-										{lockedByPreset
-											? botMeta
-												? 'Ваш отряд выставлен по готовому составу. Бот собирает свой отряд…'
-												: 'Ваш отряд выставлен по готовому составу. Ждём соперника…'
-											: isMyTurn
-												? `Ваш ход · места в отряде: ${quotaLabel}. Выберите героя в передний или задний ряд.`
-												: botMeta
-													? 'Бот подбирает контрпик…'
-													: 'Ход соперника…'}
-									</Text>
-									<Group gap="sm">
-										{canApplyPreset ? (
-											<Button
-												variant="light"
-												color="brand"
-												disabled={isBusy}
-												onClick={() => setPresetModalOpen(true)}
-											>
-												Готовый отряд
-											</Button>
-										) : !presetsAllowed ? (
-											<Badge variant="light" color="gray" radius="xs">
-												Пресеты отключены правилами
-											</Badge>
-										) : null}
-										<Button
-											variant="light"
-											color="crimson"
-											loading={isBusy}
-											disabled={!isMyTurn || lockedByPreset}
-											onClick={() => void handleRandom()}
-										>
-											Случайный герой (+1)
-										</Button>
-									</Group>
-								</Group>
-								{error && (
-									<Text c="red" role="alert">
-										{error}
-									</Text>
-								)}
-								{!lockedByPreset ? (
-									<>
-										<Text size="sm" c="var(--app-text-muted)">
-											Цифра в углу — слоты в отряде (I / II). Перетаскивание на ряд тоже работает.
-										</Text>
-										<div className={draftStyles.catalogScroll}>
-											<SimpleGrid
-												cols={{ base: 2, sm: 3, md: 4, lg: 5 }}
-												spacing="md"
-												verticalSpacing="md"
-											>
-												{[...heroes]
-													.sort(
-														(a, b) =>
-															b.size - a.size || a.displayName.localeCompare(b.displayName, 'ru'),
-													)
-													.map((hero) => {
-														const freeSlots = match.draft.initialTeamSize - mySize;
-														const fits = hero.size <= freeSlots;
-														const ownCodes = new Set(
-															[...match.draft.hostPicks, ...match.draft.guestPicks]
-																.filter((pick) => pick.playerId === player.id)
-																.map((pick) => pick.heroClassCode),
-														);
-														const allCodes = new Set(
-															[...match.draft.hostPicks, ...match.draft.guestPicks].map(
-																(pick) => pick.heroClassCode,
-															),
-														);
-														const selected = ownCodes.has(hero.code);
-														const blockedByBan = bannedHeroSet.has(hero.code);
-														const blockedByDupes =
-															(match.rules.heroDupes === 'uniqueTeam' && selected) ||
-															(match.rules.heroDupes === 'uniqueMatch' && allCodes.has(hero.code));
-														const disabled =
-															!isMyTurn || isBusy || !fits || blockedByDupes || blockedByBan;
-														const disabledReason = blockedByBan
-															? 'Этот герой запрещён правилами матча'
-															: !isMyTurn
-																? 'Сейчас ход соперника'
-																: blockedByDupes
-																	? match.rules.heroDupes === 'uniqueMatch'
-																		? 'Этот класс уже выбран в матче'
-																		: 'Этот класс уже есть в вашем отряде'
-																	: !fits
-																		? `Не хватает места: нужно ${hero.size}, свободно ${freeSlots}`
-																		: undefined;
-														return (
-															<DraftHeroCard
-																key={hero.code}
-																hero={hero}
-																disabled={disabled}
-																disabledReason={disabledReason}
-																selected={selected}
-																focused={focusedHeroCode === hero.code}
-																onFocusHero={setFocusedHeroCode}
-																onOpen={setModalHeroCode}
-																onPickRow={handlePickRow}
-															/>
-														);
-													})}
-											</SimpleGrid>
-										</div>
-									</>
-								) : null}
-							</div>
-						</div>
+						<DraftStage
+							match={match}
+							playerId={player.id}
+							heroes={heroes}
+							isBusy={isBusy}
+							error={error}
+							selfIsHost={selfIsHost}
+							isMyTurn={isMyTurn}
+							mySize={mySize}
+							projectedSize={projectedSize}
+							quotaLabel={quotaLabel}
+							lockedByPreset={lockedByPreset}
+							canDragUnits={canDragUnits}
+							canApplyPreset={canApplyPreset}
+							presetsAllowed={presetsAllowed}
+							bannedHeroSet={bannedHeroSet}
+							focusedHeroCode={focusedHeroCode}
+							onFocusHero={setFocusedHeroCode}
+							onOpenHeroModal={setModalHeroCode}
+							onPickRow={handlePickRow}
+							onOpenPresetModal={() => setPresetModalOpen(true)}
+							onRandomPick={() => void handleRandom()}
+						/>
 					)}
 
 					{match.status === 'cancelled' && (
@@ -1300,223 +946,4 @@ export const MatchRoomPage = () => {
 			/>
 		</PageFrame>
 	);
-};
-
-const TeamPanel = ({
-	title,
-	ownerPlayerId,
-	size,
-	cap,
-	projectedSize,
-	picks,
-	isTurn,
-	acceptDrops,
-	canDragUnits,
-	mirrorRows = false,
-}: {
-	title: ReactNode;
-	ownerPlayerId: string;
-	size: number;
-	cap: number;
-	projectedSize?: number | null;
-	picks: MatchDraftPick[];
-	isTurn: boolean;
-	acceptDrops: boolean;
-	canDragUnits: boolean;
-	/** Свой отряд: задний у внешнего края, передний к центру. */
-	mirrorRows?: boolean;
-}) => {
-	const front = picks.filter((pick) => pick.row === ROW_FRONT);
-	const back = picks.filter((pick) => pick.row === ROW_BACK);
-	const frontZone = (
-		<DraftRowDropZone
-			row={ROW_FRONT}
-			label="Передний ряд"
-			picks={front}
-			acceptDrops={acceptDrops}
-			ownerPlayerId={ownerPlayerId}
-			canDragUnits={canDragUnits}
-		/>
-	);
-	const backZone = (
-		<DraftRowDropZone
-			row={ROW_BACK}
-			label="Задний ряд"
-			picks={back}
-			acceptDrops={acceptDrops}
-			ownerPlayerId={ownerPlayerId}
-			canDragUnits={canDragUnits}
-		/>
-	);
-	const quotaText =
-		projectedSize != null && projectedSize !== size
-			? `${size}/${cap} → ${projectedSize}/${cap}`
-			: `${size}/${cap}`;
-	return (
-		<Box
-			className="sylvenarr-panel"
-			style={{
-				flex: '1 1 280px',
-				minWidth: 260,
-				outline: isTurn ? '2px solid var(--gold-bright, #F0D28A)' : undefined,
-			}}
-		>
-			<Stack gap="sm">
-				<Group justify="space-between" align="center" wrap="nowrap">
-					{title}
-					<Text size="sm" c="var(--app-text-muted)">
-						{quotaText}
-					</Text>
-				</Group>
-				<SimpleGrid cols={2} spacing="sm">
-					{mirrorRows ? (
-						<>
-							{backZone}
-							{frontZone}
-						</>
-					) : (
-						<>
-							{frontZone}
-							{backZone}
-						</>
-					)}
-				</SimpleGrid>
-			</Stack>
-		</Box>
-	);
-};
-
-const SquadPreview = ({
-	title,
-	picks,
-	fallbackUnits,
-}: {
-	title: string;
-	picks: MatchDraftPick[];
-	fallbackUnits?: ReadonlyArray<{ displayName: string; heroClassCode: string; id?: string }>;
-}) => {
-	const items =
-		picks.length > 0
-			? picks.map((pick) => ({
-					key: pick.id,
-					name: pick.displayName === 'Скрыто' || !pick.heroClassCode ? 'Скрыто' : pick.displayName,
-				}))
-			: (fallbackUnits ?? []).map((unit) => ({
-					key: unit.id ?? `${unit.heroClassCode}-${unit.displayName}`,
-					name: unit.displayName,
-				}));
-	return (
-		<Box>
-			<Text fw={700} mb={6}>
-				{title}
-			</Text>
-			<ul className={draftStyles.squadsReadyList}>
-				{items.length === 0 ? (
-					<li>
-						<Text size="sm" c="var(--app-text-muted)">
-							—
-						</Text>
-					</li>
-				) : (
-					items.map((item) => (
-						<li key={item.key}>
-							<Text size="sm">{item.name}</Text>
-						</li>
-					))
-				)}
-			</ul>
-		</Box>
-	);
-};
-
-/** AC-7: живой таймер ожидания + копия ссылки-приглашения. */
-const WaitingOpponentPanel = ({ match }: { match: Match }) => {
-	const [elapsedSec, setElapsedSec] = useState(() => {
-		const started = Date.parse(match.createdAt);
-		return Number.isFinite(started) ? Math.max(0, (Date.now() - started) / 1000) : 0;
-	});
-	const [linkCopied, setLinkCopied] = useState(false);
-
-	useEffect(() => {
-		const started = Date.parse(match.createdAt);
-		if (!Number.isFinite(started)) {
-			return;
-		}
-		const tick = () => setElapsedSec(Math.max(0, (Date.now() - started) / 1000));
-		tick();
-		const id = window.setInterval(tick, 1000);
-		return () => window.clearInterval(id);
-	}, [match.createdAt]);
-
-	const inviteUrl = absoluteUrl(`/lobby?code=${encodeURIComponent(match.inviteCode)}`);
-
-	const handleCopyLink = async () => {
-		try {
-			await navigator.clipboard.writeText(inviteUrl);
-			setLinkCopied(true);
-			window.setTimeout(() => setLinkCopied(false), 1600);
-		} catch {
-			/* ignore clipboard errors */
-		}
-	};
-
-	return (
-		<Box className="sylvenarr-panel" maw={520}>
-			<Stack gap="sm">
-				<Group gap="sm" align="center" wrap="nowrap">
-					<Loader color="brand" size="sm" type="dots" />
-					<Text fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
-						ждём соперника · {formatWaitClock(elapsedSec)}
-					</Text>
-				</Group>
-				<Text size="sm" c="var(--app-text-muted)">
-					Передайте ссылку или код другу. После входа начнётся набор отряда — ходит игрок 1.
-				</Text>
-				{match.rules && (
-					<Text size="sm" c="var(--app-text-muted)">
-						{formatRulesPlain(match.rules)}
-					</Text>
-				)}
-				<InviteCodeChip code={match.inviteCode} />
-				<Button
-					variant="light"
-					color="brand"
-					leftSection={
-						linkCopied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />
-					}
-					onClick={() => void handleCopyLink()}
-				>
-					{linkCopied ? 'Скопировано' : 'Скопировать ссылку'}
-				</Button>
-				<PlayerIdentity
-					name={match.host.displayName}
-					avatarUrl={match.host.avatarUrl}
-					prefix="Игрок 1"
-					size={28}
-					muted
-				/>
-			</Stack>
-		</Box>
-	);
-};
-
-const statusLabel = (status: Match['status']): string => {
-	switch (status) {
-		case 'waiting':
-			return 'ожидание соперника';
-		case 'ready':
-			return 'готово (устаревший)';
-		case 'drafting':
-			return 'набор отряда';
-		case 'drafted':
-			return 'составы готовы';
-		case 'fighting':
-			return 'бой';
-		case 'finished':
-			return 'бой завершён';
-		case 'cancelled':
-			return 'отменён';
-		default:
-			return status;
-	}
 };

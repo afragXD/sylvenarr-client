@@ -12,7 +12,7 @@ const sourceRoot = join(root, 'SFX_clean');
  *   sfx/heroes/{HeroClassCode}/{Stem}.{webm|mp3}
  * URL: /static/sfx/heroes/...
  */
-const targetRoot = join(root, 'angie', 'static', 'sfx', 'heroes');
+const targetRoot = join(root, 'wormgod-angie', 'static', 'sfx', 'heroes');
 
 /** Папки без класса в текущем ростере. */
 const ORPHANS = new Set(['Mage', 'Savage', 'Vampire', 'Gargoyle']);

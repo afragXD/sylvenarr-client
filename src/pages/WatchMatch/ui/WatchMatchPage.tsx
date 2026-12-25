@@ -14,18 +14,17 @@ import { $player } from '@/entities/player';
 import { BattlePanel } from '@/features/battle';
 import { DraftUnitChipView } from '@/features/draft';
 import { ApiError } from '@/shared/api/http';
-import { API_BASE_URL, absoluteUrl } from '@/shared/constants';
+import { absoluteUrl } from '@/shared/constants';
 import { getSceneUrl } from '@/shared/lib/staticUrl';
+import { buildApiWsUrl, useReconnectingWebSocket } from '@/shared/lib/ws/useReconnectingWebSocket';
 import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
 const PING_MS = 20_000;
 
-const watchWsUrl = (matchId: string): string => {
-	const wsBase = API_BASE_URL.replace(/^http/i, 'ws');
-	return `${wsBase}/matches/ws/${encodeURIComponent(matchId)}`;
-};
+const watchWsUrl = (matchId: string): string =>
+	buildApiWsUrl(`/matches/ws/${encodeURIComponent(matchId)}`);
 
 type WatchWsPayload = {
 	type?: string;
@@ -153,94 +152,41 @@ export const WatchMatchPage = () => {
 	const activeMatchId = match?.id;
 	const activeStatus = match?.status;
 
-	useEffect(() => {
-		if (!activeMatchId || activeStatus === 'cancelled') {
-			return;
-		}
-		let closed = false;
-		let socket: WebSocket | null = null;
-		let pingTimer = 0;
-		let reconnectTimer = 0;
-		let attempt = 0;
-
-		const connect = () => {
-			socket = new WebSocket(watchWsUrl(activeMatchId));
-			socket.addEventListener('open', () => {
-				if (closed) {
-					return;
-				}
-				attempt = 0;
-				window.clearInterval(pingTimer);
-				pingTimer = window.setInterval(() => {
-					if (socket?.readyState === WebSocket.OPEN) {
-						socket.send(JSON.stringify({ type: 'ping' }));
-					}
-				}, PING_MS);
-			});
-
-			socket.addEventListener('message', (event) => {
-				if (closed) {
-					return;
-				}
-				try {
-					const payload = JSON.parse(String(event.data)) as WatchWsPayload;
-					if (payload.type === 'battle:spectators' && typeof payload.count === 'number') {
-						setSpectatorCount(payload.count);
-						return;
-					}
-					if (payload.type === 'match:draft-updated') {
-						void fetchMatchForSpectator(activeMatchId)
-							.then((next) => {
-								if (!closed) {
-									setMatch(next);
-								}
-							})
-							.catch(() => {
-								/* ignore */
-							});
-						return;
-					}
-					if (
-						(payload.type === 'battle:state' || payload.type === 'battle:ended') &&
-						payload.battle
-					) {
-						const ended = payload.type === 'battle:ended' || payload.battle.outcome !== 'ongoing';
-						setMatch((prev) =>
-							prev
-								? {
-										...prev,
-										status: ended ? 'finished' : 'fighting',
-										winnerPlayerId: payload.battle?.winnerPlayerId ?? prev.winnerPlayerId,
-										durationSeconds: payload.resultMeta?.durationSeconds ?? prev.durationSeconds,
-										battle: payload.battle ?? prev.battle,
-									}
-								: prev,
-						);
-					}
-				} catch {
-					/* ignore malformed frames */
-				}
-			});
-
-			socket.addEventListener('close', () => {
-				window.clearInterval(pingTimer);
-				if (closed) {
-					return;
-				}
-				const delay = Math.min(8000, 1200 * 2 ** attempt);
-				attempt += 1;
-				reconnectTimer = window.setTimeout(connect, delay);
-			});
-		};
-
-		connect();
-		return () => {
-			closed = true;
-			window.clearInterval(pingTimer);
-			window.clearTimeout(reconnectTimer);
-			socket?.close();
-		};
-	}, [activeMatchId, activeStatus]);
+	useReconnectingWebSocket({
+		url: activeMatchId ? watchWsUrl(activeMatchId) : null,
+		enabled: Boolean(activeMatchId && activeStatus !== 'cancelled'),
+		pingIntervalMs: PING_MS,
+		initialRetryMs: 1200,
+		onMessage: (raw) => {
+			const payload = raw as WatchWsPayload;
+			if (payload.type === 'battle:spectators' && typeof payload.count === 'number') {
+				setSpectatorCount(payload.count);
+				return;
+			}
+			if (payload.type === 'match:draft-updated' && activeMatchId) {
+				void fetchMatchForSpectator(activeMatchId)
+					.then((next) => setMatch(next))
+					.catch(() => {
+						/* ignore */
+					});
+				return;
+			}
+			if ((payload.type === 'battle:state' || payload.type === 'battle:ended') && payload.battle) {
+				const ended = payload.type === 'battle:ended' || payload.battle.outcome !== 'ongoing';
+				setMatch((prev) =>
+					prev
+						? {
+								...prev,
+								status: ended ? 'finished' : 'fighting',
+								winnerPlayerId: payload.battle?.winnerPlayerId ?? prev.winnerPlayerId,
+								durationSeconds: payload.resultMeta?.durationSeconds ?? prev.durationSeconds,
+								battle: payload.battle ?? prev.battle,
+							}
+						: prev,
+				);
+			}
+		},
+	});
 
 	const handleCopyLink = async () => {
 		try {

@@ -1,21 +1,12 @@
-import { Badge, Button, Group, Modal, Stack, Text, Tooltip } from '@mantine/core';
+import { Button, Group, Modal, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { ArrowLeftRight, Bot, Eye } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import {
-	formatAbilityPreview,
-	getAbilityPreview,
-	getHeroAbilities,
-	HeroImage,
-	previewCtxFromUnit,
-} from '@/entities/hero';
-import { perkName } from '@/entities/item';
+import { getAbilityPreview, getHeroAbilities, previewCtxFromUnit } from '@/entities/hero';
 import type { AbilityInfo, BattleState, BattleUnit, InventoryStack, Match } from '@/entities/match';
 import { BattleFairBar, battleFairStyles } from '@/features/battle-fair';
-import { BattleInventoryPanel, legalItemTargetIds } from '@/features/battle-inventory';
+import { legalItemTargetIds } from '@/features/battle-inventory';
 import { BattlePerksPanel } from '@/features/battle-perks';
-import { PerkGlyph } from '@/shared/ui/PerkGlyph';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
 
 import {
@@ -26,60 +17,20 @@ import {
 	previewWeaponAttack,
 } from '../lib/attackPreview';
 import { playBattleSfxEvents, preloadUnitSfx, unlockBattleSfx } from '../lib/battleSfx';
-import { formatAbilityBlockReason } from '../lib/formatAbilityBlockReason';
-import { liveAbilityChargeLabel } from '../lib/liveAbilityChargeLabel';
 import { playYourTurnSound, unlockTurnAudio } from '../lib/turnNotify';
-import { AbilityTags } from './AbilityTags';
-import { BattleFieldUnitName } from './BattleFieldUnitName';
+import {
+	type BattleActionKind,
+	BattleActionToolbar,
+	type ConfirmState,
+	type PendingMode,
+} from './BattleActionToolbar';
+import { type DamageFloat, FIELD_PORTRAIT, TeamSide } from './BattleFieldGrid';
 import { renderBattleLogLine } from './BattleLogLine';
 import styles from './BattlePanel.module.css';
-import { BattleSoundControl } from './BattleSoundControl';
-import { CombatStat, CombatStatRow } from './CombatStat';
+import { BattleTopBar } from './BattleTopBar';
 import { type MatchResultKind, MatchResultOverlay } from './MatchResultOverlay';
-import { PortraitHpCurtain } from './PortraitHpCurtain';
-import { PresetCallsign } from './PresetNamesBanner';
-import { TeamWallet } from './TeamWallet';
 import { TurnOrderStrip } from './TurnOrderStrip';
-import { UnitEffects } from './UnitEffects';
 import { UnitInspectModal } from './UnitInspectModal';
-
-const ABILITY_TOOLTIP_STYLES = {
-	tooltip: {
-		background: '#1A1410',
-		color: '#F2E6CE',
-		fontSize: 13.5,
-		lineHeight: 1.44,
-		padding: '0.62rem 0.82rem',
-		border: '1px solid rgba(200, 155, 75, 0.38)',
-		borderRadius: 2,
-		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.72)',
-	},
-} as const;
-
-type DamageFloat = {
-	id: string;
-	unitId: string;
-	amount: number;
-	heal: boolean;
-};
-
-/** Портрет на карточке поля (крупнее: имена и перки читаются). */
-const FIELD_PORTRAIT = 52;
-
-type BattleActionKind =
-	| 'attack'
-	| 'defend'
-	| 'wait'
-	| 'skill'
-	| 'ability'
-	| 'move'
-	| 'item'
-	| 'perk_pick'
-	| 'perk_skip'
-	| 'fair_buy'
-	| 'fair_sell'
-	| 'fair_sell_all'
-	| 'fair_stop';
 
 type BattlePanelProps = {
 	match: Match;
@@ -107,28 +58,6 @@ type BattlePanelProps = {
 	onTournament?: () => void;
 	/** Ждём myRating / durationSeconds после battle:ended. */
 	resultMetaLoading?: boolean;
-};
-
-type PendingMode =
-	| { kind: 'attack' }
-	| { kind: 'skill' }
-	| { kind: 'ability'; slot: 1 | 2 | 3 | 4 | 5 }
-	| { kind: 'item'; itemCode: number; target: InventoryStack['target'] }
-	| null;
-
-type ConfirmState = {
-	title: string;
-	detail: string;
-	isAoe: boolean;
-	payload: {
-		unitId: string;
-		action: BattleActionKind;
-		targetId?: string;
-		slot?: 1 | 2 | 3 | 4 | 5;
-		choice?: string;
-		itemCode?: number;
-		perkId?: string;
-	};
 };
 
 /**
@@ -632,114 +561,24 @@ export const BattlePanel = ({
 				unlockBattleSfx();
 			}}
 		>
-			<Group justify="space-between" wrap="wrap">
-				<Group gap="sm" wrap="wrap">
-					<Text fw={600}>
-						Раунд {battle.stage}
-						{battle.outcome === 'ongoing'
-							? isSpectator
-								? battle.turnPlayerId === match.host.id
-									? ` · ход ${match.host.displayName}`
-									: battle.turnPlayerId === match.guest?.id
-										? ` · ход ${match.guest.displayName}`
-										: ''
-								: isMyTurn
-									? ' · ваш ход'
-									: match.bot
-										? ' · ход бота'
-										: ' · ход соперника'
-							: ''}
-					</Text>
-					{match.bot ? (
-						<Badge
-							variant="light"
-							color="brand"
-							leftSection={<Bot size={13} aria-hidden />}
-							radius="xs"
-						>
-							Бот · {match.bot.label}
-						</Badge>
-					) : null}
-					{liveSpectators > 0 ? (
-						<Badge
-							variant="light"
-							color="brand"
-							leftSection={<Eye size={13} aria-hidden />}
-							radius="xs"
-						>
-							{liveSpectators}
-						</Badge>
-					) : null}
-				</Group>
-				<Group gap="sm" wrap="wrap">
-					<BattleSoundControl />
-					{isSpectator ? (
-						<Button
-							variant="subtle"
-							color="brand"
-							radius={0}
-							size="compact-sm"
-							leftSection={<ArrowLeftRight size={14} aria-hidden />}
-							onClick={() => setSidesSwapped((prev) => !prev)}
-						>
-							Поменять стороны
-						</Button>
-					) : null}
-					{active && battle.outcome === 'ongoing' && (
-						<Text size="sm" c="var(--app-text-muted)">
-							Ходит: {active.displayName}
-							{typeof active.mana === 'number' && (active.mana > 0 || active.maxMana > 0)
-								? ` · Мана ${active.mana}/${active.maxMana || active.mana}`
-								: ''}
-						</Text>
-					)}
-					{!isSpectator && battle.outcome === 'ongoing' && allowDrawOffer && !drawOfferBy && (
-						<Button
-							variant="subtle"
-							color="brand"
-							radius={0}
-							size="compact-sm"
-							disabled={busy}
-							onClick={onOfferDraw}
-						>
-							Предложить ничью
-						</Button>
-					)}
-					{!isSpectator && battle.outcome === 'ongoing' && myDrawOffer && (
-						<Text size="sm" c="var(--app-text-muted)">
-							Ожидание ответа…
-						</Text>
-					)}
-					{!isSpectator && battle.outcome === 'ongoing' && (
-						<Button
-							variant="subtle"
-							color="red"
-							radius={0}
-							size="compact-sm"
-							disabled={busy}
-							onClick={surrenderHandlers.open}
-						>
-							Сдаться
-						</Button>
-					)}
-				</Group>
-			</Group>
-
-			{battle.outcome === 'ongoing' && opponentDrawOffer && (
-				<div className={styles.confirm}>
-					<Text size="sm" fw={600}>
-						Соперник предлагает ничью
-					</Text>
-					<Group gap="sm" mt={8}>
-						<Button color="brand" radius={0} loading={busy} onClick={onAcceptDraw}>
-							Принять
-						</Button>
-						<Button variant="default" radius={0} disabled={busy} onClick={onDeclineDraw}>
-							Отклонить
-						</Button>
-					</Group>
-				</div>
-			)}
+			<BattleTopBar
+				match={match}
+				battle={battle}
+				active={active}
+				isSpectator={isSpectator}
+				isMyTurn={isMyTurn}
+				liveSpectators={liveSpectators}
+				busy={busy}
+				allowDrawOffer={allowDrawOffer}
+				drawOfferBy={drawOfferBy}
+				myDrawOffer={myDrawOffer}
+				opponentDrawOffer={opponentDrawOffer}
+				onSwapSides={() => setSidesSwapped((prev) => !prev)}
+				onOfferDraw={onOfferDraw}
+				onAcceptDraw={onAcceptDraw}
+				onDeclineDraw={onDeclineDraw}
+				onOpenSurrender={surrenderHandlers.open}
+			/>
 
 			<TurnOrderStrip
 				entries={battle.turnOrder ?? []}
@@ -906,285 +745,50 @@ export const BattlePanel = ({
 				)
 			) : null}
 
-			{confirm && isMyTurn && (
-				<div className={styles.confirm} data-aoe={confirm.isAoe ? 'true' : undefined}>
-					<Text size="sm" fw={600}>
-						{confirm.title}
-					</Text>
-					<Text size="sm" c="var(--app-text-muted)">
-						{confirm.detail}
-					</Text>
-					<Group gap="sm" mt={8}>
-						<Button color="crimson" loading={busy} onClick={commitConfirm}>
-							Подтвердить
-						</Button>
-						<Button variant="default" disabled={busy} onClick={() => setConfirm(null)}>
-							Отмена
-						</Button>
-					</Group>
-				</div>
-			)}
-
-			{battle.outcome === 'ongoing' && isMyTurn && active && prompt && (
-				<div className={styles.prompt}>
-					<Text size="sm" fw={600} mb={6}>
-						{prompt.kind === 'lich_final_form' ? 'Выберите финальную форму' : 'Выберите вариант'}
-					</Text>
-					<div className={styles.promptOptions}>
-						{prompt.options.map((option) => {
-							const isFieldUnit = battle.units.some((unit) => unit.id === option.id);
-							return (
-								<div key={option.id} className={styles.promptOption}>
-									<Button
-										color="brand"
-										variant="light"
-										className={styles.abilityBtn}
-										loading={busy}
-										onClick={() => handlePromptChoice(option.id)}
-										onMouseEnter={() => {
-											if (isFieldUnit) {
-												setPromptHoverUnitId(option.id);
-											}
-										}}
-										onMouseLeave={() => setPromptHoverUnitId(null)}
-										fullWidth
-									>
-										{option.label}
-									</Button>
-									{option.description ? (
-										<Text size="xs" c="var(--app-text-muted)" mt={4}>
-											{option.description}
-										</Text>
-									) : null}
-								</div>
-							);
-						})}
-					</div>
-				</div>
-			)}
-
-			{!isSpectator &&
-				battle.outcome === 'ongoing' &&
-				phase === 'combat' &&
-				!prompt &&
-				!confirm && (
-					<div className={styles.actions} data-opponent={isMyTurn ? undefined : 'true'}>
-						{pendingMode && isMyTurn ? (
-							<output className={styles.targetHint}>Выберите цель · Esc — отмена</output>
-						) : null}
-						{!isMyTurn && active ? (
-							<div className={styles.opponentTurn}>
-								<span className={styles.opponentPortrait}>
-									<HeroImage
-										code={active.heroClassCode}
-										alt={active.displayName}
-										w={40}
-										h={40}
-										radius={0}
-									/>
-								</span>
-								<div className={styles.opponentCopy}>
-									<Text size="sm" fw={600}>
-										Ходит соперник: {active.displayName}
-									</Text>
-									<Text size="sm" c="var(--app-text-muted)">
-										Ожидание хода
-									</Text>
-								</div>
-								<span className={styles.opponentWait} role="img" aria-label="Ожидание" />
-							</div>
-						) : null}
-						{isMyTurn && active ? (
-							<>
-								{isPilot ? (
-									abilities.map((ability) => {
-										const selecting =
-											pendingMode?.kind === 'ability' && pendingMode.slot === ability.slot;
-										const doc = abilityDocs.find((slot) => slot.slot === ability.slot);
-										const preview =
-											active && doc
-												? formatAbilityPreview(
-														getAbilityPreview(
-															active.heroClassCode,
-															ability.slot,
-															previewCtxFromUnit(
-																{
-																	...active,
-																	gold: battle.teams?.[active.team]?.gold ?? 0,
-																	economyEnabled,
-																},
-																activeEnemies,
-															),
-														),
-													)
-												: null;
-										const blockReason = ability.disabledReason
-											? formatAbilityBlockReason(
-													ability.disabledReason,
-													active.mana,
-													active.maxMana,
-												)
-											: null;
-										const tip = (
-											<div className={styles.abilityTip}>
-												<strong>{doc?.title ?? ability.label}</strong>
-												{doc ? <span>{doc.body}</span> : null}
-												{doc?.mechanics ? (
-													<span className={styles.abilityTipMeta}>{doc.mechanics}</span>
-												) : null}
-												{ability.hint ? (
-													<span className={styles.abilityTipMeta}>{ability.hint}</span>
-												) : null}
-												{preview ? <span className={styles.abilityTipMeta}>{preview}</span> : null}
-												{blockReason ? (
-													<span className={styles.abilityTipMeta}>{blockReason}</span>
-												) : null}
-											</div>
-										);
-										const button = (
-											<Button
-												variant="default"
-												className={[
-													ability.slot === 1 ? styles.abilityBtnPrimary : styles.abilityBtn,
-													selecting ? styles.abilityBtnSelecting : null,
-												]
-													.filter(Boolean)
-													.join(' ')}
-												loading={busy}
-												disabled={Boolean(ability.disabledReason)}
-												onClick={() => handleAbilityClick(ability)}
-												leftSection={doc ? <AbilityTags tags={doc.tags} size={12} /> : undefined}
-											>
-												[{ability.slot}] {ability.label}
-												{selecting ? ' — цель' : ''}
-												{blockReason ? (
-													<span className={styles.abilityBtnReason}>{blockReason}</span>
-												) : null}
-											</Button>
-										);
-										return (
-											<Tooltip
-												key={ability.slot}
-												label={tip}
-												multiline
-												maw={300}
-												events={{ hover: true, focus: true, touch: true }}
-												styles={ABILITY_TOOLTIP_STYLES}
-											>
-												<span>{button}</span>
-											</Tooltip>
-										);
-									})
-								) : (
-									<>
-										<Button
-											variant="default"
-											className={[
-												styles.abilityBtnPrimary,
-												pendingMode?.kind === 'attack' ? styles.abilityBtnSelecting : null,
-											]
-												.filter(Boolean)
-												.join(' ')}
-											loading={busy}
-											onClick={handleAttackClick}
-											disabled={battle.legalTargetIds.length === 0}
-										>
-											Атака
-											{pendingMode?.kind === 'attack' ? ' — выберите цель' : ''}
-										</Button>
-										{skillLabel && (
-											<Button
-												variant="default"
-												className={[
-													styles.abilityBtn,
-													pendingMode?.kind === 'skill' ? styles.abilityBtnSelecting : null,
-												]
-													.filter(Boolean)
-													.join(' ')}
-												loading={busy}
-												onClick={handleSkillClick}
-												disabled={skillNeedsTarget && battle.legalSkillTargetIds.length === 0}
-											>
-												{skillLabel}
-												{pendingMode?.kind === 'skill' ? ' — выберите цель' : ''}
-											</Button>
-										)}
-									</>
-								)}
-								<Button
-									variant="default"
-									className={styles.tacticalBtn}
-									loading={busy}
-									onClick={() => {
-										setPendingMode(null);
-										setConfirm(null);
-										onAction({ unitId: active.id, action: 'defend' });
-									}}
-								>
-									Защита
-								</Button>
-								<Button
-									variant="default"
-									className={styles.tacticalBtn}
-									loading={busy}
-									onClick={() => {
-										setPendingMode(null);
-										setConfirm(null);
-										onAction({ unitId: active.id, action: 'move' });
-									}}
-								>
-									Сменить ряд
-								</Button>
-								<Button
-									variant="default"
-									className={styles.tacticalBtn}
-									loading={busy}
-									onClick={() => {
-										setPendingMode(null);
-										setConfirm(null);
-										onAction({ unitId: active.id, action: 'wait' });
-									}}
-								>
-									Ждать
-								</Button>
-								{economyEnabled ? (
-									<BattleInventoryPanel
-										inventory={myInventory}
-										actor={active}
-										open={bagOpen}
-										selectedCode={pendingMode?.kind === 'item' ? pendingMode.itemCode : null}
-										busy={busy}
-										onToggle={() => {
-											setBagOpen((v) => !v);
-											setPendingMode(null);
-											setConfirm(null);
-										}}
-										onSelect={handleItemSelect}
-									/>
-								) : null}
-							</>
-						) : (
-							(cachedMyAbilities.length > 0 ? cachedMyAbilities : abilities).map((ability) => {
-								// CUT-2026-11-09 AC-24: живые заряды в серых подписях.
-								const owner =
-									battle?.units.find((u) => u.id === cachedAbilityUnitId) ??
-									battle?.units.find((u) => u.playerId === playerId && u.alive) ??
-									null;
-								const label = liveAbilityChargeLabel(ability.label, owner);
-								return (
-									<Button
-										key={`opp-${ability.slot}`}
-										variant="default"
-										className={ability.slot === 1 ? styles.abilityBtnPrimary : styles.abilityBtn}
-										disabled
-									>
-										[{ability.slot}] {label}
-									</Button>
-								);
-							})
-						)}
-					</div>
-				)}
+			<BattleActionToolbar
+				battle={battle}
+				active={active}
+				activeEnemies={activeEnemies}
+				playerId={playerId}
+				isSpectator={isSpectator}
+				isMyTurn={isMyTurn}
+				phase={phase}
+				busy={busy}
+				economyEnabled={economyEnabled}
+				isPilot={isPilot}
+				abilities={abilities}
+				abilityDocs={abilityDocs}
+				skillLabel={skillLabel}
+				skillNeedsTarget={skillNeedsTarget}
+				myInventory={myInventory}
+				bagOpen={bagOpen}
+				pendingMode={pendingMode}
+				confirm={confirm}
+				prompt={prompt}
+				cachedMyAbilities={cachedMyAbilities}
+				cachedAbilityUnitId={cachedAbilityUnitId}
+				onCommitConfirm={commitConfirm}
+				onCancelConfirm={() => setConfirm(null)}
+				onPromptChoice={handlePromptChoice}
+				onPromptHoverUnit={setPromptHoverUnitId}
+				onAbilityClick={handleAbilityClick}
+				onAttackClick={handleAttackClick}
+				onSkillClick={handleSkillClick}
+				onTacticalAction={(action) => {
+					if (!active) {
+						return;
+					}
+					setPendingMode(null);
+					setConfirm(null);
+					onAction({ unitId: active.id, action });
+				}}
+				onToggleBag={() => {
+					setBagOpen((v) => !v);
+					setPendingMode(null);
+					setConfirm(null);
+				}}
+				onItemSelect={handleItemSelect}
+			/>
 
 			<UnitInspectModal
 				unit={inspectUnit}
@@ -1225,343 +829,6 @@ export const BattlePanel = ({
 					</Button>
 				</Group>
 			</Modal>
-		</div>
-	);
-};
-
-const TeamSide = ({
-	title,
-	teamGold,
-	playerName,
-	presetName,
-	presetActive,
-	presetAlign,
-	units,
-	allUnits,
-	mirror,
-	activeId,
-	legalTargets,
-	promptHoverUnitId,
-	onUnitClick,
-	onInspectUnit,
-	attackPreviewFor,
-	concealedHint,
-	damageFloats,
-}: {
-	title: ReactNode;
-	teamGold: number;
-	playerName: string;
-	presetName: string | null | undefined;
-	presetActive: boolean;
-	presetAlign: 'start' | 'end';
-	units: BattleUnit[];
-	allUnits: BattleUnit[];
-	mirror: boolean;
-	activeId: string | null;
-	legalTargets: string[];
-	promptHoverUnitId: string | null;
-	onUnitClick: (unit: BattleUnit) => void;
-	onInspectUnit: (unitId: string) => void;
-	attackPreviewFor: (unit: BattleUnit) => AttackPreview | null;
-	concealedHint: (unit: BattleUnit) => string | null;
-	damageFloats: DamageFloat[];
-}) => {
-	const front = units.filter((unit) => unit.row === 0);
-	const back = units.filter((unit) => unit.row === 1);
-	const left = mirror ? back : front;
-	const right = mirror ? front : back;
-	const leftLabel = mirror ? 'Задний ряд' : 'Передний ряд';
-	const rightLabel = mirror ? 'Передний ряд' : 'Задний ряд';
-
-	return (
-		<div className={styles.side}>
-			<div className={styles.sideTitle}>
-				{title}
-				<TeamWallet gold={teamGold} />
-			</div>
-			<PresetCallsign
-				playerName={playerName}
-				presetName={presetName}
-				active={presetActive}
-				align={presetAlign}
-			/>
-			<div className={styles.rows}>
-				<RowColumn
-					label={leftLabel}
-					units={left}
-					allUnits={allUnits}
-					activeId={activeId}
-					legalTargets={legalTargets}
-					promptHoverUnitId={promptHoverUnitId}
-					onUnitClick={onUnitClick}
-					onInspectUnit={onInspectUnit}
-					attackPreviewFor={attackPreviewFor}
-					concealedHint={concealedHint}
-					damageFloats={damageFloats}
-				/>
-				<RowColumn
-					label={rightLabel}
-					units={right}
-					allUnits={allUnits}
-					activeId={activeId}
-					legalTargets={legalTargets}
-					promptHoverUnitId={promptHoverUnitId}
-					onUnitClick={onUnitClick}
-					onInspectUnit={onInspectUnit}
-					attackPreviewFor={attackPreviewFor}
-					concealedHint={concealedHint}
-					damageFloats={damageFloats}
-				/>
-			</div>
-		</div>
-	);
-};
-
-const sortRowUnits = (units: BattleUnit[]): BattleUnit[] =>
-	[...units].sort((a, b) => {
-		if (a.alive !== b.alive) {
-			return a.alive ? -1 : 1;
-		}
-		return a.column - b.column;
-	});
-
-const RowColumn = ({
-	label,
-	units,
-	allUnits,
-	activeId,
-	legalTargets,
-	promptHoverUnitId,
-	onUnitClick,
-	onInspectUnit,
-	attackPreviewFor,
-	concealedHint,
-	damageFloats,
-}: {
-	label: string;
-	units: BattleUnit[];
-	allUnits: BattleUnit[];
-	activeId: string | null;
-	legalTargets: string[];
-	promptHoverUnitId: string | null;
-	onUnitClick: (unit: BattleUnit) => void;
-	onInspectUnit: (unitId: string) => void;
-	attackPreviewFor: (unit: BattleUnit) => AttackPreview | null;
-	concealedHint: (unit: BattleUnit) => string | null;
-	damageFloats: DamageFloat[];
-}) => {
-	const ordered = sortRowUnits(units);
-	return (
-		<div>
-			<Text size="xs" c="var(--app-text-muted)" mb={4}>
-				{label}
-			</Text>
-			<div className={styles.row}>
-				{ordered.length === 0 ? (
-					<Text size="sm" c="var(--app-text-muted)">
-						—
-					</Text>
-				) : (
-					ordered.map((unit) => {
-						const blocked = concealedHint(unit);
-						const preview = blocked ? null : attackPreviewFor(unit);
-						const isTarget = legalTargets.includes(unit.id);
-						const ratio = unit.maxHp > 0 ? Math.max(0, Math.min(1, unit.health / unit.maxHp)) : 0;
-						const hpBand = ratio >= 0.5 ? 'high' : ratio >= 0.25 ? 'mid' : 'low';
-						const floats = damageFloats.filter((item) => item.unitId === unit.id);
-						const button = (
-							// biome-ignore lint/a11y/noStaticElementInteractions: карточка юнита содержит вложенную кнопку сведений и получает role="button" только в режиме выбора цели
-							<div
-								key={unit.id}
-								className={styles.unit}
-								style={{ position: 'relative' }}
-								data-active={unit.id === activeId ? 'true' : undefined}
-								data-target={isTarget ? 'true' : undefined}
-								data-prompt-hover={unit.id === promptHoverUnitId ? 'true' : undefined}
-								data-dead={unit.alive ? undefined : 'true'}
-								data-summon={unit.isSummon ? 'true' : undefined}
-								role={isTarget ? 'button' : undefined}
-								tabIndex={isTarget ? 0 : undefined}
-								onClick={() => onUnitClick(unit)}
-								onKeyDown={(event) => {
-									if (!isTarget) {
-										return;
-									}
-									if (event.key === 'Enter' || event.key === ' ') {
-										event.preventDefault();
-										onUnitClick(unit);
-									}
-								}}
-								onContextMenu={(event) => {
-									event.preventDefault();
-									onInspectUnit(unit.id);
-								}}
-							>
-								{floats.map((item) => (
-									<span
-										key={item.id}
-										className={styles.damageFloat}
-										data-heal={item.heal ? 'true' : undefined}
-										aria-hidden
-									>
-										{item.heal ? `+${item.amount}` : `−${item.amount}`}
-									</span>
-								))}
-								<div className={styles.unitHead}>
-									<PortraitHpCurtain health={unit.health} maxHp={unit.maxHp}>
-										<HeroImage
-											code={unit.heroClassCode}
-											alt={unit.displayName}
-											w={FIELD_PORTRAIT}
-											h={FIELD_PORTRAIT}
-											radius={0}
-										/>
-									</PortraitHpCurtain>
-									<div className={styles.unitHeadMain}>
-										<div className={styles.unitHeadTop}>
-											<span className={styles.slotIndex} title="Место на поле">
-												{unit.row === 0 ? 'П' : 'З'}
-												{unit.column + 1}
-											</span>
-											<span className={styles.unitHeadSpacer} />
-											{typeof unit.lvl === 'number' ? (
-												<span className={styles.lvl} title={`Уровень ${unit.lvl}`}>
-													Ур.{unit.lvl}
-												</span>
-											) : null}
-											<button
-												type="button"
-												className={styles.unitInfoBtn}
-												aria-label={`Сведения: ${unit.displayName}`}
-												title="Сведения о герое"
-												onClick={(event) => {
-													event.stopPropagation();
-													onInspectUnit(unit.id);
-												}}
-											>
-												i
-											</button>
-										</div>
-										<BattleFieldUnitName
-											unit={unit}
-											allUnits={allUnits}
-											className={styles.unitName}
-										/>
-									</div>
-								</div>
-								{(unit.perks?.length ?? 0) > 0 ? (
-									<div
-										className={styles.unitPerks}
-										title={(unit.perks ?? []).map(perkName).join(', ')}
-									>
-										{(unit.perks ?? []).map((id) => (
-											<span key={id} className={styles.unitPerkChip}>
-												<PerkGlyph perkId={id} size={18} />
-												<span>{perkName(id)}</span>
-											</span>
-										))}
-									</div>
-								) : null}
-								<div className={styles.hpBar} title={`ОЗ: ${unit.health} из ${unit.maxHp}`}>
-									<div className={styles.hpBarTrack}>
-										<div
-											className={styles.hpBarFill}
-											data-band={hpBand === 'high' ? undefined : hpBand}
-											style={{ width: `${Math.round(ratio * 100)}%` }}
-										/>
-									</div>
-									<span
-										className={styles.hpBarValue}
-										data-band={hpBand === 'low' ? 'low' : undefined}
-									>
-										{unit.health}/{unit.maxHp}
-									</span>
-								</div>
-								<CombatStatRow className={styles.hp}>
-									{typeof unit.armor === 'number' ? (
-										<CombatStat kind="armor" value={unit.armor} size={14} textSize="sm" muted />
-									) : null}
-									{unit.alive && (unit.mana > 0 || unit.maxMana > 0) ? (
-										<CombatStat
-											kind="mana"
-											value={`${unit.mana}/${unit.maxMana || unit.mana}`}
-											size={14}
-											textSize="sm"
-											muted
-										/>
-									) : null}
-									{!unit.alive ? <CombatStat kind="fallen" size={14} textSize="sm" /> : null}
-								</CombatStatRow>
-								<UnitEffects effects={unit.effects ?? []} resists={unit.resists ?? []} />
-							</div>
-						);
-						if (blocked) {
-							return (
-								<Tooltip key={unit.id} withArrow label={blocked}>
-									{button}
-								</Tooltip>
-							);
-						}
-						if (!preview) {
-							return button;
-						}
-						const amountColor = preview.lowDamage ? 'red' : undefined;
-						const amountLabel =
-							preview.minDamage === preview.maxDamage
-								? `≈${preview.minDamage}`
-								: `≈${preview.minDamage}–${preview.maxDamage}`;
-						return (
-							<Tooltip
-								key={unit.id}
-								multiline
-								w={220}
-								withArrow
-								label={
-									<Stack gap={2}>
-										<Text size="xs" fw={600}>
-											{preview.mode === 'heal' ? 'Прогноз лечения' : 'Прогноз урона'}
-										</Text>
-										{/* CUT AC-13: заблок/иммун не исключаем — красный «≈0». */}
-										<Text size="xs" c={amountColor} fw={preview.lowDamage ? 700 : undefined}>
-											{amountLabel} {preview.mode === 'heal' ? 'лечения' : 'урона'}
-										</Text>
-										{preview.blockedLabel ? (
-											<Text size="xs">
-												{preview.mode === 'heal'
-													? `Лечение заблокировано: ${preview.blockedLabel}`
-													: `Удар заблокирован: ${preview.blockedLabel}`}
-											</Text>
-										) : null}
-										{preview.hitChance !== null ? (
-											<Text size="xs" c="dimmed">
-												Попадание {preview.hitChance}%
-												{preview.mode === 'damage'
-													? preview.critFailChance != null
-														? ` · риск провала ${preview.critFailChance}%`
-														: ` · крит ${preview.critChance === null ? 'гарантирован' : `${preview.critChance}%`}`
-													: ''}
-											</Text>
-										) : null}
-										{preview.resistValue !== 0 ? (
-											<Text size="xs" c="dimmed">
-												Резист цели: {preview.resistValue > 0 ? '−' : '+'}
-												{Math.abs(preview.resistValue)}% урона
-											</Text>
-										) : null}
-										{preview.notes?.map((note) => (
-											<Text key={note} size="xs" c="dimmed">
-												{note}
-											</Text>
-										))}
-									</Stack>
-								}
-							>
-								{button}
-							</Tooltip>
-						);
-					})
-				)}
-			</div>
 		</div>
 	);
 };

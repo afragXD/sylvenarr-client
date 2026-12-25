@@ -33,9 +33,9 @@ export function BattlePerksPanel({
 
 	if (!current || !unit) {
 		return (
-			<div className={styles.overlay} role="status">
+			<output className={styles.overlay}>
 				<p className={styles.wait}>Соперник выбирает перки</p>
-			</div>
+			</output>
 		);
 	}
 

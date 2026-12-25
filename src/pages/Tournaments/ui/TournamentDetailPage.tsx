@@ -37,9 +37,9 @@ import {
 } from '@/entities/tournament';
 import { TournamentBracket } from '@/features/tournament-bracket';
 import { ApiError } from '@/shared/api/http';
-import { API_BASE_URL } from '@/shared/constants';
 import { isStaffRole } from '@/shared/lib/staffRole';
 import { getSceneUrl, resolveStaticUrl } from '@/shared/lib/staticUrl';
+import { buildApiWsUrl, useReconnectingWebSocket } from '@/shared/lib/ws/useReconnectingWebSocket';
 import { FiligreePlaque } from '@/shared/ui/Filigree';
 import { PageFrame } from '@/shared/ui/PageFrame';
 import { PlayerIdentity } from '@/shared/ui/PlayerAvatar';
@@ -48,10 +48,8 @@ import styles from './Tournaments.module.css';
 
 const PING_MS = 25_000;
 
-const tournamentWsUrl = (tournamentId: string): string => {
-	const wsBase = API_BASE_URL.replace(/^http/i, 'ws');
-	return `${wsBase}/tournaments/ws/${encodeURIComponent(tournamentId)}`;
-};
+const tournamentWsUrl = (tournamentId: string): string =>
+	buildApiWsUrl(`/tournaments/ws/${encodeURIComponent(tournamentId)}`);
 
 /**
  * Публичная страница турнира (/tournaments/:slug):
@@ -101,73 +99,21 @@ export const TournamentDetailPage = () => {
 	const tournamentId = tournament?.id;
 
 	// Live-обновление сетки и расписания через WebSocket.
-	useEffect(() => {
-		if (!tournamentId) {
-			return;
-		}
-		let closed = false;
-		let socket: WebSocket | null = null;
-		let pingTimer = 0;
-		let reconnectTimer = 0;
-		let attempt = 0;
-
-		const connect = () => {
-			socket = new WebSocket(tournamentWsUrl(tournamentId));
-			socket.addEventListener('open', () => {
-				if (closed) {
-					return;
-				}
-				attempt = 0;
-				window.clearInterval(pingTimer);
-				pingTimer = window.setInterval(() => {
-					if (socket?.readyState === WebSocket.OPEN) {
-						socket.send(JSON.stringify({ type: 'ping' }));
-					}
-				}, PING_MS);
-			});
-			socket.addEventListener('message', (event) => {
-				if (closed) {
-					return;
-				}
-				try {
-					const payload = JSON.parse(String(event.data)) as {
-						type?: string;
-						launchedMatchId?: string | null;
-					};
-					if (payload.type === 'tournament:updated') {
-						void fetchTournamentDetail(tournamentId)
-							.then((fresh) => {
-								if (!closed) {
-									setTournament(fresh);
-								}
-							})
-							.catch(() => {
-								/* ignore */
-							});
-					}
-				} catch {
-					/* ignore */
-				}
-			});
-			socket.addEventListener('close', () => {
-				window.clearInterval(pingTimer);
-				if (closed) {
-					return;
-				}
-				const delay = Math.min(8000, 1500 * 2 ** attempt);
-				attempt += 1;
-				reconnectTimer = window.setTimeout(connect, delay);
-			});
-		};
-
-		connect();
-		return () => {
-			closed = true;
-			window.clearInterval(pingTimer);
-			window.clearTimeout(reconnectTimer);
-			socket?.close();
-		};
-	}, [tournamentId]);
+	useReconnectingWebSocket({
+		url: tournamentId ? tournamentWsUrl(tournamentId) : null,
+		enabled: Boolean(tournamentId),
+		pingIntervalMs: PING_MS,
+		initialRetryMs: 1500,
+		onMessage: (payload) => {
+			if (payload.type === 'tournament:updated' && tournamentId) {
+				void fetchTournamentDetail(tournamentId)
+					.then((fresh) => setTournament(fresh))
+					.catch(() => {
+						/* ignore */
+					});
+			}
+		},
+	});
 
 	const handleRegister = async () => {
 		if (!tournament || actionBusy) {

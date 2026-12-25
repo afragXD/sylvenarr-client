@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 import { getItemIconUrl, tierRarity, tierRarityTitle } from '@/entities/item';
 
@@ -17,6 +16,8 @@ const CATEGORY_MARK: Record<number, string> = {
 	9: 'В',
 };
 
+const NOTCH_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
 type ItemGlyphProps = {
 	readonly category: number;
 	readonly tier: number;
@@ -31,10 +32,8 @@ type ItemGlyphProps = {
  * Иконка предмета: WebP по `code`, иначе глиф категории + насечки тира.
  */
 export function ItemGlyph({ category, tier, code, quantity, size = 40, title }: ItemGlyphProps) {
-	const [imgFailed, setImgFailed] = useState(false);
-	useEffect(() => {
-		setImgFailed(false);
-	}, [code]);
+	const [failedCode, setFailedCode] = useState<number | null>(null);
+	const imgFailed = code !== undefined && failedCode === code;
 	const mark = CATEGORY_MARK[category] ?? String(category);
 	const notches = Math.max(1, Math.min(9, Math.round(tier)));
 	const rarity = tierRarity(tier);
@@ -64,14 +63,14 @@ export function ItemGlyph({ category, tier, code, quantity, size = 40, title }: 
 					src={getItemIconUrl(code)}
 					alt=""
 					draggable={false}
-					onError={() => setImgFailed(true)}
+					onError={() => setFailedCode(code)}
 				/>
 			) : (
 				<>
 					<span className={styles.mark}>{mark}</span>
 					<span className={styles.notches} aria-hidden>
-						{Array.from({ length: notches }, (_, i) => (
-							<span key={i} className={styles.notch} />
+						{NOTCH_SLOTS.slice(0, notches).map((slot) => (
+							<span key={slot} className={styles.notch} />
 						))}
 					</span>
 				</>

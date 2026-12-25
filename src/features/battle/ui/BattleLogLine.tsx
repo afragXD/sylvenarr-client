@@ -91,20 +91,19 @@ export function renderBattleLogLine(line: string): ReactNode {
 	const fallbackSrc = detectLogDamageSrc(cleaned);
 	const parts: ReactNode[] = [];
 	let last = 0;
-	let match: RegExpExecArray | null;
-	DAMAGE_MARKED_RE.lastIndex = 0;
-	while ((match = DAMAGE_MARKED_RE.exec(cleaned)) !== null) {
-		if (match.index > last) {
-			parts.push(stripServiceTags(cleaned.slice(last, match.index)));
+	for (const match of cleaned.matchAll(DAMAGE_MARKED_RE)) {
+		const matchIndex = match.index ?? 0;
+		if (matchIndex > last) {
+			parts.push(stripServiceTags(cleaned.slice(last, matchIndex)));
 		}
 		const tagged = match[4];
 		const src = (tagged && SOURCE_TO_SRC[tagged]) || fallbackSrc;
 		parts.push(
-			<span key={`${match.index}-${match[2]}`} className={styles.logDmg} data-src={src}>
+			<span key={`${matchIndex}-${match[2]}`} className={styles.logDmg} data-src={src}>
 				{`(${match[2]})`}
 			</span>,
 		);
-		last = match.index + match[0].length;
+		last = matchIndex + match[0].length;
 	}
 	if (last < cleaned.length) {
 		parts.push(stripServiceTags(cleaned.slice(last)));

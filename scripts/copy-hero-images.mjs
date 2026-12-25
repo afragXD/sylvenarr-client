@@ -9,7 +9,7 @@ const sourceRoot = join(root, 'arenamsterbot', 'imgs');
  *   images/heroes/{portraits|characters}/{code}.png
  * URL: /static/images/heroes/...
  */
-const targetRoot = join(root, 'angie', 'static', 'images', 'heroes');
+const targetRoot = join(root, 'wormgod-angie', 'static', 'images', 'heroes');
 
 const folders = [
 	{ from: 'portraits', to: 'portraits' },

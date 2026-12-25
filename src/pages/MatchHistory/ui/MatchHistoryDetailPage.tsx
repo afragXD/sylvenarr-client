@@ -1,5 +1,6 @@
 import { Anchor, Badge, Box, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from '@tanstack/react-router';
+import { useUnit } from 'effector-react';
 import { Bot } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -11,7 +12,7 @@ import {
 	type MatchHistoryTeam,
 	type MatchHistoryUnit,
 } from '@/entities/match';
-import { fetchCurrentPlayer, playerUpdated } from '@/entities/player';
+import { $player, $sessionChecked, ensureSessionFx } from '@/entities/player';
 import { CombatStat, CombatStatRow, renderBattleLogLine } from '@/features/battle';
 import { ApiError } from '@/shared/api/http';
 import { formatDuration } from '@/shared/lib/formatDuration';
@@ -31,32 +32,20 @@ const ROW_BACK = 1;
  */
 export const MatchHistoryDetailPage = () => {
 	const { matchId } = useParams({ from: '/matches/$matchId' });
-	const [signedIn, setSignedIn] = useState<boolean | null>(null);
+	const player = useUnit($player);
+	const sessionChecked = useUnit($sessionChecked);
+	const [authRejected, setAuthRejected] = useState(false);
 	const [detail, setDetail] = useState<MatchHistoryDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
-		let mounted = true;
-		void fetchCurrentPlayer()
-			.then((me) => {
-				if (!mounted) {
-					return;
-				}
-				setSignedIn(Boolean(me));
-				if (me) {
-					playerUpdated(me);
-				}
-			})
-			.catch(() => {
-				if (mounted) {
-					setSignedIn(false);
-				}
-			});
-		return () => {
-			mounted = false;
-		};
-	}, []);
+		if (!sessionChecked) {
+			void ensureSessionFx();
+		}
+	}, [sessionChecked]);
+
+	const signedIn = authRejected ? false : sessionChecked ? Boolean(player) : null;
 
 	useEffect(() => {
 		if (signedIn !== true) {
@@ -74,7 +63,7 @@ export const MatchHistoryDetailPage = () => {
 			.catch((err: unknown) => {
 				if (mounted) {
 					if (err instanceof ApiError && err.status === 401) {
-						setSignedIn(false);
+						setAuthRejected(true);
 						return;
 					}
 					setError(err instanceof ApiError ? err.message : 'Не удалось загрузить матч');

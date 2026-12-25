@@ -1,0 +1,30 @@
+.tip {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-width: 280px;
+}
+
+.meta {
+	font-size: 0.78rem;
+	color: rgba(242, 230, 206, 0.68);
+}
+
+.buyPrice {
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: #f0d28a;
+	font-variant-numeric: tabular-nums;
+}
+
+.sellPrice {
+	font-size: 0.8rem;
+	font-weight: 700;
+	color: #b7d79a;
+	font-variant-numeric: tabular-nums;
+}
+
+.warn {
+	font-size: 0.78rem;
+	color: #e89b88;
+}

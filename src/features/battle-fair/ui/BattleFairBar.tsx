@@ -2,26 +2,20 @@ import { Button, Tooltip } from '@mantine/core';
 import { ShoppingBag, Store } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { categoryLabel, perkName, tierRarity, tierRarityTitle } from '@/entities/item';
+import {
+	categoryLabel,
+	ITEM_TOOLTIP_STYLES,
+	ItemTooltipLabel,
+	perkName,
+	requiredPerkForCategory,
+	teamHasItemPerk,
+	tierRarity,
+} from '@/entities/item';
 import type { BattleUnit, FairShopEntry, FairSummary, InventoryStack } from '@/entities/match';
-import { requiredPerkForCategory, teamHasItemPerk } from '@/features/battle-inventory';
 import { ItemGlyph } from '@/shared/ui/ItemGlyph';
 import { PerkGlyph } from '@/shared/ui/PerkGlyph';
 
 import styles from './BattleFair.module.css';
-
-const FAIR_TOOLTIP_STYLES = {
-	tooltip: {
-		background: '#1A1410',
-		color: '#F2E6CE',
-		fontSize: 13.5,
-		lineHeight: 1.44,
-		padding: '0.62rem 0.82rem',
-		border: '1px solid rgba(200, 155, 75, 0.42)',
-		borderRadius: 2,
-		boxShadow: '0 16px 36px rgba(0, 0, 0, 0.78)',
-	},
-} as const;
 
 type FlyItem = {
 	readonly seq: number;
@@ -225,22 +219,21 @@ export function BattleFairBar({
 								const perk = requiredPerkForCategory(item.category);
 								const hasTeamPerk = teamHasItemPerk(myAllies, item.category);
 								const tip = (
-									<div className={styles.tip}>
-										<strong style={rarityStyle}>{item.name}</strong>
-										<span className={styles.tipMeta}>
-											{categoryLabel(item.category)} · {tierRarityTitle(item.tier)} (ранг{' '}
-											{item.tier})
-										</span>
-										{item.description ? <span>{item.description}</span> : null}
-										<span className={styles.tipPrice}>Цена покупки: {item.buyPrice} золота</span>
-										{perk ? (
-											<span className={hasTeamPerk ? styles.tipMeta : styles.tipWarn}>
-												{hasTeamPerk
+									<ItemTooltipLabel
+										name={item.name}
+										category={item.category}
+										tier={item.tier}
+										description={item.description}
+										buyPrice={item.buyPrice}
+										note={
+											perk
+												? hasTeamPerk
 													? `Навык в отряде есть: ${perk.name}`
-													: `В отряде нет навыка: ${perk.name}`}
-											</span>
-										) : null}
-									</div>
+													: `В отряде нет навыка: ${perk.name}`
+												: null
+										}
+										noteTone={perk && !hasTeamPerk ? 'warn' : 'neutral'}
+									/>
 								);
 								return (
 									<Tooltip
@@ -250,7 +243,7 @@ export function BattleFairBar({
 										maw={310}
 										withArrow
 										events={{ hover: true, focus: true, touch: true }}
-										styles={FAIR_TOOLTIP_STYLES}
+										styles={ITEM_TOOLTIP_STYLES}
 									>
 										<span className={styles.cardWrap}>
 											<button
@@ -331,32 +324,25 @@ export function BattleFairBar({
 								const hasTeamPerk = teamHasItemPerk(myAllies, category);
 								const rarity = tierRarity(tier);
 								const rarityStyle = rarity.color ? { color: rarity.color } : undefined;
+								const ownNote = sellOnly
+									? 'Ценная бумага / трофей только для продажи на ярмарке'
+									: perk
+										? hasTeamPerk
+											? `Можно применить в бою (${perk.name})`
+											: `Некому применить в бою — нет навыка «${perk.name}»`
+										: null;
 								const tip = (
-									<div className={styles.tip}>
-										<strong style={rarityStyle}>
-											{item.name}
-											{quantity > 1 ? ` ×${quantity}` : ''}
-										</strong>
-										<span className={styles.tipMeta}>
-											Ваш предмет · {categoryLabel(category)} · {tierRarityTitle(tier)} (ранг {tier}
-											)
-										</span>
-										{description ? <span>{description}</span> : null}
-										<span className={styles.tipSell}>
-											Выручка при продаже: +{item.sellPrice} золота
-										</span>
-										{sellOnly ? (
-											<span className={styles.tipMeta}>
-												Ценная бумага / трофей только для продажи на ярмарке
-											</span>
-										) : perk ? (
-											<span className={hasTeamPerk ? styles.tipMeta : styles.tipWarn}>
-												{hasTeamPerk
-													? `Можно применить в бою (${perk.name})`
-													: `Некому применить в бою — нет навыка «${perk.name}»`}
-											</span>
-										) : null}
-									</div>
+									<ItemTooltipLabel
+										name={item.name}
+										category={category}
+										tier={tier}
+										quantity={quantity}
+										description={description}
+										metaPrefix="Ваш предмет"
+										sellPrice={item.sellPrice}
+										note={ownNote}
+										noteTone={!sellOnly && perk && !hasTeamPerk ? 'warn' : 'neutral'}
+									/>
 								);
 								return (
 									<Tooltip
@@ -366,7 +352,7 @@ export function BattleFairBar({
 										maw={310}
 										withArrow
 										events={{ hover: true, focus: true, touch: true }}
-										styles={FAIR_TOOLTIP_STYLES}
+										styles={ITEM_TOOLTIP_STYLES}
 									>
 										<span className={styles.cardWrap}>
 											<button

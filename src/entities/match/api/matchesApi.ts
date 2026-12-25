@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { apiFetchJson } from '@/shared/api/http';
 
 import { DEFAULT_MATCH_RULES } from '../model/matchRules';
@@ -13,20 +15,44 @@ import type {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null;
 
+const matchBaseEnvelopeSchema = z
+	.object({
+		id: z.string(),
+		inviteCode: z.string(),
+		draft: z.record(z.string(), z.unknown()),
+	})
+	.loose();
+
+const matchHistoryDetailEnvelopeSchema = z
+	.object({
+		id: z.string(),
+		result: z.enum(['win', 'loss', 'draw']),
+		opponentName: z.string(),
+		finishedAt: z.string(),
+		log: z.array(z.string()),
+		host: z.record(z.string(), z.unknown()),
+		guest: z.record(z.string(), z.unknown()),
+	})
+	.loose();
+
 const parseMatch = (data: unknown): Match => {
-	if (!isRecord(data) || typeof data.id !== 'string' || typeof data.inviteCode !== 'string') {
-		throw new Error('Некорректный ответ матча');
+	const parsed = matchBaseEnvelopeSchema.safeParse(data);
+	if (!parsed.success) {
+		throw new Error(
+			!isRecord(data) || typeof data.id !== 'string' || typeof data.inviteCode !== 'string'
+				? 'Некорректный ответ матча'
+				: 'Некорректный draft state матча',
+		);
 	}
-	if (!isRecord(data.draft)) {
-		throw new Error('Некорректный draft state матча');
-	}
-	return {
-		...(data as unknown as Match),
+	const raw = parsed.data;
+	const merged: Record<string, unknown> = {
+		...raw,
 		rules: {
 			...DEFAULT_MATCH_RULES,
-			...(isRecord(data.rules) ? (data.rules as Partial<MatchRules>) : {}),
+			...(isRecord(raw.rules) ? raw.rules : {}),
 		},
 	};
+	return merged as Match;
 };
 
 /**
@@ -358,10 +384,11 @@ export async function fetchMyMatchDetail(matchId: string): Promise<MatchHistoryD
 		`/players/me/matches/${encodeURIComponent(matchId)}`,
 		undefined,
 		(data) => {
-			if (!isRecord(data) || typeof data.id !== 'string') {
+			const parsed = matchHistoryDetailEnvelopeSchema.safeParse(data);
+			if (!parsed.success) {
 				throw new Error('Некорректный ответ деталей матча');
 			}
-			return data as unknown as MatchHistoryDetail;
+			return parsed.data as MatchHistoryDetail;
 		},
 		'Не удалось загрузить матч',
 	);

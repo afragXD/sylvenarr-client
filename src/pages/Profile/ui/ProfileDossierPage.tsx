@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
 import { HeroImage } from '@/entities/hero';
-import { type FavoriteHero, fetchCurrentPlayer, fetchMyFavoriteHeroes } from '@/entities/player';
+import { ensureSessionFx, type FavoriteHero, fetchMyFavoriteHeroes } from '@/entities/player';
 import { ApiError } from '@/shared/api/http';
 import { useAc6DeferredLoad } from '@/shared/lib/useAc6DeferredLoad';
 
@@ -14,7 +14,7 @@ export const ProfileDossierPage = () => {
 	const navigate = useNavigate();
 
 	const load = useCallback(async (): Promise<FavoriteHero[]> => {
-		const me = await fetchCurrentPlayer();
+		const me = await ensureSessionFx();
 		if (!me) {
 			void navigate({ to: '/sign-in' });
 			return [];

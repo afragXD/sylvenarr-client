@@ -1,15 +1,35 @@
+import { z } from 'zod';
+
 import { apiFetchJson } from '@/shared/api/http';
 
 import type { SquadPreset, SquadPresetListScope, SquadPresetWritePayload } from '../model/types';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null;
+const squadPresetSlotSchema = z.object({
+	id: z.string(),
+	slotOrder: z.number(),
+	heroClassCode: z.string(),
+	displayName: z.string(),
+	size: z.number(),
+	row: z.number(),
+});
+
+const squadPresetSchema: z.ZodType<SquadPreset> = z.object({
+	id: z.string(),
+	name: z.string(),
+	teamSize: z.number(),
+	isGlobal: z.boolean(),
+	catalogCode: z.string().nullable(),
+	createdAt: z.string(),
+	updatedAt: z.string(),
+	slots: z.array(squadPresetSlotSchema),
+});
 
 const parsePreset = (data: unknown): SquadPreset => {
-	if (!isRecord(data) || typeof data.id !== 'string' || typeof data.name !== 'string') {
+	const parsed = squadPresetSchema.safeParse(data);
+	if (!parsed.success) {
 		throw new Error('Некорректный ответ пресета');
 	}
-	return data as unknown as SquadPreset;
+	return parsed.data;
 };
 
 /**

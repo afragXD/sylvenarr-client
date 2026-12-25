@@ -123,9 +123,9 @@ const WardBadge = ({ ward }: { ward: ResistBrief }) => {
 			}
 		>
 			<span
+				role="img"
 				className={styles.effectTag}
 				data-kind="buff"
-				tabIndex={0}
 				aria-label={`Вард — ${ward.label}${ward.wardCharges ? ` · ${ward.wardCharges}` : ''}`}
 			>
 				<WardIcon source={ward.source} size={14} />
@@ -166,6 +166,7 @@ const EffectBadge = ({ effect }: { effect: BattleEffectBrief }) => {
 			}
 		>
 			<span
+				role="img"
 				className={styles.effectTag}
 				data-kind={meta.kind}
 				data-accuracy-down={
@@ -173,7 +174,6 @@ const EffectBadge = ({ effect }: { effect: BattleEffectBrief }) => {
 						? 'true'
 						: undefined
 				}
-				tabIndex={0}
 				aria-label={`${meta.label}${roundsLabel ? ` · ${roundsLabel}` : ''}`}
 			>
 				<Icon size={12} strokeWidth={2} aria-hidden />

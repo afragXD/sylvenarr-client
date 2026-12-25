@@ -10,20 +10,37 @@ export const CreatorMatchesListPage = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(true);
 
-	const reload = () => {
+	const [reloadKey, setReloadKey] = useState(0);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reloadKey triggers manual refresh
+	useEffect(() => {
+		let alive = true;
 		setLoading(true);
 		setError(null);
 		void fetchCreatorMatches()
-			.then(setItems)
-			.catch((err: unknown) => {
-				setError(err instanceof Error ? err.message : 'Ошибка загрузки');
+			.then((loaded) => {
+				if (alive) {
+					setItems(loaded);
+				}
 			})
-			.finally(() => setLoading(false));
-	};
+			.catch((err: unknown) => {
+				if (alive) {
+					setError(err instanceof Error ? err.message : 'Ошибка загрузки');
+				}
+			})
+			.finally(() => {
+				if (alive) {
+					setLoading(false);
+				}
+			});
+		return () => {
+			alive = false;
+		};
+	}, [reloadKey]);
 
-	useEffect(() => {
-		reload();
-	}, []);
+	const handleReload = () => {
+		setReloadKey((prev) => prev + 1);
+	};
 
 	return (
 		<PageFrame
@@ -33,7 +50,7 @@ export const CreatorMatchesListPage = () => {
 			width="wide"
 		>
 			<Group justify="flex-end">
-				<Button variant="default" size="compact-sm" onClick={reload} loading={loading}>
+				<Button variant="default" size="compact-sm" onClick={handleReload} loading={loading}>
 					Обновить
 				</Button>
 			</Group>

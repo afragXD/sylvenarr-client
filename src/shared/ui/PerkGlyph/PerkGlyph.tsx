@@ -23,6 +23,7 @@ export function PerkGlyph({ perkId, size = 28, title }: PerkGlyphProps) {
 	};
 	return (
 		<span
+			role="img"
 			className={styles.glyph}
 			style={style}
 			data-kind={meta.kind}

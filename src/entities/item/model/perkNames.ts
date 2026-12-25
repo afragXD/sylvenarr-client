@@ -1,3 +1,4 @@
+// Автоматически синхронизировано скриптом `bun run sync-contracts` из sylvenarr-service.
 /** Русские имена перков по id (зеркало service PERK_CATALOG). */
 export const PERK_NAME: Record<string, string> = {
 	TALISMANS: 'Талисманы',
@@ -25,6 +26,19 @@ export const PERK_NAME: Record<string, string> = {
 	SHINEOFTHISUNGLASSES: 'Сверкающие очки',
 	LONGWEAPON: 'Умелый хват',
 	MORESUMMONS: 'Многодетный отец',
+};
+
+/** Код категории предмета (1–9) → ID перка категории (зеркало service PERK_CATALOG). */
+export const ITEM_PERK_ID_BY_CATEGORY: Record<number, string> = {
+	1: 'TALISMANS',
+	2: 'TECHNO',
+	3: 'ORBS',
+	4: 'SCROLLS',
+	5: 'RELICS',
+	6: 'ARTIFACTS',
+	7: 'MISC',
+	8: 'STAFFS',
+	9: 'MILITARY',
 };
 
 export function perkName(id: string): string {

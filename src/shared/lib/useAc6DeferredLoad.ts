@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type Ac6LoadState = 'loading' | 'ok' | 'error';
 
@@ -19,7 +19,10 @@ export function useAc6DeferredLoad<T>(
 	const [state, setState] = useState<Ac6LoadState>('loading');
 	const [data, setData] = useState<T | null>(null);
 	const [retryKey, setRetryKey] = useState(0);
+	const loadRef = useRef(load);
+	loadRef.current = load;
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: caller controls dynamic deps array + retryKey trigger
 	useEffect(() => {
 		let alive = true;
 		const started = Date.now();
@@ -32,7 +35,8 @@ export function useAc6DeferredLoad<T>(
 			}
 		}, 5000);
 
-		void load()
+		void loadRef
+			.current()
 			.then((value) => {
 				if (!alive) {
 					return;
@@ -62,7 +66,6 @@ export function useAc6DeferredLoad<T>(
 			alive = false;
 			window.clearTimeout(hangTimer);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- caller controls deps
 	}, [...deps, retryKey]);
 
 	const retry = useCallback(() => {

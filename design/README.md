@@ -2,26 +2,24 @@
 
 Source of truth for visual tokens and screen frames: [`sylvenarr.pen`](./sylvenarr.pen).
 
-## Sync with code
+## Sync with code («Золото, Пергамент и Алая Печать» — Larian / BG3)
 
-| pen.dev variable | Code |
+| pen.dev / Design token | Code |
 |------------------|------|
-| `color.brass` | Mantine `brand` / `#C4A35A` in `src/app/providers/theme.ts` |
-| `color.oxide` | Mantine `accent` / `#C45C48` (ember) |
-| `color.bg` / `surface` / `mist` / `ash` / `border` | `theme.other` → `--app-*` CSS vars (void / panel / ink / parchment) |
-| `font.headings` | Cinzel |
-| `font.body` | Source Sans 3 |
-| `font.mono` | JetBrains Mono |
+| `color.brass` | Mantine `brand` / `#C89B4B` (`#F0D28A` bright gold) in `src/app/providers/theme.ts` |
+| `color.crimson` | Mantine `crimson` / `#9E1F24` (алая сургучная печать — главные CTA и знамёна) |
+| `color.accent` | Mantine `accent` / `#A45D18` (кованая медь и янтарь — боевые слоты и навыки) |
+| `color.moss` | Mantine `moss` / `#4E9E68` (изумруд жизни — победы, исцеление, прирост рейтинга) |
+| `color.bg` / `surface` / `parchment` | `#080706` / `#1B1613` / `#F2E6CE` (`theme.other` & `src/app/styles/brand.css` `--app-*` vars) |
+| `font.display` | `Cormorant SC` (`src/shared/ui/AppFonts/AppFonts.tsx`) |
+| `font.headings` | `Cormorant Garamond` (`lining-nums`) |
+| `font.body` | `Onest` |
+| `font.mono` | `JetBrains Mono` |
 
-Dark-first CRPG (Neverwinter / BG3): default scheme dark; light is parchment/ink secondary.
-
-## Landing frames
-
-Expanded landing (account funnel): `Landing`, `Landing / Path`, `Landing / Roster`, `Landing / Account`, `Landing / Close`, plus `Sign up` / `Sign in` stubs.
+Dark-first CRPG (*Baldur's Gate 3* / Larian): forced dark color scheme (`#080706` уголь, `#1B1613` кожа, `#F2E6CE` костяной пергамент), векторная филигрань `FiligreeDivider` / `FiligreePlaque` / `HeraldicBanner`, сургучно-золотые `OrnateButton` и полотна `public/scenes/larian-*.webp`.
 
 ## Workflow
 
-1. Open `sylvenarr.pen` in pen.dev (Cursor extension or desktop).
-2. Edit frames / variables.
-3. Ask the agent to sync tokens back into `theme.ts` and pages.
-4. Keep this folder next to `src/` so Design ↔ Code stays in one workspace.
+1. Open `sylvenarr.pen` in pen.dev or edit tokens in `src/app/providers/theme.ts` and `src/app/styles/brand.css`.
+2. Keep original hero portraits, full-body character art, and item icons intact (never alter canonical game sprites).
+3. Keep this folder next to `src/` so Design ↔ Code stays in one workspace.

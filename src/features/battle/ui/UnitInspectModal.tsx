@@ -204,7 +204,7 @@ export const UnitInspectModal = ({
 								<div
 									key={stat.key}
 									className={`sylvenarr-stat-cell ${styles.stat}`}
-									aria-label={`${stat.label}: ${display}. ${stat.hint}`}
+									title={`${stat.label}: ${display}. ${stat.hint}`}
 								>
 									<span className={`sylvenarr-stat-cell__label ${styles.statLabel}`}>
 										{Icon ? <Icon size={11} strokeWidth={2} aria-hidden /> : null}
@@ -248,7 +248,6 @@ export const UnitInspectModal = ({
 													<div
 														key={`ward-${ward.source}`}
 														className={styles.resist}
-														aria-label={`Вард — ${ward.label}${charges ? ` · ${charges}` : ''}. ${describeResist(ward)}`}
 														title={describeResist(ward)}
 													>
 														<WardIcon source={ward.source} size={14} />
@@ -285,7 +284,6 @@ export const UnitInspectModal = ({
 													<div
 														key={`resist-${resist.source}`}
 														className={styles.resist}
-														aria-label={`${resist.label}: ${percent}. ${describeResist(resist)}`}
 														title={describeResist(resist)}
 													>
 														<ElementIcon source={resist.source} size={12} />

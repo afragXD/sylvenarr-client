@@ -8,7 +8,7 @@ const sourceDir = join(root, 'sylvenarr-client', 'public', 'scenes');
  *   images/scenes/{file}
  * URL: /static/images/scenes/...
  */
-const angieTarget = join(root, 'angie', 'static', 'images', 'scenes');
+const angieTarget = join(root, 'wormgod-angie', 'static', 'images', 'scenes');
 const serviceTarget = join(root, 'sylvenarr-service', 'static', 'images', 'scenes');
 
 const listImages = (dir) =>

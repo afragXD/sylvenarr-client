@@ -45,8 +45,8 @@ export const CombatStat = ({
 			: `${label}. ${hint}`;
 	const body = (
 		<span
+			role="img"
 			className={`${styles.stat}${kind === 'fallen' ? ` ${styles.fallen}` : ''}`}
-			tabIndex={0}
 			aria-label={aria}
 		>
 			{abbrev ? (

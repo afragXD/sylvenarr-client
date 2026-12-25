@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 
-import { requireAdmin } from '@/shared/lib/requireAdmin';
+import { requireAdmin } from '@/entities/player';
 import { seo } from '@/shared/lib/seo';
 
 export const Route = createFileRoute('/admin/tournaments')({

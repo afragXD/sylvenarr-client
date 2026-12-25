@@ -1,4 +1,4 @@
-import { createEffect, createEvent, createStore, sample } from 'effector';
+import { attach, createEffect, createEvent, createStore, sample } from 'effector';
 
 import { fetchCurrentPlayer, logoutPlayer } from '../api/playersApi';
 import type { Player } from './types';
@@ -9,8 +9,15 @@ export const sessionRequested = createEvent();
 /** Локально подставить игрока после PATCH/upload аватара. */
 export const playerUpdated = createEvent<Player>();
 
+let inflightSessionRequest: Promise<Player | null> | null = null;
+
 export const fetchSessionFx = createEffect(async (): Promise<Player | null> => {
-	return fetchCurrentPlayer();
+	if (!inflightSessionRequest) {
+		inflightSessionRequest = fetchCurrentPlayer().finally(() => {
+			inflightSessionRequest = null;
+		});
+	}
+	return inflightSessionRequest;
 });
 
 export const logoutFx = createEffect(async (): Promise<void> => {
@@ -29,7 +36,22 @@ export const $player = createStore<Player | null>(null)
  */
 export const $sessionChecked = createStore(false)
 	.on(fetchSessionFx.done, () => true)
+	.on(playerUpdated, () => true)
 	.on(fetchSessionFx.fail, () => true);
+
+/**
+ * Возвращает текущего игрока из стора `$player`, если сессия уже проверена,
+ * иначе выполняет (или переиспользует активный) `fetchSessionFx` без дублирующих HTTP-запросов.
+ */
+export const ensureSessionFx = attach({
+	source: { player: $player, checked: $sessionChecked },
+	effect: async ({ player, checked }): Promise<Player | null> => {
+		if (checked) {
+			return player;
+		}
+		return fetchSessionFx();
+	},
+});
 
 sample({
 	clock: sessionRequested,

@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 
 import { UNIT_SFX } from './unitSfxManifest';
 
-const sfxRoot = resolve(import.meta.dir, '../../../../../angie/static/sfx/heroes');
+const sfxRoot = resolve(import.meta.dir, '../../../../../wormgod-angie/static/sfx/heroes');
 
 describe('UNIT_SFX', () => {
 	test.skipIf(!existsSync(sfxRoot))('every stem exists on the static volume', () => {

@@ -19,10 +19,9 @@ import {
 	$sessionChecked,
 	type AuthProvider,
 	fetchAuthProviders,
-	fetchCurrentPlayer,
+	fetchSessionFx,
 	loginWithPassword,
 	logoutFx,
-	playerUpdated,
 } from '@/entities/player';
 import { ApiError } from '@/shared/api/http';
 import { setAuthRedirect, takeAuthRedirect } from '@/shared/lib/authRedirect';
@@ -89,12 +88,11 @@ export const SignInPage = () => {
 			setServerError(null);
 			try {
 				await loginWithPassword(value);
-				const me = await fetchCurrentPlayer();
+				const me = await fetchSessionFx();
 				if (!me) {
 					setServerError('Не удалось подтвердить вход');
 					return;
 				}
-				playerUpdated(me);
 				await goAfterSignIn(navigate);
 			} catch (err) {
 				const message =

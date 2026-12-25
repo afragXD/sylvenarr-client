@@ -1,10 +1,11 @@
 import { Avatar, Stack, Text, TextInput } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
+import { useUnit } from 'effector-react';
 import { useEffect, useRef, useState } from 'react';
 
 import {
-	fetchCurrentPlayer,
-	type Player,
+	$player,
+	ensureSessionFx,
 	playerUpdated,
 	updateMyProfile,
 	uploadMyAvatar,
@@ -28,21 +29,20 @@ const initialsFromName = (name: string): string => {
  */
 export const ProfileSettingsPage = () => {
 	const navigate = useNavigate();
-	const [player, setPlayer] = useState<Player | null>(null);
-	const [displayName, setDisplayName] = useState('');
+	const player = useUnit($player);
+	const [displayName, setDisplayName] = useState(player?.displayName ?? '');
 	const [error, setError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
 	const [uploading, setUploading] = useState(false);
 	const fileRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
-		void fetchCurrentPlayer()
+		void ensureSessionFx()
 			.then((me) => {
 				if (!me) {
 					void navigate({ to: '/sign-in' });
 					return;
 				}
-				setPlayer(me);
 				setDisplayName(me.displayName);
 			})
 			.catch(() => {
@@ -55,7 +55,6 @@ export const ProfileSettingsPage = () => {
 		setError(null);
 		try {
 			const updated = await updateMyProfile(displayName.trim());
-			setPlayer(updated);
 			setDisplayName(updated.displayName);
 			playerUpdated(updated);
 		} catch (err) {
@@ -73,7 +72,6 @@ export const ProfileSettingsPage = () => {
 		setError(null);
 		try {
 			const updated = await uploadMyAvatar(file);
-			setPlayer(updated);
 			playerUpdated(updated);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'Не удалось загрузить аватар');
