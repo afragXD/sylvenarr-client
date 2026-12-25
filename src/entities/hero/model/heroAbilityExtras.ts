@@ -32,8 +32,8 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 			},
 			5: {
 				mechanics:
-					'Самопожертвование: при ОЗ ≥ 60% max — 100% max ОЗ себе (неблокируемо) и воскрешение союзника (не того, кто сам жертвовал).',
-				tags: ['heal'],
+					'КД 3 — «Падение дисциплины»: съесть труп союзника с кладбища (труп удаляется); +N уровней (N = max(1, ⌊ур. трупа/2⌋)) и +10·N ОЗ.',
+				tags: ['buff', 'heal'],
 			},
 		},
 	},
@@ -149,8 +149,9 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'debuff'],
 			},
 			4: {
-				mechanics: 'Рывок на фронт; «Ускорение» · 2 р.; ×1.25 против нежити и демонов.',
-				tags: ['attack', 'buff'],
+				mechanics:
+					'Рывок на фронт; «Ускорение» · 2 р.; удар по колонне (×1.25 против нежити и демонов).',
+				tags: ['attack', 'aoe', 'buff'],
 			},
 			5: {
 				mechanics:
@@ -189,7 +190,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 	Witch: {
 		slots: {
 			1: {
-				mechanics: 'Револьвер (−патрон; шанс 2-го выстрела) / каблук.',
+				mechanics: 'Револьвер (−патрон, игнор 20% брони) / каблук (игнор 50% брони).',
 				tags: ['attack'],
 			},
 			2: {
@@ -394,7 +395,8 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['debuff', 'aoe'],
 			},
 			4: {
-				mechanics: 'Союзнику «Огненное оружие» · min(3, 1+⌊L/6⌋) р.',
+				mechanics:
+					'Не тратит ход, КД 5: два действия подряд в этом раунде; «Адреналин» −10 точности на обе атаки.',
 				tags: ['buff'],
 			},
 			5: {
@@ -502,7 +504,10 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				mechanics: '+сила магии союзникам (доля 0.25+0.05L) · 1 р.',
 				tags: ['buff', 'aoe'],
 			},
-			5: { mechanics: 'Базовые действия.', tags: ['buff'] },
+			5: {
+				mechanics: 'КД 2. «Руна берсерка» · 1 р.: броня → атака ×(1+L%).',
+				tags: ['buff'],
+			},
 		},
 	},
 	BeerElemental: {
@@ -629,7 +634,7 @@ export const PILOT_EXTRAS: Record<string, PilotExtras> = {
 				tags: ['attack', 'aoe', 'debuff'],
 			},
 			4: {
-				mechanics: 'КД 2. «Руна берсерка» · 1 р.: броня → атака ×(1+L%).',
+				mechanics: 'Себе навсегда +(5–7 + ⌊L/2⌋) к атаке.',
 				tags: ['buff'],
 			},
 			5: {

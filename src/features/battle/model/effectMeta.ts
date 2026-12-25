@@ -97,7 +97,8 @@ export type EffectId =
 	| 'KILLMANA'
 	| 'DRUNK'
 	| 'POISONEDWEAPON'
-	| 'BREAKWEAPON';
+	| 'BREAKWEAPON'
+	| 'ADRENALINE';
 
 export type EffectKind = 'buff' | 'debuff';
 
@@ -185,6 +186,7 @@ const DEBUFF_ORDER: EffectId[] = [
 	'ERUPTION',
 	'KILLMANA',
 	'DRUNK',
+	'ADRENALINE',
 ];
 
 const CATALOG: Record<EffectId, EffectMeta> = {
@@ -749,6 +751,15 @@ const CATALOG: Record<EffectId, EffectMeta> = {
 		Icon: ShieldOff,
 		kind: 'buff',
 	},
+	ADRENALINE: {
+		id: 'ADRENALINE',
+		label: 'Адреналин',
+		description: 'Даёт два действия подряд в этом раунде, но снижает точность на 10 на обе атаки.',
+		mechanics: '−10 точности на обе атаки в раунде, затем спадает',
+		exampleAtL: exampleTypical('−10 точности · 1 р. (обе атаки)'),
+		Icon: Zap,
+		kind: 'debuff',
+	},
 };
 
 const FALLBACK: EffectMeta = {
@@ -833,3 +844,45 @@ export function formatEffectRounds(rounds: number): string | null {
 	}
 	return `Ещё ${rounds} р.`;
 }
+
+export type MentalIllnessKind =
+	| 'paranoia'
+	| 'apathy'
+	| 'schizophrenia'
+	| 'degradation'
+	| 'masochism';
+
+export type MentalIllnessMeta = {
+	readonly id: MentalIllnessKind;
+	readonly label: string;
+	readonly description: string;
+};
+
+/** Справочник постоянных расстройств разума при падении морали ≤ −70 (зеркало service morale.ts). */
+export const MENTAL_ILLNESS_META: Record<MentalIllnessKind, MentalIllnessMeta> = {
+	paranoia: {
+		id: 'paranoia',
+		label: 'Паранойя',
+		description: 'В начале хода атакует случайного союзника в отряде.',
+	},
+	apathy: {
+		id: 'apathy',
+		label: 'Апатия',
+		description: 'Обнуляет уклонение и положительный крит, снижает инициативу до 5.',
+	},
+	schizophrenia: {
+		id: 'schizophrenia',
+		label: 'Шизофрения',
+		description: 'Снижает точность на 33% и уничтожает предметы либо разбрасывает золото отряда.',
+	},
+	degradation: {
+		id: 'degradation',
+		label: 'Деградация',
+		description: 'Отнимает половину уровней, обнуляет текущую ману и забывает навыки при ярмарке.',
+	},
+	masochism: {
+		id: 'masochism',
+		label: 'Мазохизм',
+		description: 'В начале каждого раунда герой наносит урон самому себе.',
+	},
+};

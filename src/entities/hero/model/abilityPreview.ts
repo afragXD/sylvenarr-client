@@ -132,6 +132,7 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 			{ kind: 'duration', value: 2, label: 'р. «Благословение»' },
 		],
 		4: () => [{ kind: 'duration', value: 2, label: 'р. «Под охраной»' }],
+		5: () => [{ kind: 'text', value: 'труп союзника → +N ур. и +10·N ОЗ · КД 3' }],
 	},
 	OrcKing: {
 		passive: (ctx) => [
@@ -167,6 +168,7 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 	Paladin: {
 		1: (ctx) => [physAtk(ctx, 1.05), { kind: 'text', value: '×2 удара' }],
 		3: (ctx) => [magicAtk(ctx, 1.1)],
+		4: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: 'по колонне · ×1.25 по нечестивым' }],
 	},
 	Abbess: {
 		1: (ctx) => [magicAtk(ctx, 1)],
@@ -254,6 +256,8 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 	},
 	Pyro: {
 		1: (ctx) => [magicAtk(ctx, 1)],
+		2: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: 'задний ряд · сильнее по «Поджогу»' }],
+		4: () => [{ kind: 'text', value: '2 хода подряд · −10 точности · КД 5' }],
 	},
 	Specter: {
 		3: specterEvilEye,
@@ -287,6 +291,12 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 	},
 	GoldGolem: {
 		1: (ctx) => [physAtk(ctx, 0.9)],
+		5: (ctx) => [
+			{
+				kind: 'text',
+				value: `броня → атака ×${(1 + 0.01 * ctx.lvl).toFixed(2)} · 1 р. · КД 2`,
+			},
+		],
 	},
 	BeerElemental: {
 		passive: () => [
@@ -329,6 +339,12 @@ const PREVIEWS: Record<string, Partial<Record<AbilitySlotKey, PreviewFn>>> = {
 			{ kind: 'damage', value: Math.floor(ctx.damage / 3) + ctx.lvl * 2 },
 			{ kind: 'chance', value: 50 + ctx.lvl * 2, label: 'кровотечение' },
 			{ kind: 'text', value: 'через ≤1 ряд; не З→З' },
+		],
+		4: (ctx) => [
+			{
+				kind: 'text',
+				value: `+${5 + Math.floor(ctx.lvl / 2)}…${7 + Math.floor(ctx.lvl / 2)} к атаке навсегда`,
+			},
 		],
 		5: (ctx) => [physAtk(ctx, 1), { kind: 'text', value: '×1.2 по святым' }],
 	},

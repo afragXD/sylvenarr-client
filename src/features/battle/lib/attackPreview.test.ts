@@ -125,7 +125,10 @@ describe('attackPreview AC-13', () => {
 			previewDamageMult: 1.15,
 		});
 		expect(boosted).toBeTruthy();
-		expect(boosted!.minDamage).toBeGreaterThan(plain.minDamage);
+		if (!boosted) {
+			throw new Error('expected boosted preview');
+		}
+		expect(boosted.minDamage).toBeGreaterThan(plain.minDamage);
 	});
 
 	test('AC-13: previewSource DEATH учитывает резист 85% (Archlich → GhostWarrior)', () => {
@@ -160,15 +163,18 @@ describe('attackPreview AC-13', () => {
 		expect(death).toBeTruthy();
 		expect(fire).toBeTruthy();
 		expect(missing).toBeTruthy();
-		expect(death!.source).toBe('DEATH');
-		expect(death!.resistValue).toBe(85);
-		expect(fire!.source).toBe('FIRE');
-		expect(missing!.source).toBe('FIRE');
-		expect(death!.maxDamage).toBeLessThan(fire!.maxDamage);
-		expect(death!.minDamage).toBeLessThan(fire!.minDamage);
-		expect(death!.maxDamage).toBeLessThan(missing!.maxDamage);
+		if (!death || !fire || !missing) {
+			throw new Error('expected ability previews');
+		}
+		expect(death.source).toBe('DEATH');
+		expect(death.resistValue).toBe(85);
+		expect(fire.source).toBe('FIRE');
+		expect(missing.source).toBe('FIRE');
+		expect(death.maxDamage).toBeLessThan(fire.maxDamage);
+		expect(death.minDamage).toBeLessThan(fire.minDamage);
+		expect(death.maxDamage).toBeLessThan(missing.maxDamage);
 		// 85% резист → остаётся ~15% от урона без резиста.
-		expect(death!.maxDamage).toBeLessThanOrEqual(Math.round(fire!.maxDamage * 0.15) + 1);
+		expect(death.maxDamage).toBeLessThanOrEqual(Math.round(fire.maxDamage * 0.15) + 1);
 	});
 
 	test('невидимая цель — отказ без прогноза', () => {

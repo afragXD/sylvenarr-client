@@ -437,6 +437,12 @@ export function previewAbilityOnTarget(
 		notes.push('метка: +25 точности');
 	} else if (code === 'Paladin' && slot === 1) {
 		notes.push('×2 удара');
+	} else if (code === 'Paladin' && slot === 4) {
+		if (isUnholyClass(defender.heroClassCode)) {
+			damageMult *= 1.25;
+			notes.push('×1.25 по нежити и демонам');
+		}
+		notes.push('удар по колонне');
 	} else if (code === 'Archlich' && slot === 1) {
 		const extraCount = Math.max(1, Math.floor(attackerLvl / 5) + 1);
 		notes.push(`сплеш до +${extraCount} цел. (1 МР/цель)`);

@@ -175,7 +175,7 @@ const LEVEL_GAINS: Record<string, LevelGainFn> = {
 		bump(s);
 	},
 	Pyro(s) {
-		s.damage += 2;
+		s.damage += 2 + Math.floor(s.lvl / 3);
 		s.power += 2 + Math.floor(s.lvl / 3);
 		bump(s);
 	},
